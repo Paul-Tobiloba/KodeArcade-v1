@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import LevelScreen from './LevelScreen';
+import { ByteFace } from './ByteArt';
 import { Sprite } from './Stage';
 import { robotCity } from './levels/robotCity';
 import { ADVENTURE_KEY, levelRecord, nextStop, noteHint, readAdventure, recordRun, saveDraft, unlocked, worldStars, type AdventureSave } from './save';
@@ -71,7 +72,7 @@ function IslandArt({ next }: { next: number }) {
 
 /** Byte waiting on the map: the painted sprite from the Robot City sheet. */
 function MapByte() {
-  return <span className="adv-map-byte adv-sprite-byte" aria-hidden="true" />;
+  return <ByteFace className="adv-map-byte" />;
 }
 
 function load(): AdventureSave {

@@ -1,6 +1,7 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import RewardStars from '../RewardStars';
 import { ByteSound } from '../sound';
+import { ByteFace } from './ByteArt';
 import Stage, { type Effect, type Pose } from './Stage';
 import { run } from './runner';
 import type { Command, Level, Point, RunResult } from './types';
@@ -20,9 +21,18 @@ const reducedMotion = () => typeof matchMedia === 'function' && matchMedia('(pre
 const startPose = (level: Level): Pose => ({ ...level.start });
 const CONFETTI: [number, string, number][] = Array.from({ length: 18 }, (_, i) => [(i * 37) % 100, ['#f6c445', '#13b39f', '#6d4aff', '#f26b5e', '#5fe3d0', '#fff'][i % 6], (i % 6) * 0.12]);
 
-/** Byte, painted sprite from the Robot City sheet. Mood shows through how he moves. */
-function ByteFace({ mood }: { mood: 'normal' | 'happy' | 'sad' }) {
-  return <span className={`adv-byte-face adv-sprite-byte adv-mood-${mood}`} aria-hidden="true" />;
+const KEYWORDS = new Set(['for', 'in', 'range', 'if', 'else', 'while', 'and', 'or', 'not']);
+const COMMANDS = new Set(['step', 'turn', 'turnTo', 'distanceTo']);
+/** Colours the code the way a real editor does: commands, numbers, directions, object names. */
+function highlight(code: string, names: Set<string>): ReactNode[] {
+  const out: ReactNode[] = [], re = /(#.*)|(\d+(?:\.\d+)?)|([A-Za-z_]\w*)|([^#\dA-Za-z_]+)/g;
+  let m: RegExpExecArray | null, k = 0;
+  while ((m = re.exec(code))) {
+    const [t, comment, num, word] = m;
+    const cls = comment ? 'c' : num ? 'n' : !word ? null : COMMANDS.has(word) ? 'f' : KEYWORDS.has(word) ? 'k' : word === 'left' || word === 'right' ? 'd' : names.has(word) ? 'o' : null;
+    out.push(cls ? <span key={k++} className={`adv-hl-${cls}`}>{t}</span> : t);
+  }
+  return out;
 }
 
 export default function LevelScreen({ level, levels, code, soundOn, onCode, onResult, onHint, onExit, onNext }: Props) {
@@ -43,6 +53,7 @@ export default function LevelScreen({ level, levels, code, soundOn, onCode, onRe
   const editor = useRef<HTMLTextAreaElement>(null);
   const stageRef = useRef<HTMLDivElement>(null);
   const sayRef = useRef<HTMLDivElement>(null);
+  const hlRef = useRef<HTMLPreElement>(null);
   // On narrow screens the stage sits above the editor: keep what Byte is doing in view.
   const reveal = (el: HTMLElement | null) => el?.scrollIntoView({ block: 'nearest', behavior: reducedMotion() ? 'auto' : 'smooth' });
   useEffect(() => { sound.setEnabled(soundOn); }, [sound, soundOn]);
@@ -116,6 +127,8 @@ export default function LevelScreen({ level, levels, code, soundOn, onCode, onRe
   const lines = Math.max(10, code.split('\n').length);
   const index = levels.findIndex(l => l.id === level.id);
   const failed = result && result.status !== 'win';
+  const won = result?.status === 'win';
+  const names = useMemo(() => new Set(['bolt', ...level.things.map(t => t.name)]), [level]);
 
   return <div className="adv-level">
     <header className="adv-bar">
@@ -124,37 +137,38 @@ export default function LevelScreen({ level, levels, code, soundOn, onCode, onRe
       <ol className="adv-dots" aria-label={`Stop ${index + 1} of ${levels.length}`}>{levels.map((l, i) => <li key={l.id} className={i < index ? 'done' : i === index ? 'now' : ''} />)}</ol>
     </header>
     <main className="adv-main">
-      <section className="adv-stage" aria-label="Stage">
-        <div className="adv-stage-frame" ref={stageRef}>
-          <Stage level={level} pose={pose} collected={collected} effect={effect} ruler={showRuler && !playing ? target : null} trail={trail} walking={moving} />
-          <div className="adv-stage-tools">
-            <button aria-pressed={showRuler} aria-label="Ruler" onClick={() => setShowRuler(v => !v)}><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true"><path d="M3 17L17 3l4 4L7 21z" /><path d="M7 13l2 2M10 10l2 2M13 7l2 2" /></svg></button>
-            <button aria-pressed={fast} aria-label="Fast speed" onClick={() => setFast(v => !v)}><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 6l8 6-8 6zM12 6l8 6-8 6z" /></svg></button>
-          </div>
-          {result?.status === 'win' && <div className="adv-win" role="dialog" aria-label="Level complete">
-            <div className="adv-confetti" aria-hidden="true">{CONFETTI.map((c, k) => <i key={k} style={{ left: `${c[0]}%`, background: c[1], animationDelay: `${c[2]}s` }} />)}</div>
-            <div className="adv-win-card">
-              <span className="adv-win-byte adv-sprite-byte" aria-hidden="true" />
+      <section className="adv-stage" aria-label="Stage" ref={stageRef}>
+        <Stage level={level} pose={pose} collected={collected} effect={effect} ruler={showRuler && !playing ? target : null} trail={trail} walking={moving} />
+        <div className="adv-stage-tools">
+          <button aria-pressed={showRuler} aria-label="Ruler" title="Ruler" onClick={() => setShowRuler(v => !v)}><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true"><path d="M3 17L17 3l4 4L7 21z" /><path d="M7 13l2 2M10 10l2 2M13 7l2 2" /></svg></button>
+          <button aria-pressed={fast} aria-label="Fast speed" title="Fast speed" onClick={() => setFast(v => !v)}><svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 6l8 6-8 6zM12 6l8 6-8 6z" /></svg></button>
+        </div>
+        {won && result && <div className="adv-win" role="dialog" aria-label="Level complete">
+          <div className="adv-confetti" aria-hidden="true">{CONFETTI.map((c, k) => <i key={k} style={{ left: `${c[0]}%`, background: c[1], animationDelay: `${c[2]}s` }} />)}</div>
+          <div className="adv-win-card">
+            <ByteFace mood="happy" className="adv-win-byte" />
             <RewardStars value={result.stars} reduced={reducedMotion()} />
             <h2>Byte is charged!</h2>
             <p>Solved in {result.statements} line{result.statements === 1 ? '' : 's'}. {result.stars === 5 ? 'A perfect route!' : `Can you do it in ${level.target}?`}</p>
             <div className="adv-win-actions"><button className="adv-secondary" onClick={reset}>Try again</button>{index < levels.length - 1 ? <button className="adv-primary" onClick={onNext}>Next level</button> : <button className="adv-primary" onClick={onExit}>Back to map</button>}</div>
-            </div>
-          </div>}
-        </div>
-        <div ref={sayRef} className={`adv-byte-says${failed ? ' adv-byte-says-oops' : ''}`} role="status">
-          <ByteFace mood={failed ? 'sad' : result?.status === 'win' ? 'happy' : 'normal'} />
-          <p>{playing ? 'Running your code…' : result ? result.message : level.intro}</p>
-        </div>
+          </div>
+        </div>}
       </section>
       <section className="adv-code" aria-label="Code">
-        <div className="adv-code-head"><span>{level.goal}</span><span className="adv-target">★★★★★ in {level.target} line{level.target === 1 ? '' : 's'}</span></div>
+        <div ref={sayRef} className={`adv-mission${failed ? ' adv-mission-oops' : won ? ' adv-mission-win' : ''}`} role="status">
+          <ByteFace mood={failed ? 'sad' : won ? 'happy' : 'normal'} />
+          <div className="adv-mission-text">
+            <div className="adv-mission-top"><strong>{level.goal}</strong><span className="adv-target" title={`Five stars for ${level.target} line${level.target === 1 ? '' : 's'} or fewer`}>★ {level.target} line{level.target === 1 ? '' : 's'}</span></div>
+            <p>{playing ? 'Running your code…' : result ? result.message : level.intro}</p>
+          </div>
+        </div>
         <div className="adv-editor">
           <div className="adv-gutter" aria-hidden="true">{Array.from({ length: lines }, (_, i) => <div key={i} className={line === i + 1 ? (failed && !playing ? 'err' : 'now') : undefined}>{i + 1}</div>)}</div>
           <div className="adv-editor-body">
             {line !== null && <div className={`adv-line-mark${failed && !playing ? ' err' : ''}`} style={{ top: `calc(${line - 1} * var(--adv-line) + 12px)` }} aria-hidden="true" />}
+            <pre className="adv-hl" ref={hlRef} aria-hidden="true">{highlight(code, names)}{'\n'}</pre>
             <label className="sr-only" htmlFor="adv-code">Byte's code</label>
-            <textarea id="adv-code" ref={editor} value={code} readOnly={playing} spellCheck={false} autoCapitalize="off" autoCorrect="off" maxLength={5000} placeholder={'# Tap a word below, or type\nstep 10'} onChange={e => { onCode(e.target.value); if (result) { setResult(null); setLine(null); } }} onKeyDown={e => {
+            <textarea id="adv-code" ref={editor} value={code} readOnly={playing} spellCheck={false} autoCapitalize="off" autoCorrect="off" maxLength={5000} placeholder={'# Tap a word below, or type\nstep 10'} onScroll={e => { if (hlRef.current) { hlRef.current.scrollTop = e.currentTarget.scrollTop; hlRef.current.scrollLeft = e.currentTarget.scrollLeft; } }} onChange={e => { onCode(e.target.value); if (result) { setResult(null); setLine(null); } }} onKeyDown={e => {
               if (e.key !== 'Tab' || e.shiftKey || playing) return;
               e.preventDefault(); const el = e.currentTarget, s = el.selectionStart;
               onCode(`${code.slice(0, s)}    ${code.slice(el.selectionEnd)}`);
@@ -162,17 +176,16 @@ export default function LevelScreen({ level, levels, code, soundOn, onCode, onRe
             }} />
           </div>
         </div>
-        {tip && <div className="adv-tip" role="tooltip"><p>{TRAY[tip].help}</p><p>Example: <code>{TRAY[tip].example}</code></p></div>}
         {hintOpen && <div className="adv-hint" role="note"><strong>Power-Up</strong><p>{level.hint}</p>{level.kind === 'skill' && <p className="adv-hint-note">Using a hint marks this skill challenge as supported. Your stars stay the same.</p>}<button onClick={() => setHintOpen(false)}>Got it</button></div>}
         <div className="adv-controls">
           <div className="adv-tray" aria-label="Code words: tap to add">
-            {level.commands.map(c => <button key={c} onClick={() => insert(c)} onMouseEnter={() => setTip(c)} onMouseLeave={() => setTip(null)} onFocus={() => setTip(c)} onBlur={() => setTip(null)} aria-label={`Add ${TRAY[c].label}`} disabled={playing}>
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={TRAY[c].icon} /></svg>{TRAY[c].label}</button>)}
+            {tip && <div className="adv-tip" role="tooltip"><p>{TRAY[tip].help}</p><p>Example: <code>{TRAY[tip].example}</code></p></div>}
+            {level.commands.map(c => <button key={c} onClick={() => insert(c)} onMouseEnter={() => setTip(c)} onMouseLeave={() => setTip(null)} onFocus={() => setTip(c)} onBlur={() => setTip(null)} aria-label={`Add ${TRAY[c].label}`} disabled={playing}>{TRAY[c].label}</button>)}
           </div>
           <div className="adv-run-row">
-            <button className="adv-round" aria-label="Power-Up hint" onClick={() => { setHintOpen(true); onHint(); }}><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M9 18h6M10 21h4M12 3a6 6 0 00-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0012 3z" /></svg></button>
-            <button className="adv-round" aria-label="Reset Byte" onClick={reset}><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 109-9 9 9 0 00-6.4 2.6L3 8" /><path d="M3 3v5h5" /></svg></button>
-            <button className={`adv-run${playing ? ' adv-run-stop' : ''}`} onClick={play}><span aria-hidden="true">{playing ? '■' : '▶'}</span>{playing ? 'Stop' : 'Run!'}</button>
+            <button className="adv-round" aria-label="Power-Up hint" title="Hint" onClick={() => { setHintOpen(true); onHint(); }}><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M9 18h6M10 21h4M12 3a6 6 0 00-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0012 3z" /></svg></button>
+            <button className="adv-round" aria-label="Reset Byte" title="Reset" onClick={reset}><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 109-9 9 9 0 00-6.4 2.6L3 8" /><path d="M3 3v5h5" /></svg></button>
+            <button className={`adv-run${playing ? ' adv-run-stop' : ''}`} onClick={play}><svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">{playing ? <rect x="6" y="6" width="12" height="12" rx="2" /> : <path d="M7 4.5v15a1 1 0 001.5.9l12-7.5a1 1 0 000-1.8l-12-7.5A1 1 0 007 4.5z" />}</svg>{playing ? 'Stop' : 'Run'}</button>
           </div>
         </div>
       </section>
