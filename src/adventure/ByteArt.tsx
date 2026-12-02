@@ -1,6 +1,6 @@
 /** Byte, front view, drawn from the model sheet: expressions come only from the eyes. */
-export function ByteFace({ mood = 'normal', className = 'adv-byte-face' }: { mood?: 'normal' | 'happy' | 'sad'; className?: string }) {
-  return <svg className={className} viewBox="-34 -52 68 92" aria-hidden="true">
+export function ByteFace({ mood = 'normal', className = 'adv-byte-face', ...place }: { mood?: 'normal' | 'happy' | 'sad'; className?: string; x?: number; y?: number; width?: number; height?: number }) {
+  return <svg className={className} viewBox="-34 -52 68 92" aria-hidden="true" {...place}>
     <path d="M0 -30v-12" stroke="#241259" strokeWidth="3.5" strokeLinecap="round" /><circle className="adv-antenna-dot" cy="-45" r="6" fill={mood === 'sad' ? '#9a94b5' : '#f26b5e'} stroke="#241259" strokeWidth="3" />
     <rect x="-30" y="-30" width="60" height="44" rx="17" fill="#fff" stroke="#241259" strokeWidth="3.5" />
     <rect x="-21" y="-21" width="42" height="26" rx="10" fill="#241259" />

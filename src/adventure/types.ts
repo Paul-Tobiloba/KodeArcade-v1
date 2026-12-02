@@ -171,3 +171,22 @@ export type ArcadeEvent =
   | { type: 'frame'; script: number; tick: number; key: string | null; objects: ArcadeObjects; line?: number }
   | { type: 'variant'; name: string; real: boolean; passed: number; failed: number[]; ok: boolean };
 export type ArcadeResult = Omit<RunResult, 'events'> & { events: ArcadeEvent[] };
+
+/* ---------- Tile worlds (Little Coders, Grades 1–2) ----------
+ * A row of tiles seen from the side; each tile has a height. The child builds a program from
+ * arrow tiles: step right or left (down any height, never up), or jump up-right / up-left
+ * (one level up, or along, or down). Collect every bolt and finish on the charger. */
+export type Arrow = 'R' | 'L' | 'UR' | 'UL';
+export type TileLevel = Omit<Level, 'start' | 'things' | 'water' | 'bridges' | 'boltsNeeded' | 'solution' | 'starter'> & {
+  view: 'tiles';
+  heights: number[];
+  start: number;
+  bolts: number[];
+  dock: number;
+  arrows: Arrow[];
+  solution: Arrow[];
+  /** Kept for the shared level shape; tile programs start empty. */
+  starter: '';
+};
+export type TileEvent = { i: number; arrow: Arrow; from: number; to: number; ok: boolean; got: number[]; why?: 'high' | 'edge' };
+export type TileResult = Omit<RunResult, 'events'> & { events: TileEvent[] };

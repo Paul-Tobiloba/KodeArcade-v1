@@ -6,6 +6,8 @@ import FactoryLevelScreen, { FixFace } from './FactoryLevelScreen';
 import GroveLevelScreen, { NovaFace } from './GroveLevelScreen';
 import ArcadeLevelScreen, { PipFace } from './ArcadeLevelScreen';
 import { gameLab } from './levels/gameLab';
+import TileLevelScreen from './TileLevelScreen';
+import { littleRobotCity } from './levels/littleRobotCity';
 import { treasureGrove } from './levels/treasureGrove';
 import { functionFactory } from './levels/functionFactory';
 import { decisionJungle } from './levels/decisionJungle';
@@ -17,8 +19,8 @@ import { loopingJungle } from './levels/loopingJungle';
 import { JungleMapArt } from './JungleArt';
 import TrackPicker, { TRACKS, type TrackId } from './TrackPicker';
 import { ADVENTURE_KEY, levelRecord, nextStop, noteHint, readAdventure, recordRun, saveDraft, unlocked, worldStars, type AdventureSave } from './save';
-import type { ArcadeLevel, FactoryLevel, GroveLevel, Level, SideLevel, StandLevel } from './types';
-type AnyLevel = Level | SideLevel | StandLevel | FactoryLevel | GroveLevel | ArcadeLevel;
+import type { ArcadeLevel, FactoryLevel, GroveLevel, Level, SideLevel, StandLevel, TileLevel } from './types';
+type AnyLevel = Level | SideLevel | StandLevel | FactoryLevel | GroveLevel | ArcadeLevel | TileLevel;
 import './adventure.css';
 
 // Stop positions in the 1440 x 780 island drawing, start bottom-left to the charging tower top-right.
@@ -35,6 +37,8 @@ const PD: [number, number][] = [[150, 650], [330, 700], [520, 660], [640, 560], 
 const PF: [number, number][] = [[140, 600], [300, 680], [480, 690], [620, 600], [560, 470], [400, 420], [300, 300], [440, 190], [640, 180], [800, 280], [1000, 330], [1230, 180]];
 const PT: [number, number][] = [[150, 640], [320, 700], [500, 650], [600, 540], [480, 440], [320, 400], [250, 290], [380, 190], [580, 210], [760, 300], [960, 360], [1230, 180]];
 const PG: [number, number][] = [[140, 620], [300, 690], [470, 660], [600, 570], [500, 460], [330, 420], [240, 300], [400, 200], [600, 200], [780, 290], [980, 340], [1230, 180]];
+/** Little Coders' Robot City Hops: 8 stops along the same island road. */
+const PL: [number, number][] = [[150, 660], [380, 630], [470, 500], [600, 395], [800, 450], [980, 510], [1110, 380], [1230, 150]];
 const GSIGNS: [string, [number, number]][] = [['Pixel Park', [300, 590]], ['Bug Bay', [232, 262]], ['Neon Pool', [800, 722]], ['Pip\'s Arcade', [1345, 272]]];
 const TSIGNS: [string, [number, number]][] = [['Acorn Hollow', [300, 580]], ['Owl Rock', [232, 262]], ['Leaf Pond', [800, 722]], ['Great Oak', [1345, 272]]];
 const FSIGNS: [string, [number, number]][] = [['Parts Yard', [230, 540]], ['Gear Gardens', [232, 262]], ['Paint Pond', [800, 722]], ['Toy Factory', [1345, 272]]];
@@ -43,6 +47,7 @@ const JSIGNS: [string, [number, number]][] = [['Vine Gate', [262, 575]], ['Echo 
 /** The worlds that can be played now, in order. Each opens when the one before it is finished. */
 type PlayWorld = { id: string; track: TrackId; n: number; name: string; blurb: string; hero: 'byte' | 'gigi' | 'milo' | 'fix' | 'nova' | 'pip'; levels: AnyLevel[]; P: [number, number][]; signs: [string, [number, number]][]; art: (next: number) => ReactNode };
 const PLAY: PlayWorld[] = [
+  { id: 'little-robot-city', track: 'little', n: 1, name: 'Robot City Hops', blurb: 'Tap arrows to help Byte hop across Robot City to the charging tower.', hero: 'byte', levels: littleRobotCity, P: PL, signs: SIGNS, art: next => <IslandArt next={next} pts={PL} /> },
   { id: 'robot-city', track: 'creators', n: 1, name: 'Robot City', blurb: 'Guide Byte across the island to the charging tower.', hero: 'byte', levels: robotCity, P, signs: SIGNS, art: next => <IslandArt next={next} /> },
   { id: 'looping-jungle', track: 'creators', n: 2, name: 'Looping Jungle', blurb: 'Help Gigi the Gecko loop through the jungle to the golden leaf at the Sun Temple.', hero: 'gigi', levels: loopingJungle, P: PJ, signs: JSIGNS, art: next => <JungleMapArt full={road(PJ)} done={road(PJ.slice(0, next + 1))} /> },
   { id: 'decision-jungle', track: 'creators', n: 3, name: 'Decision Jungle', blurb: 'Help Milo the Monkey run his smoothie stand: decide what each customer gets.', hero: 'milo', levels: decisionJungle, P: PD, signs: DSIGNS, art: next => <JungleMapArt sunset full={road(PD)} done={road(PD.slice(0, next + 1))} /> },
@@ -64,6 +69,15 @@ const rememberTrack = (t: TrackId) => { try { localStorage.setItem(TRACK_KEY, t)
 const worldDone = (save: AdventureSave, w: PlayWorld) => w.levels.every(l => levelRecord(save, l.id).complete);
 /** World cards shown under each track's map, including worlds still to come. */
 const WORLDS: { track: TrackId; name: string; idea: string; open: boolean; sky: string; ground: string; front: string; sun: string }[] = [
+  { track: 'little', name: 'Robot City Hops', idea: 'arrows in order', open: true, sky: '#bfe6ff', ground: '#9de3cc', front: '#4cc79f', sun: '#f6c445' },
+  { track: 'little', name: 'Compass Canyon', idea: 'up · down · left · right', open: false, sky: '#ffd9a8', ground: '#e8a65a', front: '#b8702c', sun: '#fff3c4' },
+  { track: 'little', name: 'Looping Jungle Jr', idea: 'repeat', open: false, sky: '#bfe8a6', ground: '#4f9e4a', front: '#2d6e34', sun: '#ffe28c' },
+  { track: 'little', name: 'Bug Workshop', idea: 'find and fix', open: false, sky: '#c9d3f2', ground: '#7b86b8', front: '#4f5a8e', sun: '#f26b5e' },
+  { track: 'little', name: 'Banana Grove', idea: 'simple choices', open: false, sky: '#fff0b0', ground: '#d9c441', front: '#9b8a1c', sun: '#fff' },
+  { track: 'explorers', name: 'Robot City Blocks', idea: 'move · turn blocks', open: false, sky: '#2a1f78', ground: '#9de3cc', front: '#4cc79f', sun: '#f6c445' },
+  { track: 'explorers', name: 'Looping Jungle', idea: 'repeat blocks', open: false, sky: '#bfe8a6', ground: '#4f9e4a', front: '#2d6e34', sun: '#ffe28c' },
+  { track: 'explorers', name: 'Byte\'s Fix-it Shop', idea: 'if · else blocks', open: false, sky: '#f9b68a', ground: '#e57a4f', front: '#b8502c', sun: '#fff3c4' },
+  { track: 'explorers', name: 'Function Factory', idea: 'make a block', open: false, sky: '#c9d3f2', ground: '#7b86b8', front: '#4f5a8e', sun: '#f26b5e' },
   { track: 'creators', name: 'Robot City', idea: 'step · turn · turnTo · distanceTo', open: true, sky: '#2a1f78', ground: '#9de3cc', front: '#4cc79f', sun: '#f6c445' },
   { track: 'creators', name: 'Looping Jungle', idea: 'for loops', open: false, sky: '#bfe8a6', ground: '#4f9e4a', front: '#2d6e34', sun: '#ffe28c' },
   { track: 'creators', name: 'Decision Jungle', idea: 'if · elif · else', open: false, sky: '#f9b68a', ground: '#e57a4f', front: '#b8502c', sun: '#fff3c4' },
@@ -80,8 +94,8 @@ const B2 = ({ x, y }: { x: number; y: number }) => <g transform={`translate(${x}
 const B3 = ({ x, y }: { x: number; y: number }) => <g transform={`translate(${x} ${y})`}><rect x="8" y="10" width="72" height="50" rx="8" fill="#140c33" opacity=".3" /><rect width="72" height="50" rx="8" fill="#e57a4f" /><rect width="72" height="14" rx="8" fill="#f6a77f" /><g fill="#fff3c4"><rect x="10" y="22" width="14" height="10" rx="2" /><rect x="48" y="22" width="14" height="10" rx="2" /></g><rect x="29" y="28" width="14" height="22" rx="2" fill="#7b2f17" /></g>;
 const ISLAND = 'M80 660 C40 540 70 310 160 200 C250 90 460 70 640 80 C820 90 1000 50 1180 80 C1330 105 1400 210 1390 340 C1380 480 1410 610 1320 700 C1220 770 1000 750 800 755 C600 760 380 770 240 745 C150 730 100 720 80 660Z';
 
-function IslandArt({ next }: { next: number }) {
-  const full = road(P), done = road(P.slice(0, next + 1));
+function IslandArt({ next, pts = P }: { next: number; pts?: [number, number][] }) {
+  const full = road(pts), done = road(pts.slice(0, next + 1));
   return <svg className="adv-map-art" viewBox="0 0 1440 780" aria-hidden="true">
     <defs>
       <linearGradient id="adv-sea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#2a1f78" /><stop offset="1" stopColor="#1b3f8f" /></linearGradient>
@@ -154,6 +168,7 @@ export default function AdventureApp() {
       if (level.view === 'side') return <JungleLevelScreen key={level.id} level={level} {...shared} />;
       if (level.view === 'grove') return <GroveLevelScreen key={level.id} level={level} {...shared} />;
       if (level.view === 'arcade') return <ArcadeLevelScreen key={level.id} level={level} {...shared} />;
+      if (level.view === 'tiles') return <TileLevelScreen key={level.id} level={level} {...shared} />;
       return level.view === 'stand' ? <StandLevelScreen key={level.id} level={level} {...shared} /> : <FactoryLevelScreen key={level.id} level={level} {...shared} />;
     }
   }
@@ -218,10 +233,10 @@ export default function AdventureApp() {
       </div>
       <div className="adv-next-card">
         <div className="adv-next-top">
-          <code>{TRAY[newWord ?? nextLevel.commands[nextLevel.commands.length - 1]].label}</code>
+          <code>{nextLevel.commands.length ? TRAY[newWord ?? nextLevel.commands[nextLevel.commands.length - 1]].label : 'view' in nextLevel && nextLevel.view === 'tiles' ? nextLevel.arrows.map(a => ({ R: '→', L: '←', UR: '↗', UL: '↖' })[a]).join(' ') : '▶'}</code>
           <div><span className="adv-eyebrow adv-eyebrow-dark">{newWord ? 'Next move · new code' : 'Next move'}</span><h2>{stopName(nextLevel)} · {nextLevel.title}</h2></div>
         </div>
-        <p>{plain(nextLevel.intro)}</p>
+        <p>{plain(nextLevel.intro || nextLevel.goal)}</p>
         <button className="adv-play" onClick={() => go(nextLevel.id)}><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4l13 8-13 8z" fill="#fff" /></svg>{stars.done ? 'Play' : 'Start'} {stopName(nextLevel).toLowerCase()}</button>
       </div>
     </section>

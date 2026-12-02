@@ -362,3 +362,42 @@
 .adv-track-go { width: 100%; margin: 12px 0 0; }
 .adv-track-soon .adv-track-art { filter: saturate(.6); }
 .adv-track-soon em { display: inline-block; margin-top: 10px; padding: 6px 14px; border-radius: 999px; background: #ece9f5; color: #5a5478; font-style: normal; }
+
+/* ---------- Little Coders: arrow tiles ---------- */
+.adv-stage-tiles { background: #fff4da; }
+.adv-tile-byte { transform-box: fill-box; transform-origin: 50% 100%; animation: adv-breathe 2s ease-in-out infinite; }
+.adv-tile-byte-hop { animation: adv-gigi-stretch .55s ease-in-out infinite; }
+.adv-tile-byte-bump { animation: adv-shake-x .45s; }
+.adv-tile-byte-cheer { animation: adv-hop-up .5s ease-in-out infinite; }
+.adv-kid { position: relative; min-width: 0; min-height: 0; display: flex; flex-direction: column; gap: 10px; padding: 14px; background: #eef1f7; color: var(--adv-ink); border-left: 1px solid #c9d2e3; overflow: auto; }
+.adv-kid-goal { display: flex; gap: 12px; align-items: center; padding: 12px 14px; border-radius: 18px; background: #fff; border: 2px solid #d6def0; }
+.adv-kid-goal .adv-byte-face { width: 56px; height: 76px; }
+.adv-kid-goal p { flex: 1; margin: 0; font: 600 20px/1.3 Fredoka, 'Segoe UI', sans-serif; color: #241259; }
+.adv-kid-goal.adv-mission-oops p { color: #8c2a20; }
+.adv-kid-goal-tools { display: flex; flex-direction: column; gap: 6px; }
+.adv-kid-label { margin: 4px 0 0; font: 600 16px Fredoka, sans-serif; color: #5136ab; }
+.adv-slots { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin: 0; padding: 12px; list-style: none; border-radius: 18px; background: #fff; border: 2px solid #d6def0; }
+.adv-slot { display: grid; place-items: center; width: 100%; aspect-ratio: 1; border-radius: 14px; border: 3px dashed #c9d2e3; color: #b8bfd0; font: 700 16px Fredoka, sans-serif; box-sizing: border-box; }
+.adv-slot-full { border: 0; color: #fff; cursor: pointer; box-shadow: 0 4px 0 rgba(0,0,0,.25); transition: transform .12s; }
+.adv-slot-full:hover:not(:disabled) { transform: scale(1.05); }
+.adv-slot-now { outline: 5px solid #f6c445; outline-offset: 2px; transform: scale(1.08); }
+.adv-slot-bad { outline: 5px solid #e0533f; outline-offset: 2px; animation: adv-shake-x .45s; }
+.adv-arrows { display: flex; flex-wrap: wrap; gap: 12px; }
+.adv-arrow { display: grid; place-items: center; width: 84px; height: 84px; border: 0; border-radius: 22px; color: #fff; box-shadow: 0 6px 0 rgba(0,0,0,.28); cursor: pointer; transition: transform .1s; }
+.adv-arrow:hover:not(:disabled) { transform: translateY(-2px); }
+.adv-arrow:active:not(:disabled) { transform: translateY(5px); box-shadow: 0 1px 0 rgba(0,0,0,.28); }
+.adv-arrow:disabled { opacity: .45; cursor: default; }
+.adv-arrow:focus-visible, .adv-slot-full:focus-visible { outline: 4px solid #241259; outline-offset: 3px; }
+.adv-kid-run { margin-top: auto; }
+.adv-kid-play { min-height: 72px; padding: 0 40px 0 30px; font-size: 30px; background: #13b39f; box-shadow: 0 6px 0 #08796e; }
+.adv-kid-play:hover { background: #18c4ae; }
+.adv-kid-ready { animation: adv-ready 1.2s ease-in-out infinite; }
+@keyframes adv-ready { 0%, 100% { box-shadow: 0 6px 0 #08796e, 0 0 0 0 rgba(19,179,159,.6); } 50% { box-shadow: 0 6px 0 #08796e, 0 0 0 14px rgba(19,179,159,0); } }
+.adv-kid .adv-kid-hint { position: absolute; left: 14px; right: 14px; bottom: 110px; z-index: 6; margin: 0; box-shadow: 0 12px 30px rgba(36,18,89,.25); }
+.adv-kid-hint p { font-size: 18px; }
+.adv-hint-plan { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0; }
+.adv-hint-plan span { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 10px; color: #fff; }
+.adv-kid-brief .adv-brief-steps { font-size: 19px; }
+.adv-kid-example .adv-hint-plan span { width: 52px; height: 52px; }
+@media (max-width: 980px) { .adv-kid { border-left: 0; border-top: 1px solid #c9d2e3; } .adv-stage-tiles { aspect-ratio: 16 / 10; } }
+@media (max-width: 520px) { .adv-arrow { width: 70px; height: 70px; } .adv-kid-goal p { font-size: 18px; } }

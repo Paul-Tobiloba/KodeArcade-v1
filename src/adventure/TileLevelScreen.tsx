@@ -1,0 +1,150 @@
+// Little Coders level screen (Grades 1–2). No typing and almost no reading: the child taps big
+// arrow buttons into a program bar, presses Play, and Byte hops. Instructions, hints and
+// results are read aloud automatically (with a mute button).
+import { useEffect, useMemo, useRef, useState } from 'react';
+import RewardStars from '../RewardStars';
+import { ByteSound } from '../sound';
+import { ByteFace } from './ByteArt';
+import TileStage, { type TileView } from './TileStage';
+import { ARROW_WORDS, MAX_SLOTS, runTiles } from './tileRunner';
+import { guideFor } from './levels/guides';
+import { canSpeak, onVoiceChange, setVoice, speak, stopSpeaking, voiceOn } from './speech';
+import type { Arrow, RunResult, TileLevel, TileResult } from './types';
+
+type Props = { level: TileLevel; levels: { id: string }[]; worldName: string; code: string; soundOn: boolean; onCode: (code: string) => void; onResult: (code: string, result: Pick<RunResult, 'status' | 'stars'>) => void; onHint: () => void; onExit: () => void; onNext: () => void };
+
+const ICON: Record<Arrow, string> = { R: 'M5 12h12M12 6l6 6-6 6', L: 'M19 12H7M12 6l-6 6 6 6', UR: 'M6 18L17 7M8 7h9v9', UL: 'M18 18L7 7M16 7H7v9' };
+const COLOR: Record<Arrow, string> = { R: '#2f6fd6', L: '#e07a1f', UR: '#13b39f', UL: '#c2407a' };
+const reducedMotion = () => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+const CONFETTI: [number, string, number][] = Array.from({ length: 18 }, (_, i) => [(i * 37) % 100, ['#f6c445', '#13b39f', '#6d4aff', '#f26b5e', '#5fe3d0', '#fff'][i % 6], (i % 6) * 0.12]);
+const parseProgram = (code: string): Arrow[] => code.split(/\s+/).filter((a): a is Arrow => a === 'R' || a === 'L' || a === 'UR' || a === 'UL').slice(0, MAX_SLOTS);
+
+export function ArrowIcon({ a, size = 40 }: { a: Arrow; size?: number }) {
+  return <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={ICON[a]} /></svg>;
+}
+
+export default function TileLevelScreen({ level, levels, worldName, code, soundOn, onCode, onResult, onHint, onExit, onNext }: Props) {
+  const program = useMemo(() => parseProgram(code), [code]);
+  const setProgram = (p: Arrow[]) => onCode(p.join(' '));
+  const fresh = (): TileView => ({ x: level.start, lift: 0, got: [], mood: 'idle' });
+  const [view, setView] = useState<TileView>(fresh);
+  const [running, setRunning] = useState<number | null>(null);
+  const [result, setResult] = useState<TileResult | null>(null);
+  const [playing, setPlaying] = useState(false);
+  const [briefing, setBriefing] = useState(true);
+  const [hintStep, setHintStep] = useState(0);
+  const [voiceIsOn, setVoiceIsOn] = useState(voiceOn);
+  const guide = useMemo(() => guideFor(level), [level]);
+  const frame = useRef(0), letsGo = useRef<HTMLButtonElement>(null), stageRef = useRef<HTMLElement>(null);
+  const sound = useMemo(() => new ByteSound(), []);
+  const say = `${level.goal} ${guide.steps.map((s, k) => `Step ${k + 1}. ${s}`).join(' ')}`;
+  useEffect(() => { sound.setEnabled(soundOn); }, [sound, soundOn]);
+  useEffect(() => onVoiceChange(setVoiceIsOn), []);
+  useEffect(() => () => { cancelAnimationFrame(frame.current); sound.stop(); stopSpeaking(); }, [sound]);
+  useEffect(() => { if (briefing) { letsGo.current?.focus(); speak(say); } }, [briefing]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { if (hintStep === 1) speak(level.hint); else if (hintStep === 2) speak(guide.hint2); else if (hintStep === 3) speak('Here is a plan that works. Tap copy to use it.'); }, [hintStep]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const arrowSay = (a: Arrow) => ARROW_WORDS[a].replace(/^\w/, c => c.toUpperCase());
+  const add = (a: Arrow) => { if (playing || program.length >= MAX_SLOTS) return; if (result) setResult(null); setProgram([...program, a]); void sound.play('move'); };
+  const remove = (k: number) => { if (playing) return; if (result) setResult(null); setProgram(program.filter((_, i) => i !== k)); };
+  const reset = () => { cancelAnimationFrame(frame.current); setPlaying(false); setRunning(null); setView(fresh()); setResult(null); };
+  const finish = (r: TileResult, last: TileView) => {
+    setPlaying(false); setRunning(r.status === 'win' ? null : (r.line ?? null) && r.line! - 1); setResult(r);
+    setView({ ...last, lift: 0, mood: r.status === 'win' ? 'cheer' : r.events.at(-1)?.ok === false ? 'bump' : 'sad' });
+    void sound.play(r.status === 'win' ? 'success' : 'retry');
+    speak(r.message);
+    onResult(code, r);
+  };
+  const play = () => {
+    if (playing) return reset();
+    void sound.unlock(); stopSpeaking();
+    reset();
+    const r = runTiles(level, program);
+    if (!r.events.length) { finish(r, fresh()); return; }
+    setPlaying(true);
+    stageRef.current?.scrollIntoView({ block: 'nearest', behavior: reducedMotion() ? 'auto' : 'smooth' });
+    let v = fresh(), i = 0, began = performance.now();
+    if (reducedMotion()) { for (const e of r.events) v = { ...v, x: e.to, got: [...v.got, ...e.got] }; finish(r, v); return; }
+    const tick = (now: number) => {
+      const e = r.events[i];
+      if (!e) { finish(r, v); return; }
+      setRunning(e.i);
+      const f = Math.min(1, (now - began) / 550);
+      if (e.ok) setView({ ...v, x: e.from + (e.to - e.from) * f, lift: Math.sin(f * Math.PI) * (e.arrow.startsWith('U') ? 90 : 50), mood: 'hop' });
+      else setView({ ...v, x: e.from + .18 * Math.sin(f * Math.PI) * (e.arrow === 'R' || e.arrow === 'UR' ? 1 : -1), lift: Math.sin(f * Math.PI) * 20, mood: 'hop' });
+      if (f >= 1) {
+        v = { ...v, x: e.to, lift: 0, got: [...v.got, ...e.got] }; setView(v);
+        void sound.play(e.got.length ? 'star' : 'move');
+        i++; began = now;
+      }
+      frame.current = requestAnimationFrame(tick);
+    };
+    frame.current = requestAnimationFrame(tick);
+  };
+
+  const index = levels.findIndex(l => l.id === level.id);
+  const won = result?.status === 'win', failed = !!result && !won;
+  return <div className="adv-level adv-level-tiles">
+    <header className="adv-bar">
+      <button className="adv-bar-button" onClick={onExit}><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6" /></svg>Map</button>
+      <div className="adv-bar-title"><span className="adv-eyebrow">{worldName} · {level.kind === 'skill' ? 'Challenge' : `Level ${level.stop}`}</span><h1>{level.title}</h1></div>
+      <ol className="adv-dots" aria-label={`Stop ${index + 1} of ${levels.length}`}>{levels.map((l, i) => <li key={l.id} className={i < index ? 'done' : i === index ? 'now' : ''} />)}</ol>
+    </header>
+    <main className="adv-main">
+      <section className="adv-stage adv-stage-tiles" aria-label="Stage" ref={stageRef}>
+        <TileStage level={level} view={view} />
+        {won && result && <div className="adv-win" role="dialog" aria-label="Level complete">
+          <div className="adv-confetti" aria-hidden="true">{CONFETTI.map((c, k) => <i key={k} style={{ left: `${c[0]}%`, background: c[1], animationDelay: `${c[2]}s` }} />)}</div>
+          <div className="adv-win-card">
+            <ByteFace mood="happy" className="adv-win-byte" />
+            <RewardStars value={result.stars} reduced={reducedMotion()} />
+            <h2>Byte is charged!</h2>
+            <p>{result.stars === 5 ? 'Perfect! The shortest plan.' : `You did it! Can you do it with ${level.target} arrows?`}</p>
+            <div className="adv-win-actions"><button className="adv-secondary" onClick={reset}>Again</button>{index < levels.length - 1 ? <button className="adv-primary" onClick={onNext}>Next</button> : <button className="adv-primary" onClick={onExit}>Map</button>}</div>
+          </div>
+        </div>}
+      </section>
+      <section className="adv-kid" aria-label="Plan">
+        <div className={`adv-kid-goal${failed ? ' adv-mission-oops' : won ? ' adv-mission-win' : ''}`} role="status">
+          <ByteFace mood={failed ? 'sad' : won ? 'happy' : 'normal'} />
+          <p>{playing ? 'Go, Byte, go!' : result ? result.message : level.goal}</p>
+          <div className="adv-kid-goal-tools">
+            {canSpeak() && <button className="adv-mission-help" onClick={() => speak(result ? result.message : say, true)} aria-label="Read aloud" title="Read aloud"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M11 5L6 9H2v6h4l5 4zM15.5 8.5a5 5 0 010 7M19 5a10 10 0 010 14" /></svg></button>}
+            {canSpeak() && <button className="adv-mission-help" onClick={() => setVoice(!voiceIsOn)} aria-pressed={!voiceIsOn} aria-label={voiceIsOn ? 'Mute the voice' : 'Turn the voice back on'} title={voiceIsOn ? 'Mute' : 'Unmute'}><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M11 5L6 9H2v6h4l5 4z" />{voiceIsOn ? <path d="M15.5 8.5a5 5 0 010 7" /> : <path d="M16 9l6 6M22 9l-6 6" />}</svg></button>}
+            <button className="adv-mission-help" onClick={() => setBriefing(true)} aria-label="Show the mission again" title="Mission">?</button>
+          </div>
+        </div>
+        <h2 className="adv-kid-label">Byte's plan</h2>
+        <ol className="adv-slots" aria-label={`Plan: ${program.length} of ${MAX_SLOTS} arrows. Tap an arrow in the plan to take it out.`}>
+          {Array.from({ length: MAX_SLOTS }, (_, k) => { const a = program[k];
+            return <li key={k}>{a ? <button className={`adv-slot adv-slot-full${running === k ? (failed && !playing ? ' adv-slot-bad' : ' adv-slot-now') : ''}`} style={{ background: COLOR[a] }} onClick={() => remove(k)} disabled={playing} aria-label={`${k + 1}: ${ARROW_WORDS[a]}. Tap to take it out.`}><ArrowIcon a={a} size={34} /></button> : <span className="adv-slot" aria-hidden="true">{k + 1}</span>}</li>; })}
+        </ol>
+        <h2 className="adv-kid-label">Tap to add</h2>
+        <div className="adv-arrows">{level.arrows.map(a => <button key={a} className="adv-arrow" style={{ background: COLOR[a] }} onClick={() => add(a)} disabled={playing || program.length >= MAX_SLOTS} aria-label={arrowSay(a)} title={arrowSay(a)} onFocus={() => speak(arrowSay(a))}><ArrowIcon a={a} size={52} /></button>)}</div>
+        {hintStep > 0 && <div className="adv-hint adv-kid-hint" role="note">
+          <div className="adv-hint-head"><strong>Help {hintStep} of 3</strong><button className="adv-hint-close" onClick={() => setHintStep(0)} aria-label="Close help">×</button></div>
+          {hintStep < 3 ? <p>{hintStep === 1 ? level.hint : guide.hint2}</p> : <><p>Here is a plan that works:</p><div className="adv-hint-plan">{level.solution.map((a, k) => <span key={k} style={{ background: COLOR[a] }}><ArrowIcon a={a} size={24} /></span>)}</div></>}
+          <div className="adv-hint-actions">
+            {hintStep < 3 && <button onClick={() => setHintStep(hintStep + 1)}>More help</button>}
+            {hintStep === 3 && <button onClick={() => { setProgram(level.solution); setHintStep(0); setResult(null); }}>Copy this plan</button>}
+            <button className="adv-hint-ok" onClick={() => setHintStep(0)}>OK</button>
+          </div>
+        </div>}
+        <div className="adv-run-row adv-kid-run">
+          <button className="adv-round" aria-label="Help" title="Help" onClick={() => { if (!hintStep) onHint(); setHintStep(s => Math.max(1, s)); }}><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M9 18h6M10 21h4M12 3a6 6 0 00-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0012 3z" /></svg></button>
+          <button className="adv-round" aria-label="Clear the plan" title="Clear" onClick={() => { reset(); setProgram([]); }} disabled={playing}><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13" /></svg></button>
+          <button className={`adv-run adv-kid-play${playing ? ' adv-run-stop' : program.length && !result ? ' adv-kid-ready' : ''}`} onClick={play} aria-label={playing ? 'Stop' : 'Play'}><svg width="30" height="30" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">{playing ? <rect x="6" y="6" width="12" height="12" rx="2" /> : <path d="M7 4.5v15a1 1 0 001.5.9l12-7.5a1 1 0 000-1.8l-12-7.5A1 1 0 007 4.5z" />}</svg>{playing ? 'Stop' : 'Play'}</button>
+        </div>
+      </section>
+    </main>
+    {briefing && <div className="adv-brief" role="dialog" aria-modal="true" aria-labelledby="adv-kid-brief" onKeyDown={e => { if (e.key === 'Escape') { setBriefing(false); stopSpeaking(); } }}>
+      <div className="adv-brief-card adv-kid-brief">
+        <div className="adv-brief-head"><ByteFace mood="happy" /><div><span className="adv-brief-eyebrow">Your mission</span><h2 id="adv-kid-brief">{level.goal}</h2></div></div>
+        <ol className="adv-brief-steps">{guide.steps.map((s, k) => <li key={k}>{s}</li>)}</ol>
+        {guide.example && <div className="adv-brief-example adv-kid-example"><div className="adv-hint-plan">{guide.example.code.split(' ').filter(Boolean).map((c, k) => { const a = ({ '→': 'R', '←': 'L', '↗': 'UR', '↖': 'UL' } as Record<string, Arrow>)[c]; return a ? <span key={k} style={{ background: COLOR[a] }}><ArrowIcon a={a} size={30} /></span> : null; })}</div><p>{guide.example.says}</p></div>}
+        <div className="adv-brief-actions">{canSpeak() && <button className="adv-brief-listen" onClick={() => speak(say, true)}><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M11 5L6 9H2v6h4l5 4zM15.5 8.5a5 5 0 010 7M19 5a10 10 0 010 14" /></svg>Listen</button>}
+          <button ref={letsGo} className="adv-brief-go" onClick={() => { setBriefing(false); stopSpeaking(); }}>Let's go!</button></div>
+      </div>
+    </div>}
+  </div>;
+}

@@ -296,6 +296,44 @@ export const GUIDES: Record<string, Guide> = {
     hint2: 'kinds = [], for item in holes:, if item not in kinds:, kinds.append(item), say kinds.',
   },
 
+  /* ---------- Little Coders · Robot City Hops (Byte) ---------- */
+  'lr-01': {
+    steps: ['Find the charger.', 'Tap the → arrow once for every tile Byte must hop.', 'Press Play!'],
+    example: { code: '→ →', says: 'Each → arrow makes Byte hop one tile to the right.' },
+    hint2: 'Tap → two times, then press Play.',
+  },
+  'lr-02': {
+    steps: ['Count the tiles from Byte to the charger.', 'Tap → that many times. Byte picks up the bolts on the way.', 'Press Play!'],
+    hint2: 'There are five tiles to hop. Tap → five times.',
+  },
+  'lr-03': {
+    steps: ['The charger is on the left this time.', 'Use the ← arrow.', 'Count the tiles, then press Play!'],
+    example: { code: '←', says: 'The ← arrow makes Byte hop one tile to the left.' },
+    hint2: 'Tap ← three times.',
+  },
+  'lr-04': {
+    steps: ['Byte cannot step up onto a higher tile.', 'Hop → to the tile in front of the high one, then use the ↗ jump arrow.', 'Then hop → to the charger.'],
+    example: { code: '↗', says: 'The ↗ arrow makes Byte jump up onto a tile that is one higher.' },
+    hint2: 'Tap → then ↗ then → then →.',
+  },
+  'lr-05': {
+    steps: ['Every stair is one tile higher.', 'Tap ↗ once for each stair.', 'Then hop → to the charger.'],
+    hint2: 'Tap ↗ three times, then → once.',
+  },
+  'lr-06': {
+    steps: ['Jump ↗ up onto the high tiles.', 'Use → to walk along and to step down. Stepping down is easy!', 'Jump ↗ up again to reach the charger.'],
+    hint2: 'Tap ↗ → → → ↗, then press Play.',
+  },
+  'lr-07': {
+    steps: ['Go ← left to the bolt first.', 'The bolt tile is higher, so use ↖ to jump up-left onto it.', 'Then hop → all the way to the charger.'],
+    example: { code: '↖', says: 'The ↖ arrow jumps Byte up and to the left.' },
+    hint2: '← ← ↖, then → five times.',
+  },
+  'lr-08': {
+    steps: ['Look at each next tile before you choose: same height or lower? Use →. One higher? Use ↗.', 'Go up the hill, down into the dip, then up again.', 'Collect all three bolts on the way to the charger.'],
+    hint2: '→ ↗ ↗ → → → ↗ ↗',
+  },
+
   /* ---------- Game Lab (Pip) ---------- */
   'gl-01': {
     steps: ['The arcade runs `on_key(key)` every time a key is pressed.', 'Inside it, check `if key == "space":`.', 'Only then add 1: `game.score += 1`.'],

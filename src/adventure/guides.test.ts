@@ -6,8 +6,9 @@ import { decisionJungle } from './levels/decisionJungle';
 import { functionFactory } from './levels/functionFactory';
 import { treasureGrove } from './levels/treasureGrove';
 import { gameLab } from './levels/gameLab';
+import { littleRobotCity } from './levels/littleRobotCity';
 
-const all = [...robotCity, ...loopingJungle, ...decisionJungle, ...functionFactory, ...treasureGrove, ...gameLab];
+const all: { id: string }[] = [...robotCity, ...loopingJungle, ...decisionJungle, ...functionFactory, ...treasureGrove, ...gameLab, ...littleRobotCity];
 
 describe('level guides', () => {
   it('every level has numbered steps, a second hint, and no guide is left over', () => {
