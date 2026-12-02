@@ -8,7 +8,7 @@ type Action = typeof ACTIONS[number];
 export type Expr =
   | { k: 'num'; v: number }
   | { k: 'neg'; e: Expr }
-  | { k: 'bin'; op: '+' | '-' | '*' | '/'; a: Expr; b: Expr }
+  | { k: 'bin'; op: '+' | '-' | '*' | '/' | '%'; a: Expr; b: Expr }
   | { k: 'dist'; target: string }
   | { k: 'var'; name: string }
   | { k: 'str'; v: string }
@@ -19,7 +19,9 @@ export type Expr =
   | { k: 'list'; items: Expr[] }
   | { k: 'index'; of: Expr; at: Expr }
   | { k: 'len'; e: Expr }
-  | { k: 'in'; a: Expr; b: Expr; not: boolean };
+  | { k: 'in'; a: Expr; b: Expr; not: boolean }
+  | { k: 'attr'; of: Expr; name: string }
+  | { k: 'bool'; v: boolean };
 export type Branch = { line: number; cond: Expr; body: Stmt[] };
 
 export type Stmt =
@@ -28,7 +30,9 @@ export type Stmt =
   | { k: 'act'; line: number; act: Action }
   | { k: 'add'; line: number; item: string }
   | { k: 'put'; line: number; verb: 'place' | 'paint' | 'dig' | 'say'; value: Expr }
-  | { k: 'set'; line: number; name: string; value: Expr }
+  | { k: 'set'; line: number; name: string; value: Expr; op?: '+=' | '-=' }
+  | { k: 'setattr'; line: number; obj: string; name: string; value: Expr; op?: '+=' | '-=' }
+  | { k: 'assert'; line: number; cond: Expr }
   | { k: 'append'; line: number; name: string; value: Expr }
   | { k: 'each'; line: number; name: string; list: Expr; body: Stmt[] }
   | { k: 'def'; line: number; name: string; params: string[]; body: Stmt[] }
@@ -44,7 +48,7 @@ export class CodeError extends Error {
 }
 
 export const LIMITS = { chars: 5000, lines: 60, depth: 3, loopCount: 20 } as const;
-const WORDS = ['step', 'turn', 'turnTo', 'distanceTo', 'left', 'right', 'for', 'in', 'range', 'walk', 'if', 'elif', 'else', 'and', 'or', 'not', 'add', 'def', 'return', 'place', 'paint', 'dig', 'say', 'append', 'len', ...ACTIONS];
+const WORDS = ['step', 'turn', 'turnTo', 'distanceTo', 'left', 'right', 'for', 'in', 'range', 'walk', 'if', 'elif', 'else', 'and', 'or', 'not', 'add', 'def', 'return', 'place', 'paint', 'dig', 'say', 'append', 'len', 'assert', ...ACTIONS];
 
 function distance(a: string, b: string) {
   const d = Array.from({ length: a.length + 1 }, (_, i) => [i, ...Array(b.length).fill(0)]);
@@ -63,7 +67,7 @@ export function suggest(word: string, extra: string[] = []): string | undefined 
 type Tok = { t: 'num' | 'id' | 'op' | 'str'; v: string };
 function tokens(text: string, line: number): Tok[] {
   const out: Tok[] = [];
-  const re = /\s*(?:(\d+(?:\.\d+)?)|([A-Za-z_][A-Za-z0-9_]*)|("[^"]*"|'[^']*')|(==|!=|<=|>=|<|>|=|\(|\)|\+|-|\*|\/|:|\[|\]|,|\.))/y;
+  const re = /\s*(?:(\d+(?:\.\d+)?)|([A-Za-z_][A-Za-z0-9_]*)|("[^"]*"|'[^']*')|(==|!=|<=|>=|\+=|-=|<|>|=|\(|\)|\+|-|\*|\/|%|:|\[|\]|,|\.))/y;
   let i = 0;
   while (i < text.length) {
     if (/^\s*$/.test(text.slice(i))) break;
@@ -87,8 +91,14 @@ function parseExpr(toks: Tok[], line: number, names: string[], loopVars: string[
   const factor = (): Expr => {
     let e = primary();
     // Indexing: word[0], holes[i]
-    while (peek()?.v === '[') {
-      take();
+    // Indexing and object attributes: word[0], holes[i], player.x
+    while (peek()?.v === '[' || peek()?.v === '.') {
+      if (take().v === '.') {
+        const n = take();
+        if (!n || n.t !== 'id') throw new CodeError(line, 'Write a name after the dot, like player.x');
+        e = { k: 'attr', of: e, name: n.v };
+        continue;
+      }
       const at = sum();
       if (take()?.v !== ']') throw new CodeError(line, 'A closing ] is missing.');
       e = { k: 'index', of: e, at };
@@ -100,6 +110,7 @@ function parseExpr(toks: Tok[], line: number, names: string[], loopVars: string[
     if (!t) throw new CodeError(line, 'A number is missing here, like step 10.');
     if (t.t === 'num') return { k: 'num', v: Number(t.v) };
     if (t.t === 'str') return { k: 'str', v: t.v };
+    if (t.t === 'id' && (t.v === 'True' || t.v === 'False')) return { k: 'bool', v: t.v === 'True' };
     if (t.t === 'op' && t.v === '-') return { k: 'neg', e: factor() };
     if (t.t === 'op' && t.v === '[') {
       const items: Expr[] = [];
@@ -134,7 +145,7 @@ function parseExpr(toks: Tok[], line: number, names: string[], loopVars: string[
     if (t.t === 'id') { const s = suggest(t.v, [...names, ...loopVars]); throw new CodeError(line, `"${t.v}" is not a ${cond ? 'value' : 'number'} here.${s ? ` Did you mean ${s}?` : ''}`); }
     throw new CodeError(line, `Unexpected "${t.v}".`);
   };
-  const product = (): Expr => { let e = factor(); while (peek() && (peek().v === '*' || peek().v === '/')) { const op = take().v as '*' | '/'; e = { k: 'bin', op, a: e, b: factor() }; } return e; };
+  const product = (): Expr => { let e = factor(); while (peek() && (peek().v === '*' || peek().v === '/' || peek().v === '%')) { const op = take().v as '*' | '/' | '%'; e = { k: 'bin', op, a: e, b: factor() }; } return e; };
   const sum = (): Expr => { let e = product(); while (peek() && (peek().v === '+' || peek().v === '-')) { const op = take().v as '+' | '-'; e = { k: 'bin', op, a: e, b: product() }; } return e; };
   const CMP = ['==', '!=', '<', '>', '<=', '>='];
   const compare = (): Expr => {
@@ -162,14 +173,14 @@ function object(name: string, line: number, names: string[]) {
  * Parse a program. `names` are the objects a learner may refer to (bolt, dock…);
  * `allowed` are the commands this level has introduced so far.
  */
-export function parse(source: string, names: string[], allowed: Command[], facts: string[] = []): Stmt[] {
+export function parse(source: string, names: string[], allowed: Command[], facts: string[] = [], known: Map<string, number> = new Map()): Stmt[] {
   if (source.length > LIMITS.chars) throw new CodeError(1, `Keep your program under ${LIMITS.chars} characters.`);
   const raw = source.replace(/\r/g, '').split('\n');
   if (raw.length > LIMITS.lines) throw new CodeError(LIMITS.lines, `Use at most ${LIMITS.lines} lines.`);
   const lines = raw.map((text, i) => ({ line: i + 1, text: text.split('#')[0].replace(/\s+$/, '') })).filter(l => l.text.trim());
   for (const l of lines) if (/\t/.test(l.text)) throw new CodeError(l.line, 'Use spaces, not tabs, to indent.');
   let cursor = 0;
-  const funcs = new Map<string, number>();
+  const funcs = new Map<string, number>(known);
   // Words that hold values: the level's facts, then variables as the code creates them.
   const scope = [...facts];
   const RESERVED = new Set([...WORDS, 'True', 'False', 'range', 'in']);
@@ -206,6 +217,31 @@ export function parse(source: string, names: string[], allowed: Command[], facts
         continue;
       }
       if (/^for\b/.test(body)) throw new CodeError(line, 'Write a loop like: for i in range(3):  or  for item in holes:');
+      if (/^assert\b/.test(body)) {
+        can('assert', line, 'assert');
+        const rest = body.slice(6).trim();
+        if (!rest) throw new CodeError(line, 'What should be true? Like: assert clamp(12) == 9');
+        out.push({ k: 'assert', line, cond: parseExpr(tokens(rest, line), line, names, [...loopVars, ...scope], allowed, true, funcs) });
+        continue;
+      }
+      const field = /^([A-Za-z_]\w*)\.([A-Za-z_]\w*)\s*(\+=|-=|=)(?!=)\s*(.*)$/.exec(body);
+      if (field) {
+        can('set', line, `${field[1]}.${field[2]} ${field[3]}`);
+        if (![...loopVars, ...scope].includes(field[1])) throw new CodeError(line, `There's no object called ${field[1]} here.`);
+        if (!field[4]) throw new CodeError(line, `What should ${field[1]}.${field[2]} hold? Like: ${field[1]}.${field[2]} = 0`);
+        const value = parseExpr(tokens(field[4], line), line, names, [...loopVars, ...scope], allowed, true, funcs);
+        out.push({ k: 'setattr', line, obj: field[1], name: field[2], value, ...(field[3] !== '=' ? { op: field[3] as '+=' } : {}) });
+        continue;
+      }
+      const bump = /^([A-Za-z_]\w*)\s*(\+=|-=)\s*(.*)$/.exec(body);
+      if (bump) {
+        can('set', line, `${bump[1]} ${bump[2]}`);
+        if (![...loopVars, ...scope].includes(bump[1])) throw new CodeError(line, `${bump[1]} has no value yet. Give it one first, like ${bump[1]} = 0.`);
+        if (facts.includes(bump[1])) throw new CodeError(line, `${bump[1]} is given to you, so it can't be changed.`);
+        if (!bump[3]) throw new CodeError(line, `Add how much? Like: ${bump[1]} ${bump[2]} 1`);
+        out.push({ k: 'set', line, name: bump[1], value: parseExpr(tokens(bump[3], line), line, names, [...loopVars, ...scope], allowed, true, funcs), op: bump[2] as '+=' });
+        continue;
+      }
       const set = /^([A-Za-z_]\w*)\s*=(?!=)\s*(.*)$/.exec(body);
       if (set) {
         can('set', line, `${set[1]} =`);

@@ -60,8 +60,8 @@ export function runFactory(level: FactoryLevel, source: string): FactoryResult {
       case 'bin': {
         const a = value(e.a, vars, line), b = value(e.b, vars, line);
         if (typeof a !== 'number' || typeof b !== 'number') return fail(`Line ${line}: you can only do maths with numbers.`, line);
-        if (e.op === '/' && b === 0) return fail(`Line ${line}: you can't divide by zero.`, line);
-        return e.op === '+' ? a + b : e.op === '-' ? a - b : e.op === '*' ? a * b : a / b;
+        if ((e.op === '/' || e.op === '%') && b === 0) return fail(`Line ${line}: you can't divide by zero.`, line);
+        return e.op === '+' ? a + b : e.op === '-' ? a - b : e.op === '*' ? a * b : e.op === '%' ? a % b : a / b;
       }
       case 'cmp': {
         const a = value(e.a, vars, line), b = value(e.b, vars, line);

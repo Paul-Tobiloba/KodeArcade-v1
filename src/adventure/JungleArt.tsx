@@ -78,13 +78,25 @@ function Oak({ x, y }: { x: number; y: number }) {
     <g transform="translate(0 44)"><rect x="-26" y="-18" width="52" height="34" rx="6" fill="#c98a4a" stroke="#5c331a" strokeWidth="3" /><rect x="-6" y="-10" width="12" height="12" rx="2" fill="#f6c445" /></g>
   </g>;
 }
-export function JungleMapArt({ full, done, sunset = false, factory = false, autumn = false }: { full: string; done: string; sunset?: boolean; factory?: boolean; autumn?: boolean }) {
+/** Pip's arcade tower, the end of Game Lab. */
+function ArcadeTower({ x, y }: { x: number; y: number }) {
+  return <g transform={`translate(${x} ${y})`}>
+    <circle className="adv-glow" r="100" fill="#ff5fa8" opacity=".3" />
+    <ellipse cx="8" cy="66" rx="80" ry="16" fill="#0d0a24" opacity=".45" />
+    <path d="M-56 64V-60Q-56 -90 -26 -90H26Q56 -90 56 -60V64z" fill="#6d4aff" stroke="#241259" strokeWidth="5" />
+    <rect x="-40" y="-70" width="80" height="22" rx="6" fill="#241259" /><text y="-54" textAnchor="middle" fontSize="15" fontWeight="800" fill="#ffe28c" fontFamily="Fredoka, sans-serif">ARCADE</text>
+    <rect x="-38" y="-38" width="76" height="56" rx="6" fill="#0b1030" stroke="#5fe3d0" strokeWidth="3" />
+    <rect x="-20" y="-6" width="14" height="14" fill="#5fe3d0" /><circle cx="18" cy="-16" r="7" fill="#f6c445" />
+    <circle cx="-16" cy="40" r="7" fill="#ef5350" /><circle cx="4" cy="40" r="7" fill="#ffe28c" /><circle cx="24" cy="40" r="7" fill="#5fe3d0" />
+  </g>;
+}
+export function JungleMapArt({ full, done, sunset = false, factory = false, autumn = false, neon = false }: { full: string; done: string; sunset?: boolean; factory?: boolean; autumn?: boolean; neon?: boolean }) {
   return <svg className="adv-map-art" viewBox="0 0 1440 780" aria-hidden="true">
     <defs><pattern id="adv-jmap-grass" width="60" height="60" patternUnits="userSpaceOnUse"><circle cx="12" cy="14" r="2.5" fill="#8fd16a" /><circle cx="42" cy="40" r="2" fill="#8fd16a" /><path d="M30 20l3-6 3 6" stroke="#6fb84e" strokeWidth="2" fill="none" /></pattern></defs>
-    <rect width="1440" height="780" fill={autumn ? '#3a2414' : factory ? '#1d2742' : sunset ? '#3d1f3a' : '#123d27'} />
+    <rect width="1440" height="780" fill={neon ? '#120c2c' : autumn ? '#3a2414' : factory ? '#1d2742' : sunset ? '#3d1f3a' : '#123d27'} />
     {scatter(34, 4, [-40, -40, 1520, 860]).map(([x, y, r], k) => <Canopy key={`e${k}`} x={x} y={y} r={50 + r * 30} tone={k} />)}
     <path d={MAP_LAND} fill="#1d5a32" transform="translate(0 20)" />
-    <path d={MAP_LAND} fill={autumn ? '#e8c27a' : factory ? '#b9c9a8' : sunset ? '#c9d86a' : '#7cc35e'} /><path d={MAP_LAND} fill="url(#adv-jmap-grass)" />
+    <path d={MAP_LAND} fill={neon ? '#8f86c2' : autumn ? '#e8c27a' : factory ? '#b9c9a8' : sunset ? '#c9d86a' : '#7cc35e'} /><path d={MAP_LAND} fill="url(#adv-jmap-grass)" />
     <ellipse cx="1060" cy="170" rx="220" ry="96" fill="#93d06e" /><ellipse cx="420" cy="420" rx="200" ry="80" fill="#6fb84e" opacity=".6" />
     {/* Echo Falls: a cliff, a waterfall and its pool */}
     <path d="M140 70 Q230 30 320 80 L300 150 Q230 130 160 150z" fill="#8f8f80" stroke="#5c5c50" strokeWidth="4" />
@@ -102,6 +114,6 @@ export function JungleMapArt({ full, done, sunset = false, factory = false, autu
     <path d={full} fill="none" stroke="#e9d3a0" strokeWidth="46" strokeLinecap="round" strokeLinejoin="round" />
     <path d={full} fill="none" stroke="#c9ad74" strokeWidth="3" strokeDasharray="10 14" strokeLinecap="round" />
     {done && <path d={done} fill="none" stroke="#0f9f8f" strokeWidth="10" strokeLinecap="round" strokeLinejoin="round" />}
-    {autumn ? <Oak x={1230} y={170} /> : factory ? <Factory x={1230} y={170} /> : sunset ? <Hut x={1230} y={170} /> : <Temple x={1230} y={170} />}
+    {neon ? <ArcadeTower x={1230} y={170} /> : autumn ? <Oak x={1230} y={170} /> : factory ? <Factory x={1230} y={170} /> : sunset ? <Hut x={1230} y={170} /> : <Temple x={1230} y={170} />}
   </svg>;
 }

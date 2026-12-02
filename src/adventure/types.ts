@@ -9,7 +9,7 @@ export type ThingKind = 'bolt' | 'dock' | 'crate' | 'cone' | 'tree' | 'pond' | '
 export type Thing = { name: string; kind: ThingKind; x: number; y: number };
 
 export type StopKind = 'level' | 'skill' | 'project';
-export type Command = 'step' | 'turn' | 'turnTo' | 'distanceTo' | 'for' | JungleAction | 'if' | 'elif' | 'else' | 'add' | 'serve' | 'def' | 'return' | 'place' | 'paint' | 'pack' | 'dig' | 'say' | 'set' | 'append';
+export type Command = 'step' | 'turn' | 'turnTo' | 'distanceTo' | 'for' | JungleAction | 'if' | 'elif' | 'else' | 'add' | 'serve' | 'def' | 'return' | 'place' | 'paint' | 'pack' | 'dig' | 'say' | 'set' | 'append' | 'assert';
 /** Gigi's commands in the side-view Looping Jungle. `walk` takes a number; the rest take none. */
 export type JungleAction = 'walk' | 'jump' | 'climb' | 'pick' | 'drop' | 'plank';
 
@@ -145,3 +145,29 @@ export type GroveEvent =
   | { type: 'dig'; line: number; at: number; item: string }
   | { type: 'say'; line: number; value: GroveValue; ok: boolean };
 export type GroveResult = Omit<RunResult, 'events'> & { events: GroveEvent[] };
+
+/* ---------- Arcade worlds (Game Lab) ----------
+ * Pip the Parrot's arcade. In game levels the learner writes on_key(key) and on_tick();
+ * the arcade plays fixed key presses and compares every frame with the reference game.
+ * In test levels the learner writes assert lines that must pass on Pip's real function
+ * and catch each buggy version. */
+export type GameObj = Record<string, number | string | boolean>;
+export type ArcadeObjects = Record<string, GameObj | GameObj[]>;
+export type ArcadeLevel = Omit<Level, 'start' | 'things' | 'water' | 'bridges' | 'boltsNeeded'> & {
+  view: 'arcade';
+  mode: 'game' | 'tests';
+  objects: ArcadeObjects;
+  /** Game levels: one or more key scripts; each entry is the key pressed on that tick, or null. */
+  scripts?: (string | null)[][];
+  /** Game levels: the values compared with the reference game on every frame, like "player.x". */
+  watch?: string[];
+  handlers?: ('on_key' | 'on_tick')[];
+  /** Test levels: Pip's real function, and buggy versions the tests must catch. */
+  prelude?: string;
+  mutants?: { name: string; code: string }[];
+  requires?: Command[];
+};
+export type ArcadeEvent =
+  | { type: 'frame'; script: number; tick: number; key: string | null; objects: ArcadeObjects; line?: number }
+  | { type: 'variant'; name: string; real: boolean; passed: number; failed: number[]; ok: boolean };
+export type ArcadeResult = Omit<RunResult, 'events'> & { events: ArcadeEvent[] };

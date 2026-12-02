@@ -67,8 +67,8 @@ export function runGrove(level: GroveLevel, source: string): GroveResult {
             if (e.op === '+' && typeof a === 'string' && typeof b === 'string') return a + b;
             if (e.op === '+' && Array.isArray(a) && Array.isArray(b)) return [...a, ...b];
             if (typeof a !== 'number' || typeof b !== 'number') return fail(`Line ${line}: you can't do ${e.op} with ${kind(a)} and ${kind(b)}.${e.op === '+' ? ' Join two words, or add two numbers.' : ''}`, line);
-            if (e.op === '/' && b === 0) return fail(`Line ${line}: you can't divide by zero.`, line);
-            return e.op === '+' ? a + b : e.op === '-' ? a - b : e.op === '*' ? a * b : a / b;
+            if ((e.op === '/' || e.op === '%') && b === 0) return fail(`Line ${line}: you can't divide by zero.`, line);
+            return e.op === '+' ? a + b : e.op === '-' ? a - b : e.op === '*' ? a * b : e.op === '%' ? a % b : a / b;
           }
           case 'cmp': {
             const a = value(e.a, vars, line), b = value(e.b, vars, line);
@@ -86,7 +86,15 @@ export function runGrove(level: GroveLevel, source: string): GroveResult {
         for (const s of list) {
           if (++executed > GROVE.maxStatements) fail('Your program ran for too long. Is a loop repeating too many times?', s.line);
           switch (s.k) {
-            case 'set': scope[s.name] = value(s.value, scope, s.line); break;
+            case 'set': {
+              const v = value(s.value, scope, s.line);
+              if (!s.op) { scope[s.name] = v; break; }
+              const old = scope[s.name];
+              if (typeof old === 'number' && typeof v === 'number') scope[s.name] = s.op === '+=' ? old + v : old - v;
+              else if (s.op === '+=' && typeof old === 'string' && typeof v === 'string') scope[s.name] = old + v;
+              else fail(`Line ${s.line}: you can't do ${s.op} with ${kind(old)} and ${kind(v)}.`, s.line);
+              break;
+            }
             case 'append': {
               const l = scope[s.name];
               if (!Array.isArray(l)) fail(`Line ${s.line}: ${s.name} isn't a list, so it can't append. Make it with ${s.name} = [].`, s.line);

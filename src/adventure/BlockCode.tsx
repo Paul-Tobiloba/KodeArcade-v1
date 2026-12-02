@@ -34,9 +34,10 @@ if (!Blockly.Blocks.adv_step) {
     { type: 'adv_return', message0: 'return %1', args0: [{ type: 'field_input', name: 'VALUE', text: '' }], previousStatement: null, nextStatement: null, colour: FN, tooltip: 'Sends a value back from the function.' },
     { type: 'adv_dig', message0: 'dig %1', args0: [{ type: 'field_input', name: 'VALUE', text: '0' }], previousStatement: null, nextStatement: null, colour: ACT, tooltip: 'Digs in a hole. Holes are numbered from 0.' },
     { type: 'adv_say', message0: 'say %1', args0: [{ type: 'field_input', name: 'VALUE', text: 'count' }], previousStatement: null, nextStatement: null, colour: ACT, tooltip: 'Tells the owl an answer.' },
-    { type: 'adv_set', message0: '%1 = %2', args0: [{ type: 'field_input', name: 'NAME', text: 'count' }, { type: 'field_input', name: 'VALUE', text: '0' }], previousStatement: null, nextStatement: null, colour: VAR, tooltip: 'Makes or changes a variable.' },
+    { type: 'adv_set', message0: '%1 %2 %3', args0: [{ type: 'field_input', name: 'NAME', text: 'count' }, { type: 'field_dropdown', name: 'OP', options: [['=', '='], ['+=', '+='], ['-=', '-=']] }, { type: 'field_input', name: 'VALUE', text: '0' }], previousStatement: null, nextStatement: null, colour: VAR, tooltip: 'Makes or changes a variable.' },
     { type: 'adv_append', message0: '%1 .append( %2 )', args0: [{ type: 'field_input', name: 'NAME', text: 'found' }, { type: 'field_input', name: 'VALUE', text: 'i' }], previousStatement: null, nextStatement: null, colour: VAR, tooltip: 'Adds a value to the end of a list.' },
     { type: 'adv_each', message0: 'for %1 in %2 :', args0: [{ type: 'field_input', name: 'VAR', text: 'item' }, { type: 'field_input', name: 'LIST', text: 'holes' }], message1: '%1', args1: [{ type: 'input_statement', name: 'DO' }], previousStatement: null, nextStatement: null, colour: LOOP, tooltip: 'Repeats once for each thing in a list.' },
+    { type: 'adv_assert', message0: 'assert %1', args0: [{ type: 'field_input', name: 'VALUE', text: 'clamp(12) == 9' }], previousStatement: null, nextStatement: null, colour: '#5a6078', tooltip: 'A test: what should be true.' },
     { type: 'adv_drop', message0: 'drop', previousStatement: null, nextStatement: null, colour: ACT, tooltip: 'Drops the fruit into the basket.' },
     { type: 'adv_for', message0: 'for %1 in range( %2 ):', args0: [{ type: 'field_input', name: 'VAR', text: 'i' }, { type: 'field_input', name: 'COUNT', text: '3' }], message1: '%1', args1: [{ type: 'input_statement', name: 'DO' }], previousStatement: null, nextStatement: null, colour: LOOP, tooltip: 'Repeats the blocks inside.' },
   ]);
@@ -53,9 +54,9 @@ if (!Blockly.Blocks.adv_step) {
 }
 const theme = Blockly.Theme.defineTheme('adventure', { name: 'adventure', base: Blockly.Themes.Classic, componentStyles: { workspaceBackgroundColour: '#ffffff', flyoutBackgroundColour: '#f5f7fb', flyoutOpacity: 1, toolboxBackgroundColour: '#f5f7fb', scrollbarColour: '#c9d2e3' }, fontStyle: { family: "ui-monospace, 'Cascadia Mono', Consolas, monospace", weight: '700', size: 13 } });
 
-type Props = { code: string; allowed: Command[]; names: string[]; facts?: string[]; readOnly: boolean; line: number | null; onCode: (code: string) => void };
+type Props = { code: string; allowed: Command[]; names: string[]; facts?: string[]; known?: Map<string, number>; readOnly: boolean; line: number | null; onCode: (code: string) => void };
 
-export default function BlockCode({ code, allowed, names, facts = [], readOnly, line, onCode }: Props) {
+export default function BlockCode({ code, allowed, names, facts = [], known, readOnly, line, onCode }: Props) {
   const host = useRef<HTMLDivElement>(null), ws = useRef<Blockly.WorkspaceSvg | null>(null), ids = useRef<(string | undefined)[]>([]);
   const last = useRef(code), change = useRef(onCode);
   change.current = onCode;
@@ -64,7 +65,7 @@ export default function BlockCode({ code, allowed, names, facts = [], readOnly, 
     if (!host.current) return;
     const workspace = Blockly.inject(host.current, { toolbox: { kind: 'flyoutToolbox', contents: toolboxFor(allowed, names) }, theme, renderer: 'geras', media: '/blockly-media/', sounds: false, trashcan: true, maxBlocks: 80, readOnly: false, move: { scrollbars: true, drag: true, wheel: true }, zoom: { controls: true, wheel: false, startScale: .8, minScale: .5, maxScale: 1.6 }, grid: { spacing: 24, length: 2, colour: '#e3e8f2', snap: true } });
     ws.current = workspace;
-    try { Blockly.serialization.workspaces.load(textToBlocks(code, names, allowed, facts), workspace); workspace.cleanUp(); } catch { /* The caller only opens Blocks for code that parses. */ }
+    try { Blockly.serialization.workspaces.load(textToBlocks(code, names, allowed, facts, known), workspace); workspace.cleanUp(); } catch { /* The caller only opens Blocks for code that parses. */ }
     ids.current = blocksToText(Blockly.serialization.workspaces.save(workspace) as WorkspaceState).ids;
     const publish = (e: Blockly.Events.Abstract) => {
       if (e.isUiEvent || e.type === Blockly.Events.FINISHED_LOADING) return;

@@ -4,6 +4,7 @@ import { lazy, Suspense, useEffect, useMemo, useRef, useState, type ReactNode, t
 import { ByteFace } from './ByteArt';
 import { CodeError } from './language';
 import { textToBlocks } from './blocksText';
+import { guideFor, outline } from './levels/guides';
 import type { Command, StopKind } from './types';
 
 const BlockCode = lazy(() => import('./BlockCode'));
@@ -34,12 +35,13 @@ export const TRAY: Record<Command, { insert: string; label: string; help: string
   say: { insert: 'say ', label: 'say', help: 'Nova tells the owl an answer: a number, a word or a list.', example: 'say count' },
   set: { insert: 'count = 0', label: '=', help: 'Makes a variable: a name that holds a value you can change.', example: 'count = count + 1' },
   append: { insert: 'found.append(i)', label: 'append', help: 'Adds one more value to the end of a list.', example: 'gems.append(i)' },
+  assert: { insert: 'assert ', label: 'assert', help: 'A test: says what should be true. If it is false, the test fails.', example: 'assert clamp(12) == 9' },
   pack: { insert: 'pack', label: 'pack', help: 'Boxes the finished toy and sends it down the belt.', example: 'pack' },
 };
 
 /** Turns `code` in a teaching note into real code spans. */
 export const withCode = (text: string): ReactNode[] => text.split('`').map((part, i) => i % 2 ? <code key={i} className="adv-inline-code">{part}</code> : part);
-const KEYWORDS = new Set(['for', 'in', 'range', 'if', 'elif', 'else', 'while', 'and', 'or', 'not', 'True', 'False', 'def', 'return', 'len', 'append']);
+const KEYWORDS = new Set(['for', 'in', 'range', 'if', 'elif', 'else', 'while', 'and', 'or', 'not', 'True', 'False', 'def', 'return', 'len', 'append', 'assert', '%']);
 const COMMANDS = new Set(['step', 'turn', 'turnTo', 'distanceTo', 'walk', 'jump', 'climb', 'plank', 'pick', 'drop', 'add', 'serve', 'place', 'paint', 'pack', 'dig', 'say']);
 /** Colours the code the way a real editor does: commands, numbers, directions, object names. */
 function highlight(code: string, names: Set<string>, facts: Set<string>): ReactNode[] {
@@ -59,20 +61,30 @@ export function GigiFace({ className = 'adv-gigi-face' }: { className?: string }
 }
 
 type Props = {
-  level: { goal: string; intro: string; hint: string; target: number; kind: StopKind; commands: Command[] };
-  hero: 'byte' | 'gigi' | 'milo' | 'fix' | 'nova';
+  level: { id: string; goal: string; intro: string; hint: string; target: number; kind: StopKind; commands: Command[]; solution: string };
+  hero: 'byte' | 'gigi' | 'milo' | 'fix' | 'nova' | 'pip';
   names: string[];
   /** Read-only facts the code can check, like `customer`. */
   facts?: string[];
+  /** Functions the level provides, like Pip's clamp(x) in test levels: name → number of values. */
+  known?: Map<string, number>;
   code: string; onCode: (code: string) => void;
   playing: boolean; failed: boolean; won: boolean; message: string | null; line: number | null;
   sayRef: RefObject<HTMLDivElement | null>;
   onRun: () => void; onReset: () => void; onHint: () => void; onEdited: () => void;
 };
 
-export default function CodePanel({ level, hero, names, facts = [], code, onCode, playing, failed, won, message, line, sayRef, onRun, onReset, onHint, onEdited }: Props) {
+export default function CodePanel({ level, hero, names, facts = [], known, code, onCode, playing, failed, won, message, line, sayRef, onRun, onReset, onHint, onEdited }: Props) {
   const [tip, setTip] = useState<Command | null>(null);
-  const [hintOpen, setHintOpen] = useState(false);
+  // Hints come in three steps: a nudge, a clearer clue, then the program's outline with blanks.
+  const [hintStep, setHintStep] = useState(0);
+  const guide = useMemo(() => guideFor(level), [level]);
+  const hints = [level.hint, guide.hint2];
+  const shape = useMemo(() => outline(level.solution), [level.solution]);
+  // The mission briefing opens with every level and can be reopened with the ? button.
+  const [briefing, setBriefing] = useState(true);
+  const letsGo = useRef<HTMLButtonElement>(null);
+  useEffect(() => { if (briefing) letsGo.current?.focus(); }, [briefing]);
   const [mode, setMode] = useState<'typed' | 'blocks'>(() => { try { return localStorage.getItem(MODE_KEY) === 'blocks' ? 'blocks' : 'typed'; } catch { return 'typed'; } });
   const [switchError, setSwitchError] = useState('');
   const editor = useRef<HTMLTextAreaElement>(null), hlRef = useRef<HTMLPreElement>(null);
@@ -88,7 +100,7 @@ export default function CodePanel({ level, hero, names, facts = [], code, onCode
     else if (m.offsetTop + m.offsetHeight > box.scrollTop + box.clientHeight) box.scrollTop = m.offsetTop + m.offsetHeight - box.clientHeight + 8;
   }, [line]);
   // Blocks can only show code that parses; otherwise stay in Typed and say which line to fix.
-  const blocksReady = useMemo(() => { try { textToBlocks(code, names, level.commands, facts); return ''; } catch (e) { return e instanceof CodeError ? `Fix line ${e.line} first: ${e.message}` : 'Fix the code first.'; } }, [code, names, level.commands, facts]);
+  const blocksReady = useMemo(() => { try { textToBlocks(code, names, level.commands, facts, known); return ''; } catch (e) { return e instanceof CodeError ? `Fix line ${e.line} first: ${e.message}` : 'Fix the code first.'; } }, [code, names, level.commands, facts, known]);
   const showBlocks = mode === 'blocks' && !blocksReady;
   const choose = (next: 'typed' | 'blocks') => {
     if (next === 'blocks' && blocksReady) { setSwitchError(blocksReady); return; }
@@ -111,8 +123,9 @@ export default function CodePanel({ level, hero, names, facts = [], code, onCode
     <div ref={sayRef} className={`adv-mission${failed ? ' adv-mission-oops' : won ? ' adv-mission-win' : ''}`} role="status">
       {hero === 'byte' ? <ByteFace mood={mood} /> : <span className={`adv-gigi-face adv-sprite-${hero} adv-mood-${mood}`} aria-hidden="true" />}
       <div className="adv-mission-text">
-        <div className="adv-mission-top"><strong>{level.goal}</strong><span className="adv-target" title={`Five stars for ${level.target} line${level.target === 1 ? '' : 's'} or fewer`}>★ {level.target} line{level.target === 1 ? '' : 's'}</span></div>
-        <p>{playing ? 'Running your code…' : message ?? withCode(level.intro)}</p>
+        <div className="adv-mission-top"><strong>{level.goal}</strong><span className="adv-target" title={`Five stars for ${level.target} line${level.target === 1 ? '' : 's'} or fewer`}>★ {level.target} line{level.target === 1 ? '' : 's'}</span><button className="adv-mission-help" onClick={() => setBriefing(true)} aria-label="Show the mission briefing again" title="Mission briefing">?</button></div>
+        {(playing || message) && <p className="adv-mission-msg">{playing ? 'Running your code…' : message}</p>}
+        {!playing && <ol className="adv-steps">{guide.steps.map((s, k) => <li key={k}>{withCode(s)}</li>)}</ol>}
       </div>
     </div>
     <div className="adv-mode" role="group" aria-label="Code view">
@@ -121,7 +134,7 @@ export default function CodePanel({ level, hero, names, facts = [], code, onCode
       {switchError && <span className="adv-mode-note" role="alert">{switchError}</span>}
     </div>
     {showBlocks ? <Suspense fallback={<div className="adv-blocks adv-blocks-loading">Loading blocks…</div>}>
-      <BlockCode code={code} allowed={level.commands} names={names} facts={facts} readOnly={playing} line={line} onCode={edit} />
+      <BlockCode code={code} allowed={level.commands} names={names} facts={facts} known={known} readOnly={playing} line={line} onCode={edit} />
     </Suspense> : <div className="adv-editor" ref={scroller}>
       <div className="adv-gutter" aria-hidden="true">{Array.from({ length: lines }, (_, i) => <div key={i} className={line === i + 1 ? (failed && !playing ? 'err' : 'now') : undefined}>{i + 1}</div>)}</div>
       <div className="adv-editor-body" style={{ minHeight: `calc(${lines} * var(--adv-line) + 24px)` }}>
@@ -136,14 +149,38 @@ export default function CodePanel({ level, hero, names, facts = [], code, onCode
         }} />
       </div>
     </div>}
-    {hintOpen && <div className="adv-hint" role="note"><strong>Power-Up</strong><p>{level.hint}</p>{level.kind === 'skill' && <p className="adv-hint-note">Using a hint marks this skill challenge as supported. Your stars stay the same.</p>}<button onClick={() => setHintOpen(false)}>Got it</button></div>}
+    {hintStep > 0 && <div className="adv-hint" role="note">
+      <div className="adv-hint-head"><strong>Power-Up {hintStep} of 3</strong><button className="adv-hint-close" onClick={() => setHintStep(0)} aria-label="Close hint">×</button></div>
+      {hintStep < 3 ? <p>{withCode(hints[hintStep - 1])}</p> : <>
+        <p>Here is the shape of a program that works. Fill in each <code>___</code>.</p>
+        <pre className="adv-outline">{shape}</pre>
+      </>}
+      {level.kind === 'skill' && <p className="adv-hint-note">Using a hint marks this skill challenge as supported. Your stars stay the same.</p>}
+      <div className="adv-hint-actions">
+        {hintStep < 3 && <button onClick={() => setHintStep(hintStep + 1)}>{hintStep === 2 ? 'Show me the outline' : 'I need more help'}</button>}
+        {hintStep === 3 && <button onClick={() => { edit(`${shape}\n`); setHintStep(0); }} disabled={playing}>Put the outline in my code</button>}
+        <button className="adv-hint-ok" onClick={() => setHintStep(0)}>Got it</button>
+      </div>
+    </div>}
+    {briefing && <div className="adv-brief" role="dialog" aria-modal="true" aria-labelledby="adv-brief-title" onKeyDown={e => { if (e.key === 'Escape') setBriefing(false); }}>
+      <div className="adv-brief-card">
+        <div className="adv-brief-head">{hero === 'byte' ? <ByteFace mood="happy" /> : <span className={`adv-gigi-face adv-sprite-${hero}`} aria-hidden="true" />}<div><span className="adv-brief-eyebrow">Mission briefing</span><h2 id="adv-brief-title">{level.goal}</h2></div></div>
+        <h3>How to do it</h3>
+        <ol className="adv-brief-steps">{guide.steps.map((s, k) => <li key={k}>{withCode(s)}</li>)}</ol>
+        <h3>{guide.example ? 'New code' : 'Remember'}</h3>
+        <p>{withCode(level.intro)}</p>
+        {guide.example && <div className="adv-brief-example"><pre>{guide.example.code}</pre><p>{withCode(guide.example.says)}</p></div>}
+        <p className="adv-brief-stars">★ Five stars if you solve it in {level.target} line{level.target === 1 ? '' : 's'} or fewer. Stuck? Tap the lightbulb for hints.</p>
+        <button ref={letsGo} className="adv-brief-go" onClick={() => setBriefing(false)}>Let's code!</button>
+      </div>
+    </div>}
     <div className="adv-controls">
       {!showBlocks && <div className="adv-tray" aria-label="Code words: tap to add">
         {tip && <div className="adv-tip" role="tooltip"><p>{TRAY[tip].help}</p><p>Example: <code>{TRAY[tip].example}</code></p></div>}
         {level.commands.map(c => <button key={c} onClick={() => insert(c)} onMouseEnter={() => setTip(c)} onMouseLeave={() => setTip(null)} onFocus={() => setTip(c)} onBlur={() => setTip(null)} aria-label={`Add ${TRAY[c].label}`} disabled={playing}>{TRAY[c].label}</button>)}
       </div>}
       <div className="adv-run-row">
-        <button className="adv-round" aria-label="Power-Up hint" title="Hint" onClick={() => { setHintOpen(true); onHint(); }}><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M9 18h6M10 21h4M12 3a6 6 0 00-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0012 3z" /></svg></button>
+        <button className="adv-round" aria-label="Power-Up hint" title="Hint" onClick={() => { if (!hintStep) onHint(); setHintStep(s => Math.max(1, s)); }}><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M9 18h6M10 21h4M12 3a6 6 0 00-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0012 3z" /></svg></button>
         <button className="adv-round" aria-label="Reset" title="Reset" onClick={onReset}><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 109-9 9 9 0 00-6.4 2.6L3 8" /><path d="M3 3v5h5" /></svg></button>
         <button className={`adv-run${playing ? ' adv-run-stop' : ''}`} onClick={onRun}><svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">{playing ? <rect x="6" y="6" width="12" height="12" rx="2" /> : <path d="M7 4.5v15a1 1 0 001.5.9l12-7.5a1 1 0 000-1.8l-12-7.5A1 1 0 007 4.5z" />}</svg>{playing ? 'Stop' : 'Run'}</button>
       </div>

@@ -11,8 +11,8 @@ const ACT_BLOCK = { jump: 'adv_jump', climb: 'adv_climb', pick: 'adv_pick', drop
 const BLOCK_ACT: Record<string, string> = Object.fromEntries(Object.entries(ACT_BLOCK).map(([a, b]) => [b, a]));
 
 /** Typed code → blocks. Throws the parser's CodeError when the code can't be read, so the caller can say which line to fix. */
-export function textToBlocks(code: string, names: string[], allowed: Command[], facts: string[] = []): WorkspaceState {
-  const program = parse(code, names, allowed, facts);
+export function textToBlocks(code: string, names: string[], allowed: Command[], facts: string[] = [], known: Map<string, number> = new Map()): WorkspaceState {
+  const program = parse(code, names, allowed, facts, known);
   const src = code.replace(/\r/g, '').split('\n');
   const after = (s: Stmt, word: string) => src[s.line - 1].split('#')[0].trim().slice(word.length).trim();
   const condAt = (line: number, word: string) => src[line - 1].split('#')[0].trim().slice(word.length).replace(/:\s*$/, '').trim();
@@ -27,7 +27,8 @@ export function textToBlocks(code: string, names: string[], allowed: Command[], 
       case 'act': return { type: ACT_BLOCK[s.act] };
       case 'add': return { type: 'adv_add', fields: { ITEM: s.item } };
       case 'put': return { type: `adv_${s.verb}`, fields: { VALUE: after(s, s.verb) } };
-      case 'set': return { type: 'adv_set', fields: { NAME: s.name, VALUE: src[s.line - 1].split('#')[0].trim().replace(/^[A-Za-z_]\w*\s*=\s*/, '') } };
+      case 'set': case 'setattr': return { type: 'adv_set', fields: { NAME: s.k === 'set' ? s.name : `${s.obj}.${s.name}`, OP: s.op ?? '=', VALUE: src[s.line - 1].split('#')[0].trim().replace(/^[A-Za-z_]\w*(?:\.[A-Za-z_]\w*)?\s*(?:\+=|-=|=)\s*/, '') } };
+      case 'assert': return { type: 'adv_assert', fields: { VALUE: after(s, 'assert') } };
       case 'append': return { type: 'adv_append', fields: { NAME: s.name, VALUE: /\.append\s*\((.*)\)\s*$/.exec(src[s.line - 1].split('#')[0])?.[1].trim() ?? '' } };
       case 'each': { const b = chain(s.body); return { type: 'adv_each', fields: { VAR: s.name, LIST: /\bin\s+(.+?)\s*:\s*$/.exec(src[s.line - 1].split('#')[0])?.[1].trim() ?? '' }, ...(b ? { inputs: { DO: { block: b } } } : {}) }; }
       case 'call': return { type: 'adv_call', fields: { CALL: src[s.line - 1].split('#')[0].trim() } };
@@ -73,7 +74,8 @@ export function blocksToText(state: WorkspaceState | { blocks?: { blocks?: Block
         case 'adv_paint': emit(`${indent}paint ${val('VALUE', 'red')}`, cur.id); break;
         case 'adv_dig': emit(`${indent}dig ${val('VALUE', '0')}`, cur.id); break;
         case 'adv_say': emit(`${indent}say ${val('VALUE', '0')}`, cur.id); break;
-        case 'adv_set': emit(`${indent}${val('NAME', 'count')} = ${val('VALUE', '0')}`, cur.id); break;
+        case 'adv_set': emit(`${indent}${val('NAME', 'count')} ${val('OP', '=')} ${val('VALUE', '0')}`, cur.id); break;
+        case 'adv_assert': emit(`${indent}assert ${val('VALUE', 'True')}`, cur.id); break;
         case 'adv_append': emit(`${indent}${val('NAME', 'found')}.append(${val('VALUE', 'i')})`, cur.id); break;
         case 'adv_each': {
           emit(`${indent}for ${val('VAR', 'item')} in ${val('LIST', 'holes')}:`, cur.id);
@@ -130,6 +132,7 @@ export function toolboxFor(allowed: Command[], names: string[]): { kind: 'block'
   if (has('dig')) out.push({ kind: 'block', type: 'adv_dig', fields: { VALUE: 'i' } });
   if (has('say')) out.push({ kind: 'block', type: 'adv_say', fields: { VALUE: 'count' } });
   if (has('set')) out.push({ kind: 'block', type: 'adv_set', fields: { NAME: 'count', VALUE: '0' } }, { kind: 'block', type: 'adv_set', fields: { NAME: 'count', VALUE: 'count + 1' } });
+  if (has('assert')) out.push({ kind: 'block', type: 'adv_assert', fields: { VALUE: 'clamp(12) == 9' } });
   if (has('append')) out.push({ kind: 'block', type: 'adv_set', fields: { NAME: 'found', VALUE: '[]' } }, { kind: 'block', type: 'adv_append', fields: { NAME: 'found', VALUE: 'i' } });
   if (has('for') && has('dig')) out.push({ kind: 'block', type: 'adv_each', fields: { VAR: 'item', LIST: 'holes' } });
   if (has('def')) out.push({ kind: 'block', type: 'adv_def', fields: { NAME: 'car', PARAMS: 'color' } }, { kind: 'block', type: 'adv_call', fields: { CALL: 'car(red)' } });

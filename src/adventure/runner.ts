@@ -69,8 +69,8 @@ export function run(level: Level, source: string): RunResult {
       case 'dist': return Math.round(dist(pos, resolve(e.target, line)));
       case 'bin': {
         const a = value(e.a, vars, line), b = value(e.b, vars, line);
-        if (e.op === '/' && b === 0) fail(`Line ${line}: you can't divide by zero.`, line);
-        return e.op === '+' ? a + b : e.op === '-' ? a - b : e.op === '*' ? a * b : a / b;
+        if ((e.op === '/' || e.op === '%') && b === 0) fail(`Line ${line}: you can't divide by zero.`, line);
+        return e.op === '+' ? a + b : e.op === '-' ? a - b : e.op === '*' ? a * b : e.op === '%' ? a % b : a / b;
       }
       default: return fail(`Line ${line}: that isn't a number.`, line);
     }

@@ -1,0 +1,361 @@
+// Step-by-step guidance for every Adventure level: what to do, in order, in a child's words.
+// The mission briefing and the code panel show `steps`; `example` teaches the level's new code
+// without giving the answer away; `hint2` is the second Power-Up (the first is the level's own
+// `hint`, the third is the solution's outline with blanks, made by `outline`).
+export type Guide = { steps: string[]; example?: { code: string; says: string }; hint2: string };
+
+/** The reference solution with its numbers and words blanked out: the shape of a working program. */
+export function outline(solution: string): string {
+  return solution.split('\n').map(line => line
+    .replace(/"[^"]*"|'[^']*'/g, '"___"')
+    .replace(/(?<![\w.])-?\d+(?:\.\d+)?(?![\w])/g, '___')).join('\n');
+}
+
+export const GUIDES: Record<string, Guide> = {
+  /* ---------- Robot City (Byte) ---------- */
+  'rc-01': {
+    steps: ['Find the bolt and the dock. They are straight ahead of Byte.', 'Use the ruler to see how many steps it is to the dock.', 'Write `step` and that number, then press Run.'],
+    example: { code: 'step 10', says: 'Byte walks 10 steps forward. Change the number to walk further.' },
+    hint2: 'The ruler shows the steps to the next target. Byte passes the bolt on the way, so measure all the way to the dock: it is more than 30.',
+  },
+  'rc-02': {
+    steps: ['Both bolts and the dock are in one straight line.', 'Measure from Byte to the dock with the ruler.', 'One `step` with that number collects both bolts on the way.'],
+    hint2: 'You only need one line. Try a number between 35 and 40.',
+  },
+  'rc-03': {
+    steps: ['Walk up to the bolt with `step`.', 'Turn to face the dock with `turn right`.', 'Walk to the dock with another `step`.'],
+    example: { code: 'turn right', says: 'Byte spins a quarter turn on the spot. `turn left` spins the other way.' },
+    hint2: 'The bolt is 18 steps up. After turning right, the dock is 30 steps away.',
+  },
+  'rc-04': {
+    steps: ['Walk up to the first bolt.', 'Turn right and walk to the second bolt.', 'Turn left and walk up to the dock.'],
+    hint2: 'Up 14, turn right, along 20, turn left, up 22.',
+  },
+  'rc-05': {
+    steps: ['Take a few steps up, but stop before the crate.', 'Turn right and step sideways to get past it, landing on the bolt.', 'Turn left and walk up to the dock.'],
+    hint2: 'Step 6, turn right, step 10, turn left, step 26.',
+  },
+  'rc-06': {
+    steps: ['The bolt and the dock are on a slanted line.', 'Turn Byte 45 degrees so he faces along that line.', 'Take one long step to pass the bolt and reach the dock.'],
+    example: { code: 'turn 45', says: 'Byte turns right by 45 degrees: half a quarter turn. A minus number like `turn -45` turns left.' },
+    hint2: 'turn 45, then step 42.',
+  },
+  'rc-07': {
+    steps: ['Make Byte face the bolt with `turnTo bolt`.', 'Step to the bolt. The ruler tells you how far.', 'Do the same for the dock: `turnTo dock`, then step.'],
+    example: { code: 'turnTo dock', says: 'Byte turns to face the dock, whatever angle it is.' },
+    hint2: 'The bolt is 25 steps away after turnTo bolt. The dock is 30 steps from the bolt.',
+  },
+  'rc-08': {
+    steps: ['Turn to the bolt with `turnTo bolt`.', 'Instead of measuring, write `step distanceTo bolt`.', 'Do the same two lines for the dock.'],
+    example: { code: 'step distanceTo dock', says: '`distanceTo dock` is the number of steps to the dock, so Byte walks exactly that far.' },
+    hint2: 'Four lines: turnTo bolt, step distanceTo bolt, turnTo dock, step distanceTo dock.',
+  },
+  'rc-09': {
+    steps: ['Byte already faces the bridge and the bolt. Walk straight to the bolt.', 'Turn to the dock.', 'Walk to the dock. Stay off the water!'],
+    hint2: 'step distanceTo bolt walks over the bridge to the bolt. Then turnTo dock and step distanceTo dock.',
+  },
+  'rc-10': {
+    steps: ['`bolt` always means the closest bolt you still need.', 'Turn to it and step to it. Repeat that for all three bolts.', 'Finish with the dock.'],
+    hint2: 'The same two lines, three times: turnTo bolt, step distanceTo bolt. Then turnTo dock, step distanceTo dock.',
+  },
+  'rc-11': {
+    steps: ['Step past the crate first.', 'Get the bolt beside the bridge.', 'Cross the bridge to the second bolt, then go to the dock.'],
+    hint2: 'step 10 clears the crate. Then turnTo bolt, then turnTo bridge to cross, then turnTo bolt again, then the dock.',
+  },
+  'rc-12': {
+    steps: ['Choose any 3 of the 5 bolts.', 'Plan which bridge you will cross. Byte can\'t swim.', 'Finish at the dock.'],
+    hint2: 'The three bolts below the canal are closest. Get them with turnTo bolt, then cross bridge2 and go to the dock.',
+  },
+
+  /* ---------- Looping Jungle (Gigi) ---------- */
+  'lj-01': {
+    steps: ['Each log needs the same two moves: `walk 1`, then `jump`.', 'There are 3 logs, so repeat those two moves 3 times.', 'Put them inside `for i in range(3):`, indented by 4 spaces.'],
+    example: { code: 'for i in range(3):\n    walk 1', says: 'The indented line runs 3 times, so Gigi walks 3 columns in total.' },
+    hint2: 'Line 1: for i in range(3):   Lines 2 and 3, indented: walk 1 and jump.',
+  },
+  'lj-02': {
+    steps: ['The river is 4 columns wide.', 'For each column: lay a `plank`, then `walk 1` onto it.', 'Repeat that 4 times, then walk to the golden leaf.'],
+    example: { code: 'plank', says: 'Gigi lays a plank on the river column just in front of her.' },
+    hint2: 'A loop that runs 4 times with plank and walk 1 inside. After the loop (not indented), walk 2.',
+  },
+  'lj-03': {
+    steps: ['Each cliff needs `walk 1`, then `climb`.', 'There are 3 cliffs.', 'Put the two moves in a loop that runs 3 times.'],
+    example: { code: 'climb', says: 'Gigi climbs up the vine on the wall in front of her and stands on top.' },
+    hint2: 'for i in range(3): then walk 1 and climb, both indented.',
+  },
+  'lj-04': {
+    steps: ['Gigi starts under the mango tree.', 'Pick 3 mangoes using a loop.', 'Walk to the basket, `drop` them, then walk to the golden leaf.'],
+    example: { code: 'pick\ndrop', says: '`pick` takes one mango from the tree above Gigi. `drop` puts everything she carries into the basket.' },
+    hint2: 'Loop 3 times with pick inside. Then (not indented): walk 4, drop, walk 2.',
+  },
+  'lj-05': {
+    steps: ['Press Run and watch where Gigi goes wrong.', 'Look at the `jump` line. Is it indented like the line above it?', 'Only indented lines repeat. Fix the indent and run again.'],
+    hint2: 'Put 4 spaces in front of jump so it is inside the loop.',
+  },
+  'lj-06': {
+    steps: ['Look for the part of the path that repeats: a gap, a log, then flat ground.', 'That is: `jump`, `jump`, `walk 1`.', 'Repeat those three moves 3 times.'],
+    hint2: 'for i in range(3): with jump, jump, walk 1 inside.',
+  },
+  'lj-07': {
+    steps: ['First, use a loop to bridge the 3 river columns: `plank`, `walk 1`.', 'After the loop (not indented), walk to the log.', 'Jump the log and walk to the golden leaf.'],
+    example: { code: 'for i in range(2):\n    walk 1\njump', says: 'The walk repeats twice. The jump is not indented, so it runs once, after the loop.' },
+    hint2: 'Loop 3 times: plank, walk 1. Then walk 1, jump, walk 1 with no indent.',
+  },
+  'lj-08': {
+    steps: ['Count the walking before each gap: 0, then 1, then 2, then 3.', '`i` counts the same way: 0, 1, 2, 3.', 'Inside a loop, use `walk i` then `jump`.'],
+    example: { code: 'for i in range(3):\n    walk i', says: 'Gigi walks 0, then 1, then 2 columns, because i goes 0, 1, 2.' },
+    hint2: 'for i in range(4): with walk i and jump inside.',
+  },
+  'lj-09': {
+    steps: ['Gigi\'s backpack only holds 3 mangoes, but the basket needs 6.', 'One trip is: pick 3 (with a loop), walk 4, drop, walk -4 back.', 'Put that whole trip in an outer loop that runs twice. Then walk to the leaf.'],
+    example: { code: 'for j in range(2):\n    for i in range(3):\n        pick', says: 'A loop inside a loop: the inner loop picks 3, and the outer loop does that twice.' },
+    hint2: 'Outer loop j (2 times). Inside it: inner loop i (3 times) with pick, then walk 4, drop, walk -4. After everything: walk 6.',
+  },
+  'lj-10': {
+    steps: ['Going up, each cliff needs `climb` then `walk 1`. That happens 3 times.', 'Going down, each gap needs a `jump`. That also happens 3 times.', 'Write two loops, one after the other.'],
+    hint2: 'First loop (3 times): climb, walk 1. Second loop (3 times): jump.',
+  },
+  'lj-11': {
+    steps: ['First, bridge the river: `plank` and `walk 1`, 3 times.', 'Then each log needs `walk 1` and `jump`, 3 times.', 'Use two loops.'],
+    hint2: 'Loop 1 (3 times): plank, walk 1. Loop 2 (3 times): walk 1, jump.',
+  },
+  'lj-12': {
+    steps: ['Pick all 4 mangoes at the start with a loop.', 'Carry them over both logs: `walk 2`, then `jump`, twice.', 'Drop them in the basket and walk to the leaf.'],
+    hint2: 'Loop 4 times: pick. Loop 2 times: walk 2, jump. Then drop and walk 2.',
+  },
+
+  /* ---------- Decision Jungle (Milo) ---------- */
+  'dj-01': {
+    steps: ['Your code runs once for every customer.', 'Use `if customer == "monkey":` and put `add banana` under it, indented.', 'Put `serve` at the end with no indent, so every customer gets served.'],
+    example: { code: 'if customer == "owl":\n    add berry\nserve', says: 'Only owls get a berry. Everyone gets served, because serve is not indented.' },
+    hint2: 'Three lines: the if line, add banana (indented), serve (not indented).',
+  },
+  'dj-02': {
+    steps: ['Write one `if` for monkeys with `add banana`.', 'Write a second `if` for rabbits with `add carrot`.', 'End with `serve`, not indented.'],
+    hint2: 'if customer == "monkey": add banana. if customer == "rabbit": add carrot. Then serve.',
+  },
+  'dj-03': {
+    steps: ['Monkeys get banana: use an `if`.', 'Everyone else gets mango: use `else:` with `add mango` under it.', 'End with `serve`.'],
+    example: { code: 'if customer == "owl":\n    add berry\nelse:\n    add mango', says: 'Owls get a berry. Everyone else gets a mango. Exactly one of the two runs.' },
+    hint2: 'if monkey → add banana. else: → add mango. Then serve.',
+  },
+  'dj-04': {
+    steps: ['Start with `if` for monkeys.', 'Add `elif` for rabbits. Milo only checks it if the customer is not a monkey.', 'Finish with `else:` for everyone else, then `serve`.'],
+    example: { code: 'if customer == "owl":\n    add berry\nelif customer == "bear":\n    add banana\nelse:\n    add mango', says: 'Milo checks from the top and stops at the first check that is true.' },
+    hint2: 'if monkey → banana. elif rabbit → carrot. else → mango. Then serve.',
+  },
+  'dj-05': {
+    steps: ['Press Run and see which customer gets the wrong smoothie.', 'Read that customer\'s check letter by letter.', 'Fix the spelling and run again.'],
+    hint2: 'Look at "rabit". How do you spell rabbit?',
+  },
+  'dj-06': {
+    steps: ['Use if / elif / else, like before.', 'Under the monkey and rabbit checks, put two `add` lines each.', 'Indent both add lines the same amount, then `serve` at the end.'],
+    hint2: 'Monkey: add banana, add berry. Rabbit: add carrot, add mango. Everyone else: add coconut.',
+  },
+  'dj-07': {
+    steps: ['Everyone gets a banana, so write `add banana` with no if.', 'Check the size: `if size == 3:` and add coconut.', 'Then `serve`.'],
+    example: { code: 'if size == 2:\n    add berry', says: '`size` is how hungry the customer is, from 1 to 3. The dots above their head show it too.' },
+    hint2: 'add banana. if size == 3: add coconut (indented). serve.',
+  },
+  'dj-08': {
+    steps: ['Each customer gets as many fruits as their size, so loop `size` times.', 'Inside the loop, check: rabbits get carrot, everyone else gets banana.', 'After the loop, `serve`.'],
+    example: { code: 'for i in range(size):\n    add berry', says: 'Adds one berry for each size point: a size 3 customer gets 3 berries.' },
+    hint2: 'for i in range(size): then inside it, if rabbit → add carrot, else → add banana. serve at the end with no indent.',
+  },
+  'dj-09': {
+    steps: ['Monkeys and bears get the same smoothie.', 'Join both checks with `or` in one if line.', 'Use `else:` for everyone else, then `serve`.'],
+    example: { code: 'if customer == "owl" or customer == "deer":', says: 'True when the customer is an owl, or a deer.' },
+    hint2: 'if customer == "monkey" or customer == "bear": add banana. else: add mango. serve.',
+  },
+  'dj-10': {
+    steps: ['Check for monkeys with an `if`, and add banana.', 'Inside that if, indented once more, check `if size == 3:` and add coconut.', 'Use `else:` for everyone else (berry), then `serve`.'],
+    example: { code: 'if customer == "owl":\n    add berry\n    if size == 3:\n        add mango', says: 'The second if is inside the first, so only big owls get a mango.' },
+    hint2: 'The inner if is indented 4 spaces more than add banana.',
+  },
+  'dj-11': {
+    steps: ['First pick the main fruit with if / elif / else.', 'Then, in a separate if, add coconut for size 3.', 'End with `serve`.'],
+    hint2: 'if monkey → banana, elif rabbit → carrot, else → mango. Then a new if size == 3 → coconut. Then serve.',
+  },
+  'dj-12': {
+    steps: ['Read the night market menu carefully.', 'Owls get one berry for each size point. Use a loop inside the owl check.', 'Bears get two fruits, rabbits a carrot, everyone else a coconut. Then `serve`.'],
+    hint2: 'if owl: loop size times adding berry. elif bear: banana and mango. elif rabbit: carrot. else: coconut.',
+  },
+
+  /* ---------- Function Factory (Fix) ---------- */
+  'ff-01': {
+    steps: ['Write `def car():` to make a new command called car.', 'Under it, indented, put the 5 steps: place body, place wheel, place wheel, paint red, pack.', 'Then write `car()` three times with no indent.'],
+    example: { code: 'def wave():\n    paint blue\n    pack\nwave()', says: '`def` teaches Fix a new command. Writing `wave()` runs those steps.' },
+    hint2: 'The 6 lines of the def, then car(), car(), car().',
+  },
+  'ff-02': {
+    steps: ['Make one function for a car and one for a plane.', 'A plane is: place body, place wing, place wing, paint blue, pack.', 'Call them in the order on the board: car, plane, car, plane.'],
+    hint2: 'def car(): … and def plane(): …, then car(), plane(), car(), plane().',
+  },
+  'ff-03': {
+    steps: ['Add a parameter: `def car(color):`.', 'Inside, write `paint color` instead of a fixed colour.', 'Call `car(red)`, `car(blue)` and `car(yellow)`.'],
+    example: { code: 'def wave(color):\n    paint color\nwave(green)', says: 'Inside wave, `color` holds whatever you put in the brackets: here, green.' },
+    hint2: 'Change paint red to paint color, then call car three times with different colours.',
+  },
+  'ff-04': {
+    steps: ['Press Run. Which toy comes out the wrong colour?', 'Look at the paint line inside the function.', 'Make it use the parameter, then run again.'],
+    hint2: 'paint green always paints green. Use paint color.',
+  },
+  'ff-05': {
+    steps: ['Give the function two parameters: `def car(color, wheels):`.', 'Place the body, then loop `wheels` times to place each wheel.', 'Paint, pack, then call it 4 times with the colours and wheels on the board.'],
+    example: { code: 'def toy(color, n):\n    for i in range(n):\n        place gear', says: 'Two values go in: toy(red, 3) places 3 gears.' },
+    hint2: 'car(red, 2), car(blue, 4), car(green, 2), car(yellow, 4).',
+  },
+  'ff-06': {
+    steps: ['`wheels(n)` is already started: it places n wheels.', 'Make `robot(color)`: body, gear, light, `wheels(2)`, paint, pack.', 'Make `truck(color)`: body, `wheels(4)`, paint, pack. Then build the 3 orders.'],
+    example: { code: 'def robot(color):\n    wheels(2)', says: 'A function can call another function, like wheels(2).' },
+    hint2: 'Calls at the end: robot(red), truck(blue), robot(green).',
+  },
+  'ff-07': {
+    steps: ['Fix `wheels_for` so it returns 2 wheels for every axle: `return axles * 2`.', 'Make `truck(color, axles)` that loops `range(wheels_for(axles))` to place wheels.', 'Build the 3 trucks: 2, 3 and 2 axles.'],
+    example: { code: 'def double(n):\n    return n * 2', says: '`return` sends a value back. double(3) gives 6.' },
+    hint2: 'truck(red, 2), truck(blue, 3), truck(green, 2).',
+  },
+  'ff-08': {
+    steps: ['Make `color_for(size)`: if size is big, return red. Otherwise return blue.', 'Make `car(size)` that paints `color_for(size)`.', 'Build the cars in order: big, small, small, big.'],
+    hint2: 'def color_for(size): if size == big: return red, then return blue on the next line (not inside the if).',
+  },
+  'ff-09': {
+    steps: ['Make `robot(color)` that builds and packs one robot.', 'Use a `for` loop to call it 6 times.', 'Every robot is blue.'],
+    hint2: 'for i in range(6): robot(blue).',
+  },
+  'ff-10': {
+    steps: ['Make `car(color)` and `plane(color)`.', 'Look at the board: the order goes car, plane, car, plane, car, plane.', 'Call each with the right colour.'],
+    hint2: 'car(red), plane(blue), car(yellow), plane(green), car(blue), plane(red).',
+  },
+  'ff-11': {
+    steps: ['Make a `wheels(n)` helper first.', 'Make `robot`, `truck` and `plane`, each with a colour.', 'Build the 5 orders in the order on the board.'],
+    hint2: 'robot(yellow), truck(red), plane(green), robot(blue), truck(green).',
+  },
+  'ff-12': {
+    steps: ['Each colour on the board gets a car and a plane.', 'Make `car(color)` and `plane(color)`.', 'Make `parade(color)` that calls both, then call parade for each colour.'],
+    hint2: 'parade(red), parade(blue), parade(yellow), parade(green).',
+  },
+
+  /* ---------- Treasure Grove (Nova) ---------- */
+  'tg-01': {
+    steps: ['Find the gem and the shell in the hollows.', 'Read the number under each one. The first hollow is 0, not 1!', 'Write `dig` and the number for each.'],
+    example: { code: 'dig 2', says: 'Nova digs in hollow number 2: the third one, because counting starts at 0.' },
+    hint2: 'The gem is in hollow 3 and the shell is in hollow 0.',
+  },
+  'tg-02': {
+    steps: ['`len(holes)` is how many hollows there are.', 'Loop `i` over `range(len(holes))`.', 'Inside the loop, `dig i`.'],
+    example: { code: 'for i in range(len(holes)):', says: 'i takes every hollow number: 0, 1, 2… up to the last one, however many there are.' },
+    hint2: 'Two lines: for i in range(len(holes)): and dig i (indented).',
+  },
+  'tg-03': {
+    steps: ['Make your own list of the hollow numbers on the map: `plan = [1, 2, 5, 6, 7]`.', 'Loop over it: `for h in plan:`.', 'Inside, `dig h`.'],
+    example: { code: 'plan = [0, 3]\nfor h in plan:\n    dig h', says: 'A list holds several values in order. The loop digs hollow 0, then hollow 3.' },
+    hint2: 'plan = [1, 2, 5, 6, 7], then for h in plan: dig h.',
+  },
+  'tg-04': {
+    steps: ['Loop over every hollow number `i`.', '`holes[i]` is what is in hollow i. Check if it is "acorn".', 'Only dig when it is.'],
+    example: { code: 'if holes[2] == "gem":', says: '`holes[2]` is what is in hollow 2. Compare it with a word in quotes.' },
+    hint2: 'for i in range(len(holes)): if holes[i] == "acorn": dig i.',
+  },
+  'tg-05': {
+    steps: ['Press Run. What does Nova dig up?', 'Compare the numbers in `plan` with the numbers under the gems.', 'Lists count from 0. Fix each number.'],
+    hint2: 'Every number is one too big. The gems are in hollows 0, 2 and 4.',
+  },
+  'tg-06': {
+    steps: ['Make a counter: `count = 0`.', 'Loop over every item in holes. If it is "acorn", add 1: `count = count + 1`.', 'After the loop, `say count`.'],
+    example: { code: 'total = 0\ntotal = total + 1', says: 'A variable is a name that holds a value. Now total holds 1.' },
+    hint2: 'count = 0, then for item in holes: if item == "acorn": count = count + 1. Then say count with no indent.',
+  },
+  'tg-07': {
+    steps: ['Start an empty list: `gems = []`.', 'Loop over every hollow number i. When `holes[i]` is "gem", add i to the list: `gems.append(i)`.', 'After the loop, `say gems`.'],
+    example: { code: 'found = []\nfound.append(4)', says: 'Now found is [4]. append adds to the end of a list.' },
+    hint2: 'Use range(len(holes)) so you know each hollow number i.',
+  },
+  'tg-08': {
+    steps: ['Start with an empty word: `word = ""`.', 'For each item in holes, add its first letter: `word = word + item[0]`.', 'After the loop, `say word`.'],
+    example: { code: 'name = "nova"\nsay name[0]', says: 'Words are lists of letters. `name[0]` is "n". `"a" + "b"` is "ab".' },
+    hint2: 'Three lines plus say: word = "", for item in holes:, word = word + item[0], say word.',
+  },
+  'tg-09': {
+    steps: ['Loop over every hollow number i.', 'Check how long the name is: `len(holes[i]) > 5`.', 'Dig when it is longer than 5 letters.'],
+    example: { code: 'len("acorn")', says: 'That is 5: acorn has 5 letters.' },
+    hint2: 'for i in range(len(holes)): if len(holes[i]) > 5: dig i.',
+  },
+  'tg-10': {
+    steps: ['`wanted` is a list of what Nova needs.', 'Loop over every hollow number i.', 'Dig when `holes[i] in wanted`.'],
+    example: { code: 'if "gem" in wanted:', says: '`in` is True when the list has that item.' },
+    hint2: 'for i in range(len(holes)): if holes[i] in wanted: dig i.',
+  },
+  'tg-11': {
+    steps: ['Make `count = 0` for the acorns.', 'Loop over every hollow i. If "berry" is in its name, dig it.', 'Also count the acorns. After the loop, `say count`.'],
+    hint2: 'Two separate ifs inside the loop: one digs berries, one counts acorns.',
+  },
+  'tg-12': {
+    steps: ['Start an empty list `kinds = []`.', 'For each item in holes: if it is `not in` kinds yet, append it.', 'After the loop, `say kinds`.'],
+    example: { code: 'if "gem" not in kinds:', says: '`not in` is True when the list does not have that item yet.' },
+    hint2: 'kinds = [], for item in holes:, if item not in kinds:, kinds.append(item), say kinds.',
+  },
+
+  /* ---------- Game Lab (Pip) ---------- */
+  'gl-01': {
+    steps: ['The arcade runs `on_key(key)` every time a key is pressed.', 'Inside it, check `if key == "space":`.', 'Only then add 1: `game.score += 1`.'],
+    example: { code: 'def on_key(key):\n    if key == "left":\n        game.score += 1', says: '`game.score` is the score stored on the game object. `+= 1` adds 1 to it.' },
+    hint2: 'Indent game.score += 1 under the if line.',
+  },
+  'gl-02': {
+    steps: ['In `on_key`, check for "right" and add 1 to `player.x`.', 'Check for "left" and take 1 away: `player.x -= 1`.', 'Watch the player move on the screen when you run.'],
+    example: { code: 'player.x += 1', says: '`player.x` is the player\'s column: 0 on the left, 9 on the right.' },
+    hint2: 'Two ifs in on_key: right → player.x += 1, left → player.x -= 1.',
+  },
+  'gl-03': {
+    steps: ['Only move right if the player is not at the right edge: `player.x < 9`.', 'Only move left if the player is not at the left edge: `player.x > 0`.', 'Join each with `and` in the if line.'],
+    example: { code: 'if key == "right" and player.x < 9:', says: 'Both parts must be true for the player to move.' },
+    hint2: 'if key == "right" and player.x < 9: … and if key == "left" and player.x > 0: …',
+  },
+  'gl-04': {
+    steps: ['Keep the movement code. Add `def on_tick():`, which runs every tick.', 'In on_tick, check if the player is on the coin: `player.x == coin.x`.', 'If so, add 1 to the score and move the coin: `coin.x = (coin.x + 3) % 10`.'],
+    example: { code: '(8 + 3) % 10', says: '`%` gives the remainder after dividing. 11 % 10 is 1, so the coin wraps back round.' },
+    hint2: 'In on_tick: if player.x == coin.x: then game.score += 1 and coin.x = (coin.x + 3) % 10, both indented.',
+  },
+  'gl-05': {
+    steps: ['Press Run and watch the hearts.', 'Find the line that checks if the enemy has reached the player.', 'Is it comparing x with x? Fix it.'],
+    hint2: 'enemy.x == player.y compares across with up and down. Use player.x.',
+  },
+  'gl-06': {
+    steps: ['The space key starts a jump: set `player.vy = -2` (only when on the ground, y == 5).', 'In on_tick: `player.y += player.vy`, then `player.vy += 1` (gravity).', 'If the player goes below the ground (y > 5), put y back to 5 and vy to 0.'],
+    example: { code: 'player.vy = -2', says: '`vy` is the speed up or down. Smaller y is higher on the screen, so -2 moves up.' },
+    hint2: 'on_tick has 3 lines plus an if with 2 lines inside it.',
+  },
+  'gl-07': {
+    steps: ['Write `def on_tick():`.', 'Loop over the list: `for e in enemies:`.', 'Move each one left: `e.x -= 1`. If `e.x < 0`, set `e.x = 9`.'],
+    example: { code: 'for e in enemies:\n    e.y += 1', says: '`e` is each enemy object in turn, so every enemy moves.' },
+    hint2: 'Inside the loop: e.x -= 1, then if e.x < 0: e.x = 9.',
+  },
+  'gl-08': {
+    steps: ['Inside the enemy loop, check `if e.x == player.x:` and take away a life.', 'After the loop, check `if game.lives == 0:`.', 'Then set `game.over = True`.'],
+    example: { code: 'game.over = True', says: '`True` and `False` are values. This one ends the game.' },
+    hint2: 'The lives check is inside the for loop. The game.over check is outside it, still inside on_tick.',
+  },
+  'gl-09': {
+    steps: ['`clamp(x)` should keep x between 0 and 9.', 'Write an `assert` for a number below 0, one above 9, and one in between.', 'Your tests must pass on the real clamp and catch each buggy one.'],
+    example: { code: 'assert clamp(4) == 4', says: 'A test says what should be true. If it is false, the test fails.' },
+    hint2: 'clamp(-3) should be 0. clamp(12) should be 9. clamp(5) should be 5.',
+  },
+  'gl-10': {
+    steps: ['A coin is worth 1, a gem 5, anything else 0.', 'Write an assert for "coin", one for "gem", and one for something else.', 'Run and see which bugs your tests catch.'],
+    hint2: 'assert points("coin") == 1, points("gem") == 5, points("rock") == 0.',
+  },
+  'gl-11': {
+    steps: ['In `on_key`: move left and right, but never off the screen.', 'In `on_tick`: when the player is on the coin, add to the score.', 'Then move the coin with `(coin.x + 3) % 10`.'],
+    hint2: 'Put your Stay on screen code and your Coin catcher on_tick together.',
+  },
+  'gl-12': {
+    steps: ['Start with your mini game: movement and the coin.', 'In on_tick, move the enemy right: `enemy.x = (enemy.x + 1) % 10`. If it reaches the player, take away a life.', 'Add at least one `assert`, like `assert player.x == 4`.'],
+    hint2: 'The assert can go first, before the defs, to check where the player starts.',
+  },
+};
+
+/** The guide for a level, with a safe fallback built from its own hint. */
+export function guideFor(level: { id: string; hint: string; goal: string }): Guide {
+  return GUIDES[level.id] ?? { steps: [level.goal], hint2: level.hint };
+}
