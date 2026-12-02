@@ -1,0 +1,163 @@
+import { useEffect, useRef, useState } from 'react';
+import LevelScreen from './LevelScreen';
+import { Sprite } from './Stage';
+import { robotCity } from './levels/robotCity';
+import { ADVENTURE_KEY, levelRecord, nextStop, noteHint, readAdventure, recordRun, saveDraft, unlocked, worldStars, type AdventureSave } from './save';
+import type { Level } from './types';
+import './adventure.css';
+
+const levels = robotCity;
+// Stop positions in the 1440 x 780 island drawing, start bottom-left to the charging tower top-right.
+const P: [number, number][] = [[150, 660], [320, 640], [470, 580], [430, 465], [570, 395], [760, 430], [900, 520], [1060, 500], [1130, 380], [990, 290], [1050, 190], [1230, 150]];
+const at = ([x, y]: [number, number]) => ({ left: `${x / 14.4}%`, top: `${y / 7.8}%` });
+/** A smooth road through the points (Catmull-Rom as cubic Béziers). */
+const road = (pts: [number, number][]) => pts.length < 2 ? '' : pts.slice(0, -1).reduce((d, p1, i) => {
+  const p0 = pts[i - 1] ?? p1, p2 = pts[i + 1], p3 = pts[i + 2] ?? p2;
+  return `${d} C${p1[0] + (p2[0] - p0[0]) / 6} ${p1[1] + (p2[1] - p0[1]) / 6} ${p2[0] - (p3[0] - p1[0]) / 6} ${p2[1] - (p3[1] - p1[1]) / 6} ${p2[0]} ${p2[1]}`;
+}, `M${pts[0][0]} ${pts[0][1]}`);
+const SIGNS: [string, [number, number]][] = [['Neon Downtown', [235, 402]], ['Bolt Pond', [228, 598]], ['Circuit Park', [760, 735]], ['Charging Hill', [1345, 232]]];
+const WORLDS = [
+  { name: 'Robot City', idea: 'step · turn · turnTo · distanceTo', open: true, sky: '#2a1f78', ground: '#9de3cc', front: '#4cc79f', sun: '#f6c445' },
+  { name: 'Looping Jungle', idea: 'for loops', open: false, sky: '#bfe8a6', ground: '#4f9e4a', front: '#2d6e34', sun: '#ffe28c' },
+  { name: 'Decision Jungle', idea: 'if · elif · else', open: false, sky: '#f9b68a', ground: '#e57a4f', front: '#b8502c', sun: '#fff3c4' },
+  { name: 'Function Factory', idea: 'def · parameters · return', open: false, sky: '#c9d3f2', ground: '#7b86b8', front: '#4f5a8e', sun: '#f26b5e' },
+  { name: 'Treasure Grove', idea: 'lists · strings', open: false, sky: '#ffe6a8', ground: '#d9a441', front: '#9b6a1c', sun: '#fff' },
+  { name: 'Game Lab', idea: 'state · objects · testing', open: false, sky: '#1d2a5e', ground: '#5b6fd6', front: '#3a47a0', sun: '#5fe3d0' },
+];
+const LOCK = <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2" /><path d="M8 11V7a4 4 0 018 0v4" /></svg>;
+const plain = (text: string) => text.replace(/`/g, '');
+const stopName = (l: Level) => l.kind === 'skill' ? 'Skill challenge' : l.kind === 'project' ? 'Build Project' : `Level ${l.stop}`;
+
+const B1 = ({ x, y }: { x: number; y: number }) => <g transform={`translate(${x} ${y})`}><rect x="8" y="10" width="64" height="84" rx="8" fill="#140c33" opacity=".3" /><rect width="64" height="84" rx="8" fill="#4b36a8" /><rect width="64" height="18" rx="8" fill="#8a74f0" /><g fill="#ffe28c"><rect x="10" y="28" width="12" height="10" rx="2" /><rect x="26" y="28" width="12" height="10" rx="2" fill="#6d5bc4" /><rect x="42" y="28" width="12" height="10" rx="2" /><rect x="10" y="46" width="12" height="10" rx="2" fill="#6d5bc4" /><rect x="26" y="46" width="12" height="10" rx="2" /><rect x="42" y="46" width="12" height="10" rx="2" className="adv-window" /><rect x="10" y="64" width="12" height="10" rx="2" /><rect x="42" y="64" width="12" height="10" rx="2" fill="#6d5bc4" /></g><rect x="26" y="64" width="12" height="20" rx="2" fill="#241259" /></g>;
+const B2 = ({ x, y }: { x: number; y: number }) => <g transform={`translate(${x} ${y})`}><rect x="8" y="10" width="56" height="58" rx="8" fill="#140c33" opacity=".3" /><rect width="56" height="58" rx="8" fill="#0f8f80" /><rect width="56" height="16" rx="8" fill="#5fd6c4" /><g fill="#e8fff9"><rect x="9" y="26" width="10" height="9" rx="2" /><rect x="23" y="26" width="10" height="9" rx="2" /><rect x="37" y="26" width="10" height="9" rx="2" /></g><rect x="21" y="42" width="14" height="16" rx="2" fill="#0a5f56" /><circle cx="28" cy="8" r="4" fill="#f26b5e" /></g>;
+const B3 = ({ x, y }: { x: number; y: number }) => <g transform={`translate(${x} ${y})`}><rect x="8" y="10" width="72" height="50" rx="8" fill="#140c33" opacity=".3" /><rect width="72" height="50" rx="8" fill="#e57a4f" /><rect width="72" height="14" rx="8" fill="#f6a77f" /><g fill="#fff3c4"><rect x="10" y="22" width="14" height="10" rx="2" /><rect x="48" y="22" width="14" height="10" rx="2" /></g><rect x="29" y="28" width="14" height="22" rx="2" fill="#7b2f17" /></g>;
+const ISLAND = 'M80 660 C40 540 70 310 160 200 C250 90 460 70 640 80 C820 90 1000 50 1180 80 C1330 105 1400 210 1390 340 C1380 480 1410 610 1320 700 C1220 770 1000 750 800 755 C600 760 380 770 240 745 C150 730 100 720 80 660Z';
+
+function IslandArt({ next }: { next: number }) {
+  const full = road(P), done = road(P.slice(0, next + 1));
+  return <svg className="adv-map-art" viewBox="0 0 1440 780" aria-hidden="true">
+    <defs>
+      <linearGradient id="adv-sea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#2a1f78" /><stop offset="1" stopColor="#1b3f8f" /></linearGradient>
+      <radialGradient id="adv-tower-glow"><stop offset="0" stopColor="#f6c445" stopOpacity=".7" /><stop offset="1" stopColor="#f6c445" stopOpacity="0" /></radialGradient>
+      <clipPath id="adv-map-bush"><circle r="20" /></clipPath>
+      <pattern id="adv-map-grass" width="60" height="60" patternUnits="userSpaceOnUse"><circle cx="12" cy="14" r="2" fill="#7fd1b6" /><circle cx="42" cy="40" r="2.5" fill="#7fd1b6" /><path d="M30 20l3-6 3 6" stroke="#6cc4a8" strokeWidth="2" fill="none" /></pattern>
+    </defs>
+    <rect width="1440" height="780" fill="url(#adv-sea)" />
+    <g fill="#fff" opacity=".5"><circle cx="40" cy="60" r="2" /><circle cx="120" cy="30" r="1.5" /><circle cx="1380" cy="40" r="2" /><circle cx="1300" cy="740" r="1.5" /><circle cx="30" cy="740" r="2" /><circle cx="700" cy="20" r="1.5" /></g>
+    <g className="adv-waves" stroke="#5a7fd6" strokeWidth="3" fill="none" strokeLinecap="round" opacity=".6"><path d="M30 300q15 -10 30 0t30 0" /><path d="M1370 520q15 -10 30 0t30 0" /><path d="M560 772q15 -10 30 0t30 0" /><path d="M1330 80q15 -10 30 0t30 0" /><path d="M20 480q15 -10 30 0t30 0" /></g>
+    <path d={ISLAND} fill="#2b7f72" transform="translate(0 22)" />
+    <path d={ISLAND} fill="#9de3cc" /><path d={ISLAND} fill="url(#adv-map-grass)" />
+    <ellipse cx="1080" cy="150" rx="210" ry="90" fill="#b5ecd9" /><ellipse cx="760" cy="660" rx="260" ry="70" fill="#86d8bd" />
+    <ellipse cx="235" cy="540" rx="82" ry="46" fill="#4f8fe0" /><ellipse cx="235" cy="534" rx="70" ry="36" fill="#6fb0f2" />
+    <path className="adv-ripple" d="M200 530q10 -6 20 0t20 0M240 548q10 -6 20 0t20 0" stroke="#d7ecff" strokeWidth="2.5" fill="none" strokeLinecap="round" />
+    <g opacity=".95"><B1 x={150} y={230} /><B2 x={230} y={270} /><B3 x={300} y={330} /><B1 x={310} y={200} /><B2 x={560} y={130} /><B1 x={640} y={110} /><B3 x={730} y={180} /><B2 x={830} y={130} /></g>
+    {[[400, 330], [520, 300], [700, 330], [960, 420], [1180, 440]].map(([x, y]) => <g key={`l${x}`} transform={`translate(${x} ${y})`}><circle className="adv-glow" cy="-22" r="16" fill="#f6c445" /><rect x="-2" y="-20" width="4" height="22" rx="2" fill="#241259" /><circle cy="-22" r="5" fill="#ffe28c" /></g>)}
+    {[[120, 460], [560, 560], [610, 640], [760, 690], [920, 690], [1000, 610], [250, 690], [1220, 300], [460, 140]].map(([x, y]) => <g key={`t${x}-${y}`} transform={`translate(${x} ${y})`}><ellipse cx="4" cy="18" rx="22" ry="7" fill="#0b5e52" opacity=".3" /><g clipPath="url(#adv-map-bush)"><Sprite cell="hedge" x={-26} y={-26} size={52} /></g><circle r="20" fill="none" stroke="#2d6e34" strokeWidth="2.5" /></g>)}
+    {[[680, 600], [840, 640], [420, 700], [880, 260], [1300, 380]].map(([x, y]) => <g key={`p${x}-${y}`} transform={`translate(${x} ${y})`}><ellipse cx="3" cy="20" rx="14" ry="5" fill="#0b5e52" opacity=".3" /><path d="M0 -26L16 14H-16z" fill="#1f8a73" /><path d="M0 -26L8 -6H-4z" fill="#46c09a" /></g>)}
+    {[[620, 440], [640, 470], [1180, 520]].map(([x, y]) => <g key={`c${x}-${y}`} transform={`translate(${x} ${y})`}><rect x="5" y="6" width="30" height="30" rx="4" fill="#140c33" opacity=".25" /><rect width="30" height="30" rx="4" fill="#c98a3a" /><path d="M0 15h30M15 0v30" stroke="#8a5a18" strokeWidth="3" /></g>)}
+    <path d={full} fill="none" stroke="#5c4a9c" strokeWidth="52" strokeLinecap="round" strokeLinejoin="round" opacity=".35" transform="translate(0 8)" />
+    <path d={full} fill="none" stroke="#fff6e0" strokeWidth="46" strokeLinecap="round" strokeLinejoin="round" />
+    <path d={full} fill="none" stroke="#e8d9b5" strokeWidth="3" strokeDasharray="10 14" strokeLinecap="round" />
+    {done && <path d={done} fill="none" stroke="#0f9f8f" strokeWidth="10" strokeLinecap="round" strokeLinejoin="round" />}
+    {[[390, 610], [500, 420], [830, 470], [1100, 440], [1010, 240]].map(([x, y]) => <g key={`b${x}`} transform={`translate(${x} ${y})`}><g className="adv-bob"><circle r="13" fill="#fff8e1" opacity=".9" /><path d="M2 -9L-6 2h6l-2 8 8-11H0z" fill="#f6c445" stroke="#a16908" strokeWidth="1.5" strokeLinejoin="round" /></g></g>)}
+    <g transform="translate(1230 150)">
+      <circle className="adv-glow" r="90" fill="url(#adv-tower-glow)" />
+      <ellipse cx="6" cy="60" rx="56" ry="14" fill="#140c33" opacity=".25" />
+      <path d="M-34 60L-18 -60h36L34 60z" fill="#241259" /><path d="M-26 40h52M-22 10h44M-19 -20h38" stroke="#6d4aff" strokeWidth="5" />
+      <rect x="-26" y="-92" width="52" height="40" rx="12" fill="#6d4aff" stroke="#fff" strokeWidth="4" /><path d="M4 -86L-8 -70h9l-3 12 12 -17h-9z" fill="#f6c445" />
+    </g>
+  </svg>;
+}
+
+/** Byte waiting on the map: the painted sprite from the Robot City sheet. */
+function MapByte() {
+  return <span className="adv-map-byte adv-sprite-byte" aria-hidden="true" />;
+}
+
+function load(): AdventureSave {
+  try { return readAdventure(localStorage.getItem(ADVENTURE_KEY), levels); } catch { return readAdventure(null, levels); }
+}
+const route = () => location.hash.split('/')[2] ?? '';
+
+export default function AdventureApp() {
+  const [save, setSave] = useState<AdventureSave>(load);
+  const [levelId, setLevelId] = useState(route());
+  const [soundOn] = useState(true);
+  useEffect(() => { const change = () => setLevelId(route()); addEventListener('hashchange', change); return () => removeEventListener('hashchange', change); }, []);
+  useEffect(() => { try { localStorage.setItem(ADVENTURE_KEY, JSON.stringify(save)); } catch { /* Private mode: progress lasts for this visit only. */ } }, [save]);
+  useEffect(() => { window.scrollTo(0, 0); }, [levelId]);
+  const mapScroll = useRef<HTMLDivElement>(null);
+  const go = (id?: string) => { location.hash = id ? `#/adventure/${id}` : '#/adventure'; };
+
+  const index = levels.findIndex(l => l.id === levelId);
+  if (index >= 0 && unlocked(levels, save, index)) {
+    const level = levels[index];
+    const record = levelRecord(save, level.id);
+    return <LevelScreen key={level.id} level={level} levels={levels} code={record.code || (record.attempts ? '' : level.starter)} soundOn={soundOn}
+      onCode={code => setSave(s => saveDraft(s, level.id, code))}
+      onResult={(code, result) => setSave(s => recordRun(s, level, code, result))}
+      onHint={() => setSave(s => noteHint(s, level.id))}
+      onExit={() => go()} onNext={() => go(levels[index + 1]?.id)} />;
+  }
+
+  const stars = worldStars(levels, save);
+  const next = nextStop(levels, save);
+  const nextLevel = levels[next];
+  const seen = new Set(levels.slice(0, next).flatMap(l => l.commands));
+  const newWord = nextLevel.commands.find(c => !seen.has(c));
+  // On narrow screens the island scrolls sideways: open it centred on Byte's next stop.
+  const centreOnNext = (el: HTMLDivElement | null) => {
+    mapScroll.current = el;
+    if (el && el.scrollWidth > el.clientWidth) el.scrollLeft = P[next][0] / 1440 * el.scrollWidth - el.clientWidth / 2;
+  };
+  return <div className="adv-map-page">
+    <header className="adv-bar">
+      <a className="adv-bar-button" href="#/learn"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6" /></svg>Courses</a>
+      <div className="adv-bar-title"><span className="adv-eyebrow">Adventure · Code Creators</span><h1>Journey map</h1></div>
+      <span className="adv-pill adv-pill-first" aria-label={`${stars.done} of ${levels.length} stops finished`}><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2L4 14h7l-1 8 9-12h-7z" fill="#f6c445" /></svg>{stars.done} / {levels.length}</span>
+      <span className="adv-pill" aria-label={`${stars.earned} stars earned`}><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l3 6.5 7 .8-5.2 4.8 1.5 7L12 17.6 5.7 21l1.5-7L2 9.3l7-.8z" fill="#f6c445" /></svg>{stars.earned}</span>
+    </header>
+    <section className="adv-map-wrap" aria-label="Robot City levels">
+      <div className="adv-map-scroll" ref={centreOnNext}>
+        <div className="adv-map">
+          <IslandArt next={next} />
+          {SIGNS.map(([name, p]) => <span key={name} className="adv-sign" style={at(p)}>{name}</span>)}
+          {levels.map((l, i) => {
+            const r = levelRecord(save, l.id), open = unlocked(levels, save, i);
+            const name = `${stopName(l)}: ${l.title}`;
+            const face = l.kind === 'level' ? l.stop : l.kind === 'skill' ? '★' : '⚒';
+            if (!open) return <span key={l.id} className="adv-pin adv-pin-locked" style={at(P[i])} role="img" aria-label={`${name}, locked`}>{face}<span className="adv-pin-lock" aria-hidden="true">{LOCK}</span></span>;
+            const isNext = i === next && !r.complete;
+            return <button key={l.id} className={`adv-pin${r.complete ? ' adv-pin-done' : ''}${isNext ? ' adv-pin-next' : ''}${l.kind !== 'level' ? ' adv-pin-special' : ''}`} style={at(P[i])} onClick={() => go(l.id)} aria-label={`${name}${r.complete ? `, ${r.stars} of 5 stars` : isNext ? ', play next' : ''}`}>
+              {isNext && <MapByte />}
+              {face}
+              {r.complete && <span className="adv-pin-stars" aria-hidden="true">{'★'.repeat(r.stars)}</span>}
+            </button>;
+          })}
+        </div>
+      </div>
+      <div className="adv-map-card">
+        <span className="adv-eyebrow">World 1</span>
+        <h2>Robot City</h2>
+        <p>Guide Byte across the island to the charging tower.</p>
+        <div className="adv-progress"><div style={{ width: `${stars.done / levels.length * 100}%` }} /></div>
+        <p className="adv-progress-text"><span>{stars.done} of {levels.length} stops</span><span className="adv-gold">{stars.earned} of {stars.total} ★</span></p>
+      </div>
+      <div className="adv-next-card">
+        <div className="adv-next-top">
+          <code>{newWord ?? nextLevel.commands[nextLevel.commands.length - 1]}</code>
+          <div><span className="adv-eyebrow adv-eyebrow-dark">{newWord ? 'Next move · new code' : 'Next move'}</span><h2>{stopName(nextLevel)} · {nextLevel.title}</h2></div>
+        </div>
+        <p>{plain(nextLevel.intro)}</p>
+        <button className="adv-play" onClick={() => go(nextLevel.id)}><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4l13 8-13 8z" fill="#fff" /></svg>{stars.done ? 'Play' : 'Start'} {stopName(nextLevel).toLowerCase()}</button>
+      </div>
+    </section>
+    <section className="adv-worlds" aria-label="Worlds">
+      <div className="adv-worlds-head"><h2>Your worlds</h2><span>Each world teaches one new idea.</span></div>
+      <ul>{WORLDS.map(w => <li key={w.name} className={w.open ? 'open' : ''}>
+        <svg viewBox="0 0 300 110" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="300" height="110" fill={w.sky} /><path d="M0 80 Q75 50 150 72 T300 64 V110 H0z" fill={w.ground} /><path d="M0 96 Q90 78 170 92 T300 88 V110 H0z" fill={w.front} /><circle cx="248" cy="30" r="14" fill={w.sun} /></svg>
+        <div className="adv-world-body"><div className="adv-world-name"><strong>{w.name}</strong><em>{w.open ? 'Playing' : 'Coming soon'}</em></div><span>{w.idea}</span></div>
+      </li>)}</ul>
+    </section>
+  </div>;
+}

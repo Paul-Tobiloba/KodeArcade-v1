@@ -1,0 +1,126 @@
+import { describe, expect, it } from 'vitest';
+import { parse, statementCount, suggest } from './language';
+import { run, codeNames } from './runner';
+import { robotCity } from './levels/robotCity';
+import type { Level } from './types';
+
+const level = (id: string) => robotCity.find(l => l.id === id)!;
+
+describe('Robot City levels', () => {
+  it('has 12 stops: 10 levels, a skill challenge and a Build Project', () => {
+    expect(robotCity.map(l => l.stop)).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]);
+    expect(robotCity.filter(l => l.kind === 'level').length).toBe(10);
+    expect(robotCity[10].kind).toBe('skill');
+    expect(robotCity[11].kind).toBe('project');
+    expect(new Set(robotCity.map(l => l.id)).size).toBe(12);
+  });
+  for (const l of robotCity) {
+    it(`${l.id} ${l.title}: reference solution wins with 5 stars`, () => {
+      const result = run(l, l.solution);
+      expect(result.message).toBe('Byte is charged!');
+      expect(result.status).toBe('win');
+      expect(result.stars).toBe(5);
+    });
+    it(`${l.id}: starter code parses and does not already win`, () => {
+      const result = run(l, l.starter);
+      expect(result.status).not.toBe('error');
+      expect(result.status).not.toBe('win');
+    });
+    it(`${l.id}: Byte does not start inside an obstacle or water`, () => {
+      const sit = run({ ...l, commands: [...l.commands, 'turn'] }, 'turn right\nturn left');
+      expect(sit.status).toBe('fail');
+      expect(sit.events.every(e => e.type === 'turn')).toBe(true);
+    });
+  }
+  it('introduces commands in order and never takes one away', () => {
+    for (let i = 1; i < robotCity.length; i++) for (const c of robotCity[i - 1].commands) expect(robotCity[i].commands).toContain(c);
+  });
+});
+
+describe('language', () => {
+  const names = ['bolt', 'dock', 'bolt1'];
+  const all = ['step', 'turn', 'turnTo', 'distanceTo', 'for'] as const;
+  it('parses commands, expressions and loops', () => {
+    const p = parse('step 10\nturn left\nturn -45\nturnTo dock\nstep distanceTo bolt - 2\nfor i in range(3):\n    step 2\n    turn right', names, [...all]);
+    expect(p.map(s => s.k)).toEqual(['step', 'turn', 'turnBy', 'turnTo', 'step', 'for']);
+    expect(statementCount(p)).toBe(8);
+  });
+  it('ignores comments and blank lines', () => {
+    expect(statementCount(parse('# go\n\nstep 3  # forward\n', names, ['step']))).toBe(1);
+  });
+  it('gives friendly errors with line numbers and suggestions', () => {
+    expect(run(level('rc-01'), 'step 10\nstpe 4')).toMatchObject({ status: 'error', line: 2 });
+    expect(run(level('rc-01'), 'stpe 4').message).toContain('Did you mean step?');
+    expect(run(level('rc-07'), 'turnTo boltt').message).toContain('Did you mean bolt?');
+    expect(run(level('rc-01'), 'step').message).toContain('How far?');
+    expect(run(level('rc-01'), 'turn left').message).toContain('unlocks in a later level');
+    expect(run(level('rc-07'), 'step distanceTo dock').message).toContain('unlocks in a later level');
+  });
+  it('rejects tabs, bad indentation and over-deep loops', () => {
+    expect(() => parse('\tstep 1', names, [...all])).toThrow('tabs');
+    expect(() => parse('step 1\n    step 2', names, [...all])).toThrow('indented too far');
+    expect(() => parse('for i in range(2):\nstep 1', names, [...all])).toThrow('Indent');
+    expect(() => parse('for a in range(2):\n for b in range(2):\n  for c in range(2):\n   for d in range(2):\n    step 1', names, [...all])).toThrow('at most 3');
+  });
+  it('never evaluates JavaScript', () => {
+    expect(run(level('rc-01'), 'step 1; globalThis.x = 1').status).toBe('error');
+    expect(run(level('rc-01'), 'alert(1)').status).toBe('error');
+    expect((globalThis as Record<string, unknown>).x).toBeUndefined();
+  });
+  it('suggests close words only', () => {
+    expect(suggest('stpe')).toBe('step');
+    expect(suggest('banana')).toBeUndefined();
+  });
+});
+
+describe('runner', () => {
+  it('stops at a crate with a bump on the right line', () => {
+    const r = run(level('rc-05'), 'step 20');
+    expect(r).toMatchObject({ status: 'fail', line: 1 });
+    expect(r.message).toContain('Bonk');
+    expect(r.events.at(-1)).toMatchObject({ type: 'move', end: 'bump', hit: 'crate' });
+  });
+  it('splashes when crossing water away from the bridge', () => {
+    const r = run(level('rc-09'), 'turnTo dock\nstep distanceTo dock');
+    expect(r.status).toBe('fail');
+    expect(r.message).toContain('Splash');
+    expect(r.line).toBe(2);
+  });
+  it('stops at the edge of the plaza', () => {
+    expect(run(level('rc-01'), 'turn 180\nstep 50').status).toBe('error');
+    const lv: Level = { ...level('rc-03') };
+    expect(run(lv, 'turn left\nstep 40').message).toContain('edge');
+  });
+  it('explains what is still missing at the end', () => {
+    expect(run(level('rc-02'), 'step 5').message).toContain('2 more bolts');
+    expect(run(level('rc-03'), 'step 5').message).toContain('1 more bolt.');
+  });
+  it('wins as soon as Byte docks with all bolts, even if code remains', () => {
+    const r = run(level('rc-01'), 'step 34\nstep 20');
+    expect(r.status).toBe('win');
+    expect(r.events.length).toBe(1);
+  });
+  it('gives 5, 4 or 3 stars by code length', () => {
+    expect(run(level('rc-01'), 'step 34').stars).toBe(5);
+    expect(run(level('rc-01'), 'step 10\nstep 24').stars).toBe(4);
+    expect(run(level('rc-01'), 'step 10\nstep 10\nstep 10\nstep 4').stars).toBe(3);
+  });
+  it('turnTo takes the short way round', () => {
+    const r = run(level('rc-07'), 'turn 170\nturnTo dock');
+    const last = r.events.at(-1);
+    expect(last?.type).toBe('turn');
+    if (last?.type === 'turn') expect(Math.abs(last.to - last.from)).toBeLessThanOrEqual(180);
+  });
+  it('`bolt` means the nearest bolt still to collect', () => {
+    const r = run(level('rc-10'), 'turnTo bolt\nstep distanceTo bolt');
+    expect(r.collected).toEqual(['bolt1']);
+  });
+  it('limits runaway loops', () => {
+    const lv: Level = { ...level('rc-01'), commands: ['step', 'turn', 'for'] };
+    const r = run(lv, 'for a in range(20):\n    for b in range(20):\n        turn 1\n        turn -1');
+    expect(r.message).toContain('too long');
+  });
+  it('lists the names learners can use', () => {
+    expect(codeNames(level('rc-10'))).toEqual(expect.arrayContaining(['bolt', 'bolt1', 'bolt3', 'dock']));
+  });
+});
