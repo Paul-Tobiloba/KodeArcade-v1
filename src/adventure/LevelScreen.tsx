@@ -7,7 +7,7 @@ import Stage, { type Effect, type Pose } from './Stage';
 import { run } from './runner';
 import type { Level, Point, RunResult } from './types';
 
-type Props = { level: Level; levels: { id: string }[]; worldName: string; code: string; soundOn: boolean; onCode: (code: string) => void; onResult: (code: string, result: Pick<RunResult, 'status' | 'stars'>) => void; onHint: () => void; onExit: () => void; onNext: () => void };
+type Props = { level: Level; levels: { id: string }[]; worldName: string; code: string; soundOn: boolean; onCode: (code: string) => void; onResult: (code: string, result: Pick<RunResult, 'status' | 'stars'>) => void; onHint: () => void; onExit: () => void; onNext: () => void; explorer?: boolean };
 
 const MOVE_SPEED = 14; // steps per second at 1x
 const TURN_SPEED = 300; // degrees per second at 1x
@@ -15,7 +15,8 @@ const reducedMotion = () => typeof matchMedia === 'function' && matchMedia('(pre
 const startPose = (level: Level): Pose => ({ ...level.start });
 const CONFETTI: [number, string, number][] = Array.from({ length: 18 }, (_, i) => [(i * 37) % 100, ['#f6c445', '#13b39f', '#6d4aff', '#f26b5e', '#5fe3d0', '#fff'][i % 6], (i % 6) * 0.12]);
 
-export default function LevelScreen({ level, levels, worldName, code, soundOn, onCode, onResult, onHint, onExit, onNext }: Props) {
+export default function LevelScreen({ level, levels, worldName, code, soundOn, onCode, onResult, onHint, onExit, onNext, explorer = false }: Props) {
+  const unit = explorer ? 'block' : 'line';
   const [pose, setPose] = useState<Pose>(startPose(level));
   const [collected, setCollected] = useState<string[]>([]);
   const [effect, setEffect] = useState<Effect>(null);
@@ -113,13 +114,13 @@ export default function LevelScreen({ level, levels, worldName, code, soundOn, o
             <ByteFace mood="happy" className="adv-win-byte" />
             <RewardStars value={result.stars} reduced={reducedMotion()} />
             <h2>Byte is charged!</h2>
-            <p>Solved in {result.statements} line{result.statements === 1 ? '' : 's'}. {result.stars === 5 ? 'A perfect route!' : `Can you do it in ${level.target}?`}</p>
+            <p>Solved in {result.statements} {unit}{result.statements === 1 ? '' : 's'}. {result.stars === 5 ? 'A perfect route!' : `Can you do it in ${level.target}?`}</p>
             <div className="adv-win-actions"><button className="adv-secondary" onClick={reset}>Try again</button>{index < levels.length - 1 ? <button className="adv-primary" onClick={onNext}>Next level</button> : <button className="adv-primary" onClick={onExit}>Back to map</button>}</div>
           </div>
         </div>}
       </section>
       <CodePanel level={level} hero="byte" names={names} code={code} onCode={onCode} playing={playing} failed={!!failed} won={won} message={result ? result.message : null} line={line} sayRef={sayRef}
-        onRun={play} onReset={reset} onHint={onHint} onEdited={() => { if (result) { setResult(null); setLine(null); } }} />
+        voice={explorer ? 'auto' : 'tap'} blocksOnly={explorer} onRun={play} onReset={reset} onHint={onHint} onEdited={() => { if (result) { setResult(null); setLine(null); } }} />
     </main>
   </div>;
 }

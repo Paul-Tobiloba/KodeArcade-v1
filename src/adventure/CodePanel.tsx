@@ -75,9 +75,13 @@ type Props = {
   onRun: () => void; onReset: () => void; onHint: () => void; onEdited: () => void;
   /** 'auto' reads the briefing, hints and messages aloud by itself (younger tracks); 'tap' only reads when asked. */
   voice?: 'auto' | 'tap';
+  /** Code Explorers: blocks only, with friendly words ("repeat 3 times"); no Typed view. */
+  blocksOnly?: boolean;
 };
+/** Typed code in the words the friendly blocks use, for hints and examples. */
+const friendlyText = (code: string) => code.replace(/for i in range\((.+?)\):/g, 'repeat $1 times:');
 
-export default function CodePanel({ level, hero, names, facts = [], known, code, onCode, playing, failed, won, message, line, sayRef, onRun, onReset, onHint, onEdited, voice = 'tap' }: Props) {
+export default function CodePanel({ level, hero, names, facts = [], known, code, onCode, playing, failed, won, message, line, sayRef, onRun, onReset, onHint, onEdited, voice = 'tap', blocksOnly = false }: Props) {
   const [tip, setTip] = useState<Command | null>(null);
   // Hints come in three steps: a nudge, a clearer clue, then the program's outline with blanks.
   const [hintStep, setHintStep] = useState(0);
@@ -114,13 +118,20 @@ export default function CodePanel({ level, hero, names, facts = [], known, code,
   }, [line]);
   // Blocks can only show code that parses; otherwise stay in Typed and say which line to fix.
   const blocksReady = useMemo(() => { try { textToBlocks(code, names, level.commands, facts, known); return ''; } catch (e) { return e instanceof CodeError ? `Fix line ${e.line} first: ${e.message}` : 'Fix the code first.'; } }, [code, names, level.commands, facts, known]);
-  const showBlocks = mode === 'blocks' && !blocksReady;
+  const showBlocks = blocksOnly || (mode === 'blocks' && !blocksReady);
+  const unit = blocksOnly ? 'block' : 'line';
   const choose = (next: 'typed' | 'blocks') => {
     if (next === 'blocks' && blocksReady) { setSwitchError(blocksReady); return; }
     setSwitchError(''); setMode(next);
     try { localStorage.setItem(MODE_KEY, next); } catch { /* the choice lasts for this visit */ }
   };
   const edit = (next: string) => { onCode(next); onEdited(); };
+  // Run with what the blocks show now, even if a number box is still open: when that changes the
+  // code, wait for the next render so onRun sees the new code.
+  const flush = useRef<(() => string) | null>(null);
+  const [runSoon, setRunSoon] = useState(false);
+  useEffect(() => { if (runSoon) { setRunSoon(false); onRun(); } }, [runSoon, code]); // eslint-disable-line react-hooks/exhaustive-deps
+  const run = () => { if (!playing && showBlocks && flush.current && flush.current() !== code) setRunSoon(true); else onRun(); };
   const insert = (c: Command) => {
     if (playing) return;
     const text = TRAY[c].insert, el = editor.current;
@@ -136,18 +147,18 @@ export default function CodePanel({ level, hero, names, facts = [], known, code,
     <div ref={sayRef} className={`adv-mission${failed ? ' adv-mission-oops' : won ? ' adv-mission-win' : ''}`} role="status">
       {hero === 'byte' ? <ByteFace mood={mood} /> : <span className={`adv-gigi-face adv-sprite-${hero} adv-mood-${mood}`} aria-hidden="true" />}
       <div className="adv-mission-text">
-        <div className="adv-mission-top"><strong>{level.goal}</strong><span className="adv-target" title={`Five stars for ${level.target} line${level.target === 1 ? '' : 's'} or fewer`}>★ {level.target} line{level.target === 1 ? '' : 's'}</span>{canSpeak() && <button className="adv-mission-help" onClick={readNow} aria-label="Read the mission aloud" title="Read aloud"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M11 5L6 9H2v6h4l5 4zM15.5 8.5a5 5 0 010 7M19 5a10 10 0 010 14" /></svg></button>}{auto && canSpeak() && <button className="adv-mission-help" onClick={() => setVoice(!voiceIsOn)} aria-pressed={!voiceIsOn} aria-label={voiceIsOn ? 'Mute the voice' : 'Turn the voice back on'} title={voiceIsOn ? 'Mute' : 'Unmute'}><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M11 5L6 9H2v6h4l5 4z" />{voiceIsOn ? <path d="M15.5 8.5a5 5 0 010 7" /> : <path d="M16 9l6 6M22 9l-6 6" />}</svg></button>}<button className="adv-mission-help" onClick={() => setBriefing(true)} aria-label="Show the mission briefing again" title="Mission briefing">?</button></div>
+        <div className="adv-mission-top"><strong>{level.goal}</strong><span className="adv-target" title={`Five stars for ${level.target} ${unit}${level.target === 1 ? '' : 's'} or fewer`}>★ {level.target} {unit}{level.target === 1 ? '' : 's'}</span>{canSpeak() && <button className="adv-mission-help" onClick={readNow} aria-label="Read the mission aloud" title="Read aloud"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M11 5L6 9H2v6h4l5 4zM15.5 8.5a5 5 0 010 7M19 5a10 10 0 010 14" /></svg></button>}{auto && canSpeak() && <button className="adv-mission-help" onClick={() => setVoice(!voiceIsOn)} aria-pressed={!voiceIsOn} aria-label={voiceIsOn ? 'Mute the voice' : 'Turn the voice back on'} title={voiceIsOn ? 'Mute' : 'Unmute'}><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M11 5L6 9H2v6h4l5 4z" />{voiceIsOn ? <path d="M15.5 8.5a5 5 0 010 7" /> : <path d="M16 9l6 6M22 9l-6 6" />}</svg></button>}<button className="adv-mission-help" onClick={() => setBriefing(true)} aria-label="Show the mission briefing again" title="Mission briefing">?</button></div>
         {(playing || message) && <p className="adv-mission-msg">{playing ? 'Running your code…' : message}</p>}
         {!playing && <ol className="adv-steps">{guide.steps.map((s, k) => <li key={k}>{withCode(s)}</li>)}</ol>}
       </div>
     </div>
-    <div className="adv-mode" role="group" aria-label="Code view">
+    {!blocksOnly && <div className="adv-mode" role="group" aria-label="Code view">
       <button aria-pressed={!showBlocks} onClick={() => choose('typed')}>Typed</button>
       <button aria-pressed={showBlocks} onClick={() => choose('blocks')} disabled={playing}>Blocks</button>
       {switchError && <span className="adv-mode-note" role="alert">{switchError}</span>}
-    </div>
+    </div>}
     {showBlocks ? <Suspense fallback={<div className="adv-blocks adv-blocks-loading">Loading blocks…</div>}>
-      <BlockCode code={code} allowed={level.commands} names={names} facts={facts} known={known} readOnly={playing} line={line} onCode={edit} />
+      <BlockCode code={code} allowed={level.commands} names={names} facts={facts} known={known} readOnly={playing} line={line} onCode={edit} friendly={blocksOnly} flushRef={flush} />
     </Suspense> : <div className="adv-editor" ref={scroller}>
       <div className="adv-gutter" aria-hidden="true">{Array.from({ length: lines }, (_, i) => <div key={i} className={line === i + 1 ? (failed && !playing ? 'err' : 'now') : undefined}>{i + 1}</div>)}</div>
       <div className="adv-editor-body" style={{ minHeight: `calc(${lines} * var(--adv-line) + 24px)` }}>
@@ -165,13 +176,13 @@ export default function CodePanel({ level, hero, names, facts = [], known, code,
     {hintStep > 0 && <div className="adv-hint" role="note">
       <div className="adv-hint-head"><strong>Power-Up {hintStep} of 3</strong><button className="adv-hint-close" onClick={() => setHintStep(0)} aria-label="Close hint">×</button></div>
       {hintStep < 3 ? <p>{withCode(hints[hintStep - 1])}</p> : <>
-        <p>Here is the shape of a program that works. Fill in each <code>___</code>.</p>
-        <pre className="adv-outline">{shape}</pre>
+        <p>{blocksOnly ? 'Build these blocks. Fill in each ___ with a number.' : <>Here is the shape of a program that works. Fill in each <code>___</code>.</>}</p>
+        <pre className="adv-outline">{blocksOnly ? friendlyText(shape) : shape}</pre>
       </>}
       {level.kind === 'skill' && <p className="adv-hint-note">Using a hint marks this skill challenge as supported. Your stars stay the same.</p>}
       <div className="adv-hint-actions">
         {hintStep < 3 && <button onClick={() => setHintStep(hintStep + 1)}>{hintStep === 2 ? 'Show me the outline' : 'I need more help'}</button>}
-        {hintStep === 3 && <button onClick={() => { edit(`${shape}\n`); setHintStep(0); }} disabled={playing}>Put the outline in my code</button>}
+        {hintStep === 3 && !blocksOnly && <button onClick={() => { edit(`${shape}\n`); setHintStep(0); }} disabled={playing}>Put the outline in my code</button>}
         <button className="adv-hint-ok" onClick={() => setHintStep(0)}>Got it</button>
       </div>
     </div>}
@@ -182,10 +193,10 @@ export default function CodePanel({ level, hero, names, facts = [], known, code,
         <ol className="adv-brief-steps">{guide.steps.map((s, k) => <li key={k}>{withCode(s)}</li>)}</ol>
         <h3>{guide.example ? 'New code' : 'Remember'}</h3>
         <p>{withCode(level.intro)}</p>
-        {guide.example && <div className="adv-brief-example"><pre>{guide.example.code}</pre><p>{withCode(guide.example.says)}</p></div>}
-        <p className="adv-brief-stars">★ Five stars if you solve it in {level.target} line{level.target === 1 ? '' : 's'} or fewer. Stuck? Tap the lightbulb for hints.</p>
+        {guide.example && <div className="adv-brief-example"><pre>{blocksOnly ? friendlyText(guide.example.code) : guide.example.code}</pre><p>{withCode(guide.example.says)}</p></div>}
+        <p className="adv-brief-stars">★ Five stars if you solve it in {level.target} {unit}{level.target === 1 ? '' : 's'} or fewer. Stuck? Tap the lightbulb for hints.</p>
         <div className="adv-brief-actions">{canSpeak() && <button className="adv-brief-listen" onClick={() => speak(`${missionText} ${level.intro}`, true)}><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M11 5L6 9H2v6h4l5 4zM15.5 8.5a5 5 0 010 7M19 5a10 10 0 010 14" /></svg>Listen</button>}
-        <button ref={letsGo} className="adv-brief-go" onClick={() => { setBriefing(false); stopSpeaking(); }}>Let's code!</button></div>
+        <button ref={letsGo} className="adv-brief-go" onClick={() => { setBriefing(false); stopSpeaking(); }}>{blocksOnly ? "Let's build!" : "Let's code!"}</button></div>
       </div>
     </div>}
     <div className="adv-controls">
@@ -196,7 +207,7 @@ export default function CodePanel({ level, hero, names, facts = [], known, code,
       <div className="adv-run-row">
         <button className="adv-round" aria-label="Power-Up hint" title="Hint" onClick={() => { if (!hintStep) onHint(); setHintStep(s => Math.max(1, s)); }}><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M9 18h6M10 21h4M12 3a6 6 0 00-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0012 3z" /></svg></button>
         <button className="adv-round" aria-label="Reset" title="Reset" onClick={onReset}><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 109-9 9 9 0 00-6.4 2.6L3 8" /><path d="M3 3v5h5" /></svg></button>
-        <button className={`adv-run${playing ? ' adv-run-stop' : ''}`} onClick={onRun}><svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">{playing ? <rect x="6" y="6" width="12" height="12" rx="2" /> : <path d="M7 4.5v15a1 1 0 001.5.9l12-7.5a1 1 0 000-1.8l-12-7.5A1 1 0 007 4.5z" />}</svg>{playing ? 'Stop' : 'Run'}</button>
+        <button className={`adv-run${playing ? ' adv-run-stop' : ''}`} onClick={run}><svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">{playing ? <rect x="6" y="6" width="12" height="12" rx="2" /> : <path d="M7 4.5v15a1 1 0 001.5.9l12-7.5a1 1 0 000-1.8l-12-7.5A1 1 0 007 4.5z" />}</svg>{playing ? 'Stop' : 'Run'}</button>
       </div>
     </div>
   </section>;

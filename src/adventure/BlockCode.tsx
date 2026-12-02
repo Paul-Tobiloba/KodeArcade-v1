@@ -1,7 +1,7 @@
 // Blocks view of Adventure code. Loaded only when a learner switches to Blocks, so Blockly
 // stays out of the typed-code screen's download. Every change is turned back into typed
 // code, which is what runs.
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, type MutableRefObject } from 'react';
 import * as Blockly from 'blockly/core';
 import * as En from 'blockly/msg/en';
 import { blocksToText, textToBlocks, toolboxFor, type WorkspaceState } from './blocksText';
@@ -39,6 +39,7 @@ if (!Blockly.Blocks.adv_step) {
     { type: 'adv_each', message0: 'for %1 in %2 :', args0: [{ type: 'field_input', name: 'VAR', text: 'item' }, { type: 'field_input', name: 'LIST', text: 'holes' }], message1: '%1', args1: [{ type: 'input_statement', name: 'DO' }], previousStatement: null, nextStatement: null, colour: LOOP, tooltip: 'Repeats once for each thing in a list.' },
     { type: 'adv_assert', message0: 'assert %1', args0: [{ type: 'field_input', name: 'VALUE', text: 'clamp(12) == 9' }], previousStatement: null, nextStatement: null, colour: '#5a6078', tooltip: 'A test: what should be true.' },
     { type: 'adv_drop', message0: 'drop', previousStatement: null, nextStatement: null, colour: ACT, tooltip: 'Drops the fruit into the basket.' },
+    { type: 'adv_repeat', message0: 'repeat %1 times', args0: [{ type: 'field_number', name: 'COUNT', value: 3, min: 1, max: 20, precision: 1 }], message1: '%1', args1: [{ type: 'input_statement', name: 'DO' }], previousStatement: null, nextStatement: null, colour: LOOP, tooltip: 'Runs the blocks inside again and again.' },
     { type: 'adv_for', message0: 'for %1 in range( %2 ):', args0: [{ type: 'field_input', name: 'VAR', text: 'i' }, { type: 'field_input', name: 'COUNT', text: '3' }], message1: '%1', args1: [{ type: 'input_statement', name: 'DO' }], previousStatement: null, nextStatement: null, colour: LOOP, tooltip: 'Repeats the blocks inside.' },
   ]);
   // add's fruit list depends on the level, like turnTo's object list, so both dropdowns are added in code.
@@ -54,18 +55,20 @@ if (!Blockly.Blocks.adv_step) {
 }
 const theme = Blockly.Theme.defineTheme('adventure', { name: 'adventure', base: Blockly.Themes.Classic, componentStyles: { workspaceBackgroundColour: '#ffffff', flyoutBackgroundColour: '#f5f7fb', flyoutOpacity: 1, toolboxBackgroundColour: '#f5f7fb', scrollbarColour: '#c9d2e3' }, fontStyle: { family: "ui-monospace, 'Cascadia Mono', Consolas, monospace", weight: '700', size: 13 } });
 
-type Props = { code: string; allowed: Command[]; names: string[]; facts?: string[]; known?: Map<string, number>; readOnly: boolean; line: number | null; onCode: (code: string) => void };
+type Props = { code: string; allowed: Command[]; names: string[]; facts?: string[]; known?: Map<string, number>; readOnly: boolean; line: number | null; onCode: (code: string) => void; friendly?: boolean;
+  /** Set to a function that closes any open number or text box and returns the code the blocks show right now. */
+  flushRef?: MutableRefObject<(() => string) | null> };
 
-export default function BlockCode({ code, allowed, names, facts = [], known, readOnly, line, onCode }: Props) {
+export default function BlockCode({ code, allowed, names, facts = [], known, readOnly, line, onCode, friendly = false, flushRef }: Props) {
   const host = useRef<HTMLDivElement>(null), ws = useRef<Blockly.WorkspaceSvg | null>(null), ids = useRef<(string | undefined)[]>([]);
   const last = useRef(code), change = useRef(onCode);
   change.current = onCode;
   currentNames = names.length ? names : ['dock'];
   useEffect(() => {
     if (!host.current) return;
-    const workspace = Blockly.inject(host.current, { toolbox: { kind: 'flyoutToolbox', contents: toolboxFor(allowed, names) }, theme, renderer: 'geras', media: '/blockly-media/', sounds: false, trashcan: true, maxBlocks: 80, readOnly: false, move: { scrollbars: true, drag: true, wheel: true }, zoom: { controls: true, wheel: false, startScale: .8, minScale: .5, maxScale: 1.6 }, grid: { spacing: 24, length: 2, colour: '#e3e8f2', snap: true } });
+    const workspace = Blockly.inject(host.current, { toolbox: { kind: 'flyoutToolbox', contents: toolboxFor(allowed, names, friendly) }, theme, renderer: 'geras', media: '/blockly-media/', sounds: false, trashcan: true, maxBlocks: 80, readOnly: false, move: { scrollbars: true, drag: true, wheel: true }, zoom: { controls: true, wheel: false, startScale: friendly ? 1 : .8, minScale: .5, maxScale: 1.6 }, grid: { spacing: 24, length: 2, colour: '#e3e8f2', snap: true } });
     ws.current = workspace;
-    try { Blockly.serialization.workspaces.load(textToBlocks(code, names, allowed, facts, known), workspace); workspace.cleanUp(); } catch { /* The caller only opens Blocks for code that parses. */ }
+    try { Blockly.serialization.workspaces.load(textToBlocks(code, names, allowed, facts, known, friendly), workspace); workspace.cleanUp(); } catch { /* The caller only opens Blocks for code that parses. */ }
     ids.current = blocksToText(Blockly.serialization.workspaces.save(workspace) as WorkspaceState).ids;
     const publish = (e: Blockly.Events.Abstract) => {
       if (e.isUiEvent || e.type === Blockly.Events.FINISHED_LOADING) return;
@@ -74,8 +77,16 @@ export default function BlockCode({ code, allowed, names, facts = [], known, rea
       if (out.code !== last.current) { last.current = out.code; change.current(out.code); }
     };
     workspace.addChangeListener(publish);
+    // A number box still open while Run is pressed has not sent its change event yet: read the blocks directly.
+    if (flushRef) flushRef.current = () => {
+      Blockly.WidgetDiv.hide(); Blockly.DropDownDiv.hideWithoutAnimation();
+      const out = blocksToText(Blockly.serialization.workspaces.save(workspace) as WorkspaceState);
+      ids.current = out.ids;
+      if (out.code !== last.current) { last.current = out.code; change.current(out.code); }
+      return out.code;
+    };
     const size = new ResizeObserver(() => Blockly.svgResize(workspace)); size.observe(host.current);
-    return () => { size.disconnect(); workspace.removeChangeListener(publish); workspace.dispose(); ws.current = null; };
+    return () => { if (flushRef) flushRef.current = null; size.disconnect(); workspace.removeChangeListener(publish); workspace.dispose(); ws.current = null; };
   // The workspace is built once per level; later code changes come from the blocks themselves.
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [allowed.join(','), names.join(',')]);

@@ -479,6 +479,44 @@ export const GUIDES: Record<string, Guide> = {
     hint2: 'Repeat 3 times: → and if. Then ↑ ↑ → if →.',
   },
 
+  /* ---------- Code Explorers · Robot City Blocks (Byte) ---------- */
+  'rb-01': {
+    steps: ['Tap the ruler to see how far the dock is.', 'Drag a `step` block into the white space.', 'Type that number into the step block, then press Run.'],
+    example: { code: 'step 10', says: 'Byte walks forward 10 steps.' },
+    hint2: 'The dock is 30 steps ahead. One `step 30` block does it.',
+  },
+  'rb-02': {
+    steps: ['Step up to the bolt.', 'Snap a `turn right` block under it.', 'Step on to the dock.'],
+    example: { code: 'turn right', says: 'Byte turns a quarter turn to the right, without moving.' },
+    hint2: 'Try `step 20`, `turn right`, `step 30`.',
+  },
+  'rb-03': {
+    steps: ['Step up to the first bolt.', 'Turn right and step along to below the second bolt.', 'Turn left and step up to the dock.'],
+    hint2: 'Try `step 15`, `turn right`, `step 20`, `turn left`, `step 20`.',
+  },
+  'rb-04': {
+    steps: ['Drag a `repeat` block and set it to 3 times.', 'Put one stair inside: step 10, turn right, step 10, turn left.', 'Press Run and watch Byte climb.'],
+    example: { code: 'for i in range(3):\n    step 10', says: 'The blocks inside repeat run 3 times.' },
+    hint2: 'Inside repeat 3 times: `step 10`, `turn right`, `step 10`, `turn left`.',
+  },
+  'rb-05': {
+    steps: ['Each side of the walk is: step 30, then turn right.', 'Put those two blocks inside a repeat block.', 'How many sides does Byte walk? Set the repeat number.'],
+    hint2: 'Repeat 3 times: `step 30`, `turn right`.',
+  },
+  'rb-06': {
+    steps: ['Drag a `turnTo` block and pick bolt1 from its menu.', 'Measure with the ruler and add a step block.', 'Do the same again for the dock.'],
+    example: { code: 'turnTo dock', says: 'Byte turns to face the dock, whichever way it is.' },
+    hint2: '`turnTo bolt1`, `step 40`, `turnTo dock`, `step 30`.',
+  },
+  'rb-07': {
+    steps: ['Build one stair inside a repeat block.', 'Set repeat to 4 times for 4 stairs.', 'Add one more step block after the repeat to reach the dock.'],
+    hint2: 'Repeat 4 times: `step 10`, `turn right`, `step 10`, `turn left`. Then `step 10`.',
+  },
+  'rb-08': {
+    steps: ['Climb two stairs with a repeat block.', 'Then use `turnTo` to face the dock.', 'Measure the last step: it passes the last bolt on the way.'],
+    hint2: 'Repeat 2 times: the stair. Then `turnTo dock` and `step 25`.',
+  },
+
   /* ---------- Game Lab (Pip) ---------- */
   'gl-01': {
     steps: ['The arcade runs `on_key(key)` every time a key is pressed.', 'Inside it, check `if key == "space":`.', 'Only then add 1: `game.score += 1`.'],

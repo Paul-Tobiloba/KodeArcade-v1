@@ -183,3 +183,25 @@ describe('runner', () => {
     expect(codeNames(level('rc-10'))).toEqual(expect.arrayContaining(['bolt', 'bolt1', 'bolt3', 'dock']));
   });
 });
+
+import { robotCityBlocks } from './levels/robotCityBlocks';
+import { blocksToText as toText, textToBlocks as toBlocks } from './blocksText';
+describe('Code Explorers: Robot City Blocks', () => {
+  it('has 8 stops ending in a challenge', () => {
+    expect(robotCityBlocks.map(l => l.stop)).toEqual([1, 2, 3, 4, 5, 6, 7, 8]);
+    expect(robotCityBlocks[7].kind).toBe('skill');
+  });
+  for (const l of robotCityBlocks) {
+    it(`${l.id} ${l.title}: the solution wins with 5 stars`, () => {
+      const r = run(l, l.solution);
+      expect(r.message).toBe('Byte is charged!');
+      expect(r.stars).toBe(5);
+    });
+    it(`${l.id}: the solution survives a trip through friendly blocks`, () => {
+      const state = toBlocks(l.solution, codeNames(l), l.commands, [], new Map(), true);
+      if (l.commands.includes('for')) expect(JSON.stringify(state)).toContain('adv_repeat');
+      expect(JSON.stringify(state)).not.toContain('adv_for');
+      expect(toText(state).code.trim()).toBe(l.solution.trim());
+    });
+  }
+});

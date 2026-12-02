@@ -11,7 +11,8 @@ const ACT_BLOCK = { jump: 'adv_jump', climb: 'adv_climb', pick: 'adv_pick', drop
 const BLOCK_ACT: Record<string, string> = Object.fromEntries(Object.entries(ACT_BLOCK).map(([a, b]) => [b, a]));
 
 /** Typed code → blocks. Throws the parser's CodeError when the code can't be read, so the caller can say which line to fix. */
-export function textToBlocks(code: string, names: string[], allowed: Command[], facts: string[] = [], known: Map<string, number> = new Map()): WorkspaceState {
+/** `friendly` (Code Explorers) shows `for i in range(n):` as a "repeat n times" block. */
+export function textToBlocks(code: string, names: string[], allowed: Command[], facts: string[] = [], known: Map<string, number> = new Map(), friendly = false): WorkspaceState {
   const program = parse(code, names, allowed, facts, known);
   const src = code.replace(/\r/g, '').split('\n');
   const after = (s: Stmt, word: string) => src[s.line - 1].split('#')[0].trim().slice(word.length).trim();
@@ -44,6 +45,7 @@ export function textToBlocks(code: string, names: string[], allowed: Command[], 
       case 'for': {
         const count = /range\s*\((.*)\)\s*:\s*$/.exec(src[s.line - 1].split('#')[0])?.[1].trim() ?? '1';
         const body = chain(s.body);
+        if (friendly && s.name === 'i' && /^\d+$/.test(count)) return { type: 'adv_repeat', fields: { COUNT: count }, ...(body ? { inputs: { DO: { block: body } } } : {}) };
         return { type: 'adv_for', fields: { VAR: s.name, COUNT: count }, ...(body ? { inputs: { DO: { block: body } } } : {}) };
       }
     }
@@ -98,6 +100,12 @@ export function blocksToText(state: WorkspaceState | { blocks?: { blocks?: Block
           else emit(`${indent}    # add blocks inside`);
           break;
         }
+        case 'adv_repeat': {
+          emit(`${indent}for i in range(${val('COUNT', '3')}):`, cur.id);
+          if (cur.inputs?.DO?.block) walk(cur.inputs.DO.block, `${indent}    `);
+          else emit(`${indent}    # add blocks inside the loop`);
+          break;
+        }
         case 'adv_for': {
           emit(`${indent}for ${val('VAR', 'i')} in range(${val('COUNT', '3')}):`, cur.id);
           if (cur.inputs?.DO?.block) walk(cur.inputs.DO.block, `${indent}    `);
@@ -115,12 +123,12 @@ export function blocksToText(state: WorkspaceState | { blocks?: { blocks?: Block
 }
 
 /** Which blocks the toolbox offers for the commands a level allows. */
-export function toolboxFor(allowed: Command[], names: string[]): { kind: 'block'; type: string; fields?: Record<string, string> }[] {
+export function toolboxFor(allowed: Command[], names: string[], friendly = false): { kind: 'block'; type: string; fields?: Record<string, string> }[] {
   const out: { kind: 'block'; type: string; fields?: Record<string, string> }[] = [];
   const has = (c: Command) => allowed.includes(c);
   if (has('step')) out.push({ kind: 'block', type: 'adv_step', fields: { AMOUNT: '10' } });
   if (has('distanceTo')) out.push({ kind: 'block', type: 'adv_step', fields: { AMOUNT: `distanceTo ${names.includes('bolt') ? 'bolt' : names[0] ?? 'dock'}` } });
-  if (has('turn')) out.push({ kind: 'block', type: 'adv_turn' }, { kind: 'block', type: 'adv_turn_by', fields: { AMOUNT: '45' } });
+  if (has('turn')) out.push({ kind: 'block', type: 'adv_turn' }, ...(friendly ? [] : [{ kind: 'block' as const, type: 'adv_turn_by', fields: { AMOUNT: '45' } }]));
   if (has('turnTo')) out.push({ kind: 'block', type: 'adv_turnto' });
   if (has('walk')) out.push({ kind: 'block', type: 'adv_walk', fields: { AMOUNT: '1' } });
   for (const a of ['jump', 'climb', 'plank', 'pick', 'drop'] as const) if (has(a)) out.push({ kind: 'block', type: ACT_BLOCK[a] });
@@ -140,6 +148,6 @@ export function toolboxFor(allowed: Command[], names: string[]): { kind: 'block'
   if (has('if')) out.push({ kind: 'block', type: 'adv_if', fields: { COND: 'customer == "monkey"' } });
   if (has('elif')) out.push({ kind: 'block', type: 'adv_elif', fields: { COND: 'customer == "rabbit"' } });
   if (has('else')) out.push({ kind: 'block', type: 'adv_else' });
-  if (has('for')) out.push({ kind: 'block', type: 'adv_for', fields: { VAR: 'i', COUNT: '3' } });
+  if (has('for')) out.push(friendly ? { kind: 'block', type: 'adv_repeat', fields: { COUNT: '3' } } : { kind: 'block', type: 'adv_for', fields: { VAR: 'i', COUNT: '3' } });
   return out;
 }
