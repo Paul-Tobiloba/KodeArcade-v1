@@ -12,7 +12,7 @@ const blank = (): LevelRecord => ({ code: '', attempts: 0, complete: false, star
 const record = (value: unknown): value is Record<string, unknown> => !!value && typeof value === 'object' && !Array.isArray(value);
 
 /** Read untrusted saved data; anything malformed is dropped, never thrown. */
-export function readAdventure(raw: string | null, known: Level[]): AdventureSave {
+export function readAdventure(raw: string | null, known: { id: string }[]): AdventureSave {
   const save = emptyAdventure();
   if (!raw) return save;
   let value: unknown;
@@ -44,7 +44,7 @@ export function noteHint(save: AdventureSave, id: string): AdventureSave {
 }
 
 /** Record one press of Run. A hint never lowers stars; it only marks a skill challenge as supported. */
-export function recordRun(save: AdventureSave, level: Level, code: string, result: RunResult): AdventureSave {
+export function recordRun(save: AdventureSave, level: Pick<Level, 'id' | 'kind'>, code: string, result: Pick<RunResult, 'status' | 'stars'>): AdventureSave {
   const old = levelRecord(save, level.id);
   const won = result.status === 'win';
   const next: LevelRecord = {
@@ -59,14 +59,14 @@ export function recordRun(save: AdventureSave, level: Level, code: string, resul
 }
 
 /** A stop is open when it is the first one, or the stop before it is complete. */
-export function unlocked(levels: Level[], save: AdventureSave, index: number): boolean {
+export function unlocked(levels: { id: string }[], save: AdventureSave, index: number): boolean {
   return index === 0 || levelRecord(save, levels[index - 1].id).complete;
 }
 /** The stop a returning learner should play next. */
-export function nextStop(levels: Level[], save: AdventureSave): number {
+export function nextStop(levels: { id: string }[], save: AdventureSave): number {
   const i = levels.findIndex(l => !levelRecord(save, l.id).complete);
   return i < 0 ? levels.length - 1 : i;
 }
-export function worldStars(levels: Level[], save: AdventureSave) {
+export function worldStars(levels: { id: string }[], save: AdventureSave) {
   return { earned: levels.reduce((n, l) => n + levelRecord(save, l.id).stars, 0), total: levels.length * 5, done: levels.filter(l => levelRecord(save, l.id).complete).length };
 }

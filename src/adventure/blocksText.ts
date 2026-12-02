@@ -1,0 +1,79 @@
+// Converts Adventure code between typed text and Blockly's saved-workspace JSON, so learners
+// can switch between Typed and Blocks at any time. Pure functions: no Blockly runtime needed,
+// so both directions are unit-tested. Text is always the source of truth for running.
+import { parse, type Stmt } from './language';
+import type { Command } from './types';
+
+export type BlockState = { type: string; id?: string; x?: number; y?: number; fields?: Record<string, string>; inputs?: { DO?: { block: BlockState } }; next?: { block: BlockState } };
+export type WorkspaceState = { blocks: { languageVersion: 0; blocks: BlockState[] } };
+
+const ACT_BLOCK = { jump: 'adv_jump', climb: 'adv_climb', pick: 'adv_pick', drop: 'adv_drop', plank: 'adv_plank' } as const;
+const BLOCK_ACT: Record<string, string> = Object.fromEntries(Object.entries(ACT_BLOCK).map(([a, b]) => [b, a]));
+
+/** Typed code → blocks. Throws the parser's CodeError when the code can't be read, so the caller can say which line to fix. */
+export function textToBlocks(code: string, names: string[], allowed: Command[]): WorkspaceState {
+  const program = parse(code, names, allowed);
+  const src = code.replace(/\r/g, '').split('\n');
+  const after = (s: Stmt, word: string) => src[s.line - 1].split('#')[0].trim().slice(word.length).trim();
+  const one = (s: Stmt): BlockState => {
+    switch (s.k) {
+      case 'step': return { type: 'adv_step', fields: { AMOUNT: after(s, 'step') } };
+      case 'walk': return { type: 'adv_walk', fields: { AMOUNT: after(s, 'walk') } };
+      case 'turn': return { type: 'adv_turn', fields: { DIR: s.dir } };
+      case 'turnBy': return { type: 'adv_turn_by', fields: { AMOUNT: after(s, 'turn') } };
+      case 'turnTo': return { type: 'adv_turnto', fields: { TARGET: s.target } };
+      case 'act': return { type: ACT_BLOCK[s.act] };
+      case 'for': {
+        const count = /range\s*\((.*)\)\s*:\s*$/.exec(src[s.line - 1].split('#')[0])?.[1].trim() ?? '1';
+        const body = chain(s.body);
+        return { type: 'adv_for', fields: { VAR: s.name, COUNT: count }, ...(body ? { inputs: { DO: { block: body } } } : {}) };
+      }
+    }
+  };
+  const chain = (list: Stmt[]): BlockState | undefined => list.reduceRight<BlockState | undefined>((next, s) => ({ ...one(s), ...(next ? { next: { block: next } } : {}) }), undefined);
+  const first = chain(program);
+  return { blocks: { languageVersion: 0, blocks: first ? [{ ...first, x: 24, y: 24 }] : [] } };
+}
+
+/** Blocks → typed code, plus the block id behind each line (for highlighting the running line). */
+export function blocksToText(state: WorkspaceState | { blocks?: { blocks?: BlockState[] } }): { code: string; ids: (string | undefined)[] } {
+  const lines: string[] = [], ids: (string | undefined)[] = [];
+  const emit = (text: string, id?: string) => { lines.push(text); ids.push(id); };
+  const walk = (b: BlockState | undefined, indent: string) => {
+    for (let cur = b; cur; cur = cur.next?.block) {
+      const f = cur.fields ?? {}, val = (k: string, d: string) => (f[k] ?? '').toString().trim() || d;
+      switch (cur.type) {
+        case 'adv_step': emit(`${indent}step ${val('AMOUNT', '10')}`, cur.id); break;
+        case 'adv_walk': emit(`${indent}walk ${val('AMOUNT', '1')}`, cur.id); break;
+        case 'adv_turn': emit(`${indent}turn ${val('DIR', 'right')}`, cur.id); break;
+        case 'adv_turn_by': emit(`${indent}turn ${val('AMOUNT', '45')}`, cur.id); break;
+        case 'adv_turnto': emit(`${indent}turnTo ${val('TARGET', 'dock')}`, cur.id); break;
+        case 'adv_for': {
+          emit(`${indent}for ${val('VAR', 'i')} in range(${val('COUNT', '3')}):`, cur.id);
+          if (cur.inputs?.DO?.block) walk(cur.inputs.DO.block, `${indent}    `);
+          else emit(`${indent}    # add blocks inside the loop`);
+          break;
+        }
+        default: if (BLOCK_ACT[cur.type]) emit(`${indent}${BLOCK_ACT[cur.type]}`, cur.id);
+      }
+    }
+  };
+  // Loose stacks run top to bottom, like reading the workspace.
+  const tops = [...(state.blocks?.blocks ?? [])].sort((a, b) => (a.y ?? 0) - (b.y ?? 0) || (a.x ?? 0) - (b.x ?? 0));
+  for (const top of tops) walk(top, '');
+  return { code: lines.length ? `${lines.join('\n')}\n` : '', ids };
+}
+
+/** Which blocks the toolbox offers for the commands a level allows. */
+export function toolboxFor(allowed: Command[], names: string[]): { kind: 'block'; type: string; fields?: Record<string, string> }[] {
+  const out: { kind: 'block'; type: string; fields?: Record<string, string> }[] = [];
+  const has = (c: Command) => allowed.includes(c);
+  if (has('step')) out.push({ kind: 'block', type: 'adv_step', fields: { AMOUNT: '10' } });
+  if (has('distanceTo')) out.push({ kind: 'block', type: 'adv_step', fields: { AMOUNT: `distanceTo ${names.includes('bolt') ? 'bolt' : names[0] ?? 'dock'}` } });
+  if (has('turn')) out.push({ kind: 'block', type: 'adv_turn' }, { kind: 'block', type: 'adv_turn_by', fields: { AMOUNT: '45' } });
+  if (has('turnTo')) out.push({ kind: 'block', type: 'adv_turnto' });
+  if (has('walk')) out.push({ kind: 'block', type: 'adv_walk', fields: { AMOUNT: '1' } });
+  for (const a of ['jump', 'climb', 'plank', 'pick', 'drop'] as const) if (has(a)) out.push({ kind: 'block', type: ACT_BLOCK[a] });
+  if (has('for')) out.push({ kind: 'block', type: 'adv_for', fields: { VAR: 'i', COUNT: '3' } });
+  return out;
+}

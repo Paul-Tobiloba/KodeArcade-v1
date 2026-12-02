@@ -9,7 +9,9 @@ export type ThingKind = 'bolt' | 'dock' | 'crate' | 'cone' | 'tree' | 'pond' | '
 export type Thing = { name: string; kind: ThingKind; x: number; y: number };
 
 export type StopKind = 'level' | 'skill' | 'project';
-export type Command = 'step' | 'turn' | 'turnTo' | 'distanceTo' | 'for';
+export type Command = 'step' | 'turn' | 'turnTo' | 'distanceTo' | 'for' | JungleAction;
+/** Gigi's commands in the side-view Looping Jungle. `walk` takes a number; the rest take none. */
+export type JungleAction = 'walk' | 'jump' | 'climb' | 'pick' | 'drop' | 'plank';
 
 export type Level = {
   id: string;
@@ -37,6 +39,31 @@ export type Level = {
   /** Reference solution, checked by tests; never shown to learners. */
   solution: string;
 };
+
+/* ---------- Side-view worlds (Looping Jungle) ----------
+ * The scene is a row of columns seen from the front. Each column has a ground height
+ * (0 = river, no ground), and may hold a log to jump over or a vine to climb.
+ * Gigi always faces right; `walk -2` walks backwards. */
+export type SideColumn = { h: number; log?: boolean; vine?: boolean };
+export type SideLevel = Omit<Level, 'start' | 'things' | 'water' | 'bridges' | 'boltsNeeded'> & {
+  view: 'side';
+  cols: SideColumn[];
+  start: number;
+  /** Columns with a leaf floating above them: Gigi must collect every leaf. */
+  leaves: number[];
+  /** Column of the golden leaf: the finish. */
+  finish: number;
+  /** Workshop levels: a fruit tree and a basket that needs filling. */
+  tree?: { x: number; fruit: number };
+  basket?: { x: number; need: number };
+  /** How many fruit Gigi's backpack holds (no limit when missing). */
+  bag?: number;
+};
+export type SideSpot = { x: number; h: number };
+export type SideEvent =
+  | { type: 'walk' | 'jump' | 'climb'; line: number; from: SideSpot; to: SideSpot; leaves: number[]; end: 'ok' | 'bump' | 'fall' | 'edge' }
+  | { type: 'pick' | 'drop' | 'plank'; line: number; at: number; count: number };
+export type SideResult = Omit<RunResult, 'events'> & { events: SideEvent[] };
 
 export type Collect = { name: string; at: number };
 export type RunEvent =

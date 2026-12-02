@@ -52,6 +52,7 @@
 .adv-mission-top strong { font: 600 18px Fredoka, 'Segoe UI', sans-serif; color: var(--adv-navy); }
 .adv-mission p { margin: 4px 0 0; font-size: 15px; line-height: 1.4; color: #3f3a5c; }
 .adv-mission-oops p { color: #8c2a20; font-weight: 600; }
+.adv-inline-code { padding: 1px 6px; border-radius: 6px; background: #eef1f7; color: #1f5fd1; font: 700 14px ui-monospace, 'Cascadia Mono', monospace; white-space: nowrap; }
 .adv-target { padding: 4px 10px; border-radius: 999px; background: #fff4cc; color: #7a5206; font-size: 13px; font-weight: 800; white-space: nowrap; }
 .adv-editor { position: relative; flex: 1; display: flex; min-height: 200px; margin: 12px 14px 0; border-radius: 14px; background: #fff; border: 2px solid #d6def0; overflow: hidden; font: 600 20px/var(--adv-line) ui-monospace, 'Cascadia Mono', Consolas, monospace; }
 .adv-gutter { flex: none; width: 46px; padding-top: 12px; text-align: right; color: #98a2b8; background: #f5f7fb; border-right: 1px solid #e3e8f2; font-size: 15px; overflow: hidden; }
@@ -172,6 +173,9 @@
 .adv-world-name strong { font: 600 20px Fredoka, sans-serif; color: #fff; }
 .adv-world-name em { margin-left: auto; padding: 3px 9px; border-radius: 999px; background: #3b2a7a; color: #d9d1f7; font-style: normal; font-size: 12px; font-weight: 800; white-space: nowrap; }
 .adv-worlds li.open em { background: var(--adv-teal); color: #06302b; }
+.adv-worlds li.here { border-color: var(--adv-yellow); box-shadow: 0 0 0 4px rgba(246,196,69,.3); }
+.adv-world-go { display: block; width: 100%; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.adv-world-go:hover svg { filter: brightness(1.08); }
 
 @keyframes adv-pulse { 0%, 100% { opacity: .15; } 50% { opacity: .45; } }
 @keyframes adv-bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
@@ -226,3 +230,36 @@
   .adv-map-card, .adv-next-card { margin: 12px; }
   .adv-worlds { padding: 20px 16px 28px; }
 }
+
+/* ---------- Typed / Blocks switch ---------- */
+.adv-mode { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 10px 14px 0; }
+.adv-mode button { min-height: 36px; padding: 0 14px; border: 2px solid #c9d2e3; border-radius: 999px; background: #fff; color: #4a5470; font: 700 14px 'Segoe UI', sans-serif; cursor: pointer; }
+.adv-mode button[aria-pressed='true'] { background: #241259; border-color: #241259; color: #fff; }
+.adv-mode button:disabled { opacity: .5; cursor: default; }
+.adv-mode-note { flex-basis: 100%; font-size: 13px; color: #8c2a20; }
+.adv-blocks { position: relative; flex: 1; min-height: 260px; margin: 10px 14px 0; border-radius: 14px; border: 2px solid #d6def0; overflow: hidden; background: #fff; }
+.adv-blocks-loading { display: grid; place-items: center; color: #6b7390; font-weight: 600; }
+
+/* ---------- Gigi and the side-view jungle ---------- */
+.adv-sprite-gigi { display: block; background: url('/images/worlds/gigi.png') 50% 98.85% / 307.2% 204.8% no-repeat; }
+.adv-gigi-face { flex: none; width: 64px; height: 64px; filter: drop-shadow(0 3px 3px rgba(0,0,0,.2)); }
+.adv-gigi-face.adv-mood-happy { animation: adv-hop-up .5s ease-in-out 3; }
+.adv-gigi-face.adv-mood-sad { filter: grayscale(.4); transform: rotate(-8deg); }
+.adv-win-gigi { width: 110px; height: 110px; margin: -78px auto 0; filter: drop-shadow(0 8px 10px rgba(0,0,0,.25)); animation: adv-hop-up .6s ease-in-out infinite; }
+.adv-map-gigi { width: 92px; height: 92px; margin-left: -46px; }
+.adv-stage-side { background: #cfeaa8; }
+.adv-gigi { transform-box: fill-box; transform-origin: 50% 100%; animation: adv-breathe 2s ease-in-out infinite; }
+.adv-gigi-walk { animation: adv-gigi-walk .3s ease-in-out infinite; }
+.adv-gigi-jump { animation: adv-gigi-stretch .65s ease-in-out; }
+.adv-gigi-climb { animation: adv-gigi-walk .2s ease-in-out infinite; }
+.adv-gigi-work { animation: adv-hop-up .4s ease-in-out infinite; }
+.adv-gigi-bump { animation: adv-shake-x .45s; }
+.adv-gigi-fall { animation: adv-sink 1s ease-in forwards; }
+.adv-gigi-cheer { animation: adv-hop-up .5s ease-in-out infinite; }
+.adv-col-num { font: 800 18px Fredoka, 'Segoe UI', sans-serif; fill: #fff; stroke: #2f5a1a; stroke-width: 4px; paint-order: stroke; }
+.adv-plank { animation: adv-plank-in .45s ease-out; }
+.adv-mango-fly { animation: adv-mango .5s ease-in forwards; }
+@keyframes adv-gigi-walk { 0%, 100% { transform: rotate(-4deg) translateY(0); } 50% { transform: rotate(4deg) translateY(-4px); } }
+@keyframes adv-gigi-stretch { 0%, 100% { transform: scale(1, 1); } 30% { transform: scale(.92, 1.1); } 80% { transform: scale(1.08, .92); } }
+@keyframes adv-plank-in { from { transform: translateY(-80px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+@keyframes adv-mango { from { transform: translateY(-60px); opacity: 1; } to { transform: translateY(40px); opacity: .2; } }

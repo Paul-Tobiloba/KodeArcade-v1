@@ -1,0 +1,63 @@
+// Blocks view of Adventure code. Loaded only when a learner switches to Blocks, so Blockly
+// stays out of the typed-code screen's download. Every change is turned back into typed
+// code, which is what runs.
+import { useEffect, useRef } from 'react';
+import * as Blockly from 'blockly/core';
+import * as En from 'blockly/msg/en';
+import { blocksToText, textToBlocks, toolboxFor, type WorkspaceState } from './blocksText';
+import type { Command } from './types';
+
+Blockly.setLocale(En as unknown as Record<string, string>);
+let currentNames: string[] = ['dock'];
+const MOVE = '#2f6fd6', ACT = '#e07a1f', LOOP = '#7a3fd1';
+if (!Blockly.Blocks.adv_step) {
+  Blockly.defineBlocksWithJsonArray([
+    { type: 'adv_step', message0: 'step %1', args0: [{ type: 'field_input', name: 'AMOUNT', text: '10' }], previousStatement: null, nextStatement: null, colour: MOVE, tooltip: 'Moves forward. A negative number walks backwards.' },
+    { type: 'adv_walk', message0: 'walk %1', args0: [{ type: 'field_input', name: 'AMOUNT', text: '1' }], previousStatement: null, nextStatement: null, colour: MOVE, tooltip: 'Walks forward that many columns. walk -1 goes back.' },
+    { type: 'adv_turn', message0: 'turn %1', args0: [{ type: 'field_dropdown', name: 'DIR', options: [['right', 'right'], ['left', 'left']] }], previousStatement: null, nextStatement: null, colour: MOVE, tooltip: 'Turns a quarter turn.' },
+    { type: 'adv_turn_by', message0: 'turn %1 degrees', args0: [{ type: 'field_input', name: 'AMOUNT', text: '45' }], previousStatement: null, nextStatement: null, colour: MOVE, tooltip: 'Turns right by that many degrees. Negative turns left.' },
+    { type: 'adv_turnto', message0: 'turnTo %1', args0: [{ type: 'input_dummy', name: 'SLOT' }], previousStatement: null, nextStatement: null, colour: MOVE, tooltip: 'Turns to face an object.' },
+    { type: 'adv_jump', message0: 'jump', previousStatement: null, nextStatement: null, colour: ACT, tooltip: 'Hops 2 columns forward, over a log or a gap.' },
+    { type: 'adv_climb', message0: 'climb', previousStatement: null, nextStatement: null, colour: ACT, tooltip: 'Climbs the vine on the wall ahead.' },
+    { type: 'adv_plank', message0: 'plank', previousStatement: null, nextStatement: null, colour: ACT, tooltip: 'Lays a plank over the river ahead.' },
+    { type: 'adv_pick', message0: 'pick', previousStatement: null, nextStatement: null, colour: ACT, tooltip: 'Picks one fruit from the tree.' },
+    { type: 'adv_drop', message0: 'drop', previousStatement: null, nextStatement: null, colour: ACT, tooltip: 'Drops the fruit into the basket.' },
+    { type: 'adv_for', message0: 'for %1 in range( %2 ):', args0: [{ type: 'field_input', name: 'VAR', text: 'i' }, { type: 'field_input', name: 'COUNT', text: '3' }], message1: '%1', args1: [{ type: 'input_statement', name: 'DO' }], previousStatement: null, nextStatement: null, colour: LOOP, tooltip: 'Repeats the blocks inside.' },
+  ]);
+  // turnTo's object list depends on the level, so its dropdown is added in code.
+  Blockly.Blocks.adv_turnto.init = function (this: Blockly.Block) {
+    this.appendDummyInput().appendField('turnTo').appendField(new Blockly.FieldDropdown(() => currentNames.map(n => [n, n] as [string, string])), 'TARGET');
+    this.setPreviousStatement(true); this.setNextStatement(true); this.setColour(MOVE); this.setTooltip('Turns to face an object.');
+  };
+}
+const theme = Blockly.Theme.defineTheme('adventure', { name: 'adventure', base: Blockly.Themes.Classic, componentStyles: { workspaceBackgroundColour: '#ffffff', flyoutBackgroundColour: '#f5f7fb', flyoutOpacity: 1, toolboxBackgroundColour: '#f5f7fb', scrollbarColour: '#c9d2e3' }, fontStyle: { family: "ui-monospace, 'Cascadia Mono', Consolas, monospace", weight: '700', size: 13 } });
+
+type Props = { code: string; allowed: Command[]; names: string[]; readOnly: boolean; line: number | null; onCode: (code: string) => void };
+
+export default function BlockCode({ code, allowed, names, readOnly, line, onCode }: Props) {
+  const host = useRef<HTMLDivElement>(null), ws = useRef<Blockly.WorkspaceSvg | null>(null), ids = useRef<(string | undefined)[]>([]);
+  const last = useRef(code), change = useRef(onCode);
+  change.current = onCode;
+  currentNames = names.length ? names : ['dock'];
+  useEffect(() => {
+    if (!host.current) return;
+    const workspace = Blockly.inject(host.current, { toolbox: { kind: 'flyoutToolbox', contents: toolboxFor(allowed, names) }, theme, renderer: 'geras', media: '/blockly-media/', sounds: false, trashcan: true, maxBlocks: 80, readOnly: false, move: { scrollbars: true, drag: true, wheel: true }, zoom: { controls: true, wheel: false, startScale: .95, minScale: .5, maxScale: 1.6 }, grid: { spacing: 24, length: 2, colour: '#e3e8f2', snap: true } });
+    ws.current = workspace;
+    try { Blockly.serialization.workspaces.load(textToBlocks(code, names, allowed), workspace); } catch { /* The caller only opens Blocks for code that parses. */ }
+    ids.current = blocksToText(Blockly.serialization.workspaces.save(workspace) as WorkspaceState).ids;
+    const publish = (e: Blockly.Events.Abstract) => {
+      if (e.isUiEvent || e.type === Blockly.Events.FINISHED_LOADING) return;
+      const out = blocksToText(Blockly.serialization.workspaces.save(workspace) as WorkspaceState);
+      ids.current = out.ids;
+      if (out.code !== last.current) { last.current = out.code; change.current(out.code); }
+    };
+    workspace.addChangeListener(publish);
+    const size = new ResizeObserver(() => Blockly.svgResize(workspace)); size.observe(host.current);
+    return () => { size.disconnect(); workspace.removeChangeListener(publish); workspace.dispose(); ws.current = null; };
+  // The workspace is built once per level; later code changes come from the blocks themselves.
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [allowed.join(','), names.join(',')]);
+  useEffect(() => { ws.current?.highlightBlock(line ? ids.current[line - 1] ?? null : null); }, [line]);
+  useEffect(() => { const w = ws.current; if (!w) return; for (const b of w.getAllBlocks(false)) { b.setMovable(!readOnly); b.setEditable(!readOnly); b.setDeletable(!readOnly); } }, [readOnly]);
+  return <div className="adv-blocks" ref={host} role="region" aria-label="Code blocks: drag blocks from the left into the workspace" />;
+}

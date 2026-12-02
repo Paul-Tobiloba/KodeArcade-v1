@@ -16,7 +16,7 @@ export function codeNames(level: Level): string[] {
   return [...names];
 }
 
-export function starsFor(level: Level, statements: number): number {
+export function starsFor(level: Pick<Level, 'target'>, statements: number): number {
   return statements <= level.target ? 5 : statements <= level.target + 2 ? 4 : 3;
 }
 

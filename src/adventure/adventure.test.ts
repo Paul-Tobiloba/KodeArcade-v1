@@ -2,6 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { parse, statementCount, suggest } from './language';
 import { run, codeNames } from './runner';
 import { robotCity } from './levels/robotCity';
+import { loopingJungle } from './levels/loopingJungle';
+import { runSide } from './sideRunner';
 import type { Level } from './types';
 
 const level = (id: string) => robotCity.find(l => l.id === id)!;
@@ -34,6 +36,63 @@ describe('Robot City levels', () => {
   }
   it('introduces commands in order and never takes one away', () => {
     for (let i = 1; i < robotCity.length; i++) for (const c of robotCity[i - 1].commands) expect(robotCity[i].commands).toContain(c);
+  });
+});
+
+describe('Looping Jungle levels (side view, Gigi)', () => {
+  it('has 12 stops: 10 levels, a skill challenge and a Build Project, with ids apart from Robot City', () => {
+    expect(loopingJungle.map(l => l.stop)).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]);
+    expect(loopingJungle.filter(l => l.kind === 'level').length).toBe(10);
+    expect(loopingJungle[10].kind).toBe('skill');
+    expect(loopingJungle[11].kind).toBe('project');
+    const ids = new Set(robotCity.map(l => l.id));
+    expect(loopingJungle.every(l => !ids.has(l.id))).toBe(true);
+  });
+  for (const l of loopingJungle) {
+    it(`${l.id} ${l.title}: reference solution uses a loop and wins with 5 stars`, () => {
+      expect(l.solution).toMatch(/^\s*for \w+ in range\(/m);
+      const result = runSide(l, l.solution);
+      expect(result.message).toBe('Gigi reached the golden leaf!');
+      expect(result.stars).toBe(5);
+    });
+    it(`${l.id}: starter code parses and does not already win; the level is well formed`, () => {
+      const result = runSide(l, l.starter);
+      expect(result.status).not.toBe('error');
+      expect(result.status).not.toBe('win');
+      expect(l.cols[l.start].h).toBeGreaterThan(0);
+      expect(l.cols[l.finish].h).toBeGreaterThan(0);
+    });
+  }
+  it('introduces commands in order and never takes one away', () => {
+    for (let i = 1; i < loopingJungle.length; i++) for (const c of loopingJungle[i - 1].commands) expect(loopingJungle[i].commands).toContain(c);
+  });
+});
+
+describe('side-view runner', () => {
+  const lj = (id: string) => loopingJungle.find(l => l.id === id)!;
+  it('bumps into a log when walking, and falls in the river', () => {
+    expect(runSide(lj('lj-01'), 'walk 2').message).toContain('log');
+    const fall = runSide(lj('lj-02'), 'walk 1');
+    expect(fall.message).toContain('Splash');
+    expect(fall.events[0]).toMatchObject({ type: 'walk', end: 'fall' });
+  });
+  it('collects a leaf above a log while jumping over it', () => {
+    const r = runSide(lj('lj-01'), 'walk 1\njump');
+    expect(r.events[1]).toMatchObject({ type: 'jump', leaves: [2], to: { x: 3, h: 1 } });
+  });
+  it('needs a vine to climb, and a plank only goes over water', () => {
+    expect(runSide(lj('lj-03'), 'climb').message).toContain('no vine');
+    expect(runSide(lj('lj-03'), 'walk 1\nclimb').events[1]).toMatchObject({ type: 'climb', to: { x: 2, h: 2 } });
+    expect(runSide(lj('lj-04'), 'plank').message).toContain('no river');
+  });
+  it('limits the backpack and checks the basket', () => {
+    expect(runSide(lj('lj-09'), 'for i in range(4):\n    pick').message).toContain('backpack is full');
+    expect(runSide(lj('lj-04'), 'drop').message).toContain('no basket');
+    expect(runSide(lj('lj-04'), 'walk 4\ndrop').message).toContain("isn't carrying");
+  });
+  it('accepts jump() as well as jump, and rejects Robot City words', () => {
+    expect(runSide(lj('lj-01'), 'walk 1\njump()').status).toBe('fail');
+    expect(runSide(lj('lj-01'), 'step 10').status).toBe('error');
   });
 });
 

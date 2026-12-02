@@ -2,6 +2,7 @@
 // It is parsed into a tree and interpreted by runner.ts. User code is never
 // passed to eval, Function or any JavaScript runtime.
 import type { Command } from './types';
+const ACTIONS = ['jump', 'climb', 'pick', 'drop', 'plank'] as const;
 
 export type Expr =
   | { k: 'num'; v: number }
@@ -12,6 +13,8 @@ export type Expr =
 
 export type Stmt =
   | { k: 'step'; line: number; amount: Expr }
+  | { k: 'walk'; line: number; amount: Expr }
+  | { k: 'act'; line: number; act: 'jump' | 'climb' | 'pick' | 'drop' | 'plank' }
   | { k: 'turn'; line: number; dir: 'left' | 'right' } | { k: 'turnBy'; line: number; amount: Expr }
   | { k: 'turnTo'; line: number; target: string }
   | { k: 'for'; line: number; name: string; count: Expr; body: Stmt[] };
@@ -21,7 +24,7 @@ export class CodeError extends Error {
 }
 
 export const LIMITS = { chars: 5000, lines: 60, depth: 3, loopCount: 20 } as const;
-const WORDS = ['step', 'turn', 'turnTo', 'distanceTo', 'left', 'right', 'for', 'in', 'range'];
+const WORDS = ['step', 'turn', 'turnTo', 'distanceTo', 'left', 'right', 'for', 'in', 'range', 'walk', ...ACTIONS];
 
 function distance(a: string, b: string) {
   const d = Array.from({ length: a.length + 1 }, (_, i) => [i, ...Array(b.length).fill(0)]);
@@ -142,9 +145,22 @@ export function parse(source: string, names: string[], allowed: Command[]): Stmt
           if (rest.length !== 1 || rest[0].t !== 'id') throw new CodeError(line, 'turnTo needs one object, like turnTo bolt.');
           out.push({ k: 'turnTo', line, target: object(rest[0].v, line, names) });
           break;
+        case 'walk':
+          can('walk', line, 'walk');
+          if (!rest.length) throw new CodeError(line, 'How far? Add a number, like walk 2.');
+          out.push({ k: 'walk', line, amount: parseExpr(rest, line, names, loopVars, allowed) });
+          break;
+        case 'jump': case 'climb': case 'pick': case 'drop': case 'plank': {
+          can(head.v, line, head.v);
+          // Both `jump` and `jump()` are fine.
+          if (rest.length && !(rest.length === 2 && rest[0].v === '(' && rest[1].v === ')')) throw new CodeError(line, `${head.v} doesn't need a number. Just write ${head.v}.`);
+          out.push({ k: 'act', line, act: head.v });
+          break;
+        }
         default: {
           const s = suggest(head.v, names);
-          throw new CodeError(line, `Byte doesn't know "${head.v}".${s ? ` Did you mean ${s}?` : ''}`);
+          const known = allowed.filter(c => c !== 'for' && c !== 'distanceTo');
+          throw new CodeError(line, `"${head.v}" isn't a command here.${s && (known as string[]).concat(names).includes(s) ? ` Did you mean ${s}?` : ` Try ${known.slice(0, 3).join(', ')}.`}`);
         }
       }
     }

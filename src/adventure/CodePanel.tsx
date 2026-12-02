@@ -1,0 +1,127 @@
+// The right-hand code panel shared by every Adventure world: the mission box, the editor
+// (Typed or Blocks), the command words, hint, reset and Run.
+import { lazy, Suspense, useMemo, useRef, useState, type ReactNode, type RefObject } from 'react';
+import { ByteFace } from './ByteArt';
+import { CodeError } from './language';
+import { textToBlocks } from './blocksText';
+import type { Command, StopKind } from './types';
+
+const BlockCode = lazy(() => import('./BlockCode'));
+const MODE_KEY = 'kodearcade-adventure-editor';
+
+export const TRAY: Record<Command, { insert: string; label: string; help: string; example: string }> = {
+  step: { insert: 'step 10', label: 'step', help: 'Moves Byte forward. A negative number walks backwards.', example: 'step 15' },
+  turn: { insert: 'turn right', label: 'turn', help: 'Turns Byte left or right, or by a number of degrees.', example: 'turn left' },
+  turnTo: { insert: 'turnTo dock', label: 'turnTo', help: 'Turns Byte to face an object.', example: 'turnTo bolt' },
+  distanceTo: { insert: 'step distanceTo dock', label: 'distanceTo', help: 'The number of steps from Byte to an object.', example: 'step distanceTo bolt' },
+  for: { insert: 'for i in range(3):\n    ', label: 'for', help: 'Repeats the indented lines.', example: 'for i in range(3):' },
+  walk: { insert: 'walk 1', label: 'walk', help: 'Walks Gigi forward that many columns. walk -1 goes back.', example: 'walk 2' },
+  jump: { insert: 'jump', label: 'jump', help: 'Hops 2 columns forward, over a log or a gap.', example: 'jump' },
+  climb: { insert: 'climb', label: 'climb', help: 'Climbs the vine on the wall just ahead.', example: 'climb' },
+  plank: { insert: 'plank', label: 'plank', help: 'Lays a plank over the river just ahead.', example: 'plank' },
+  pick: { insert: 'pick', label: 'pick', help: 'Picks one mango from the tree Gigi is under.', example: 'pick' },
+  drop: { insert: 'drop', label: 'drop', help: 'Drops all the mangoes Gigi carries into the basket.', example: 'drop' },
+};
+
+/** Turns `code` in a teaching note into real code spans. */
+export const withCode = (text: string): ReactNode[] => text.split('`').map((part, i) => i % 2 ? <code key={i} className="adv-inline-code">{part}</code> : part);
+const KEYWORDS = new Set(['for', 'in', 'range', 'if', 'else', 'while', 'and', 'or', 'not']);
+const COMMANDS = new Set(['step', 'turn', 'turnTo', 'distanceTo', 'walk', 'jump', 'climb', 'plank', 'pick', 'drop']);
+/** Colours the code the way a real editor does: commands, numbers, directions, object names. */
+function highlight(code: string, names: Set<string>): ReactNode[] {
+  const out: ReactNode[] = [], re = /(#.*)|(\d+(?:\.\d+)?)|([A-Za-z_]\w*)|([^#\dA-Za-z_]+)/g;
+  let m: RegExpExecArray | null, k = 0;
+  while ((m = re.exec(code))) {
+    const [t, comment, num, word] = m;
+    const cls = comment ? 'c' : num ? 'n' : !word ? null : COMMANDS.has(word) ? 'f' : KEYWORDS.has(word) ? 'k' : word === 'left' || word === 'right' ? 'd' : names.has(word) ? 'o' : null;
+    out.push(cls ? <span key={k++} className={`adv-hl-${cls}`}>{t}</span> : t);
+  }
+  return out;
+}
+
+/** Gigi the Gecko, from the Looping Jungle sprite sheet. */
+export function GigiFace({ className = 'adv-gigi-face' }: { className?: string }) {
+  return <span className={`${className} adv-sprite-gigi`} aria-hidden="true" />;
+}
+
+type Props = {
+  level: { goal: string; intro: string; hint: string; target: number; kind: StopKind; commands: Command[] };
+  hero: 'byte' | 'gigi';
+  names: string[];
+  code: string; onCode: (code: string) => void;
+  playing: boolean; failed: boolean; won: boolean; message: string | null; line: number | null;
+  sayRef: RefObject<HTMLDivElement | null>;
+  onRun: () => void; onReset: () => void; onHint: () => void; onEdited: () => void;
+};
+
+export default function CodePanel({ level, hero, names, code, onCode, playing, failed, won, message, line, sayRef, onRun, onReset, onHint, onEdited }: Props) {
+  const [tip, setTip] = useState<Command | null>(null);
+  const [hintOpen, setHintOpen] = useState(false);
+  const [mode, setMode] = useState<'typed' | 'blocks'>(() => { try { return localStorage.getItem(MODE_KEY) === 'blocks' ? 'blocks' : 'typed'; } catch { return 'typed'; } });
+  const [switchError, setSwitchError] = useState('');
+  const editor = useRef<HTMLTextAreaElement>(null), hlRef = useRef<HTMLPreElement>(null);
+  const nameSet = useMemo(() => new Set(names), [names]);
+  const lines = Math.max(10, code.split('\n').length);
+  // Blocks can only show code that parses; otherwise stay in Typed and say which line to fix.
+  const blocksReady = useMemo(() => { try { textToBlocks(code, names, level.commands); return ''; } catch (e) { return e instanceof CodeError ? `Fix line ${e.line} first: ${e.message}` : 'Fix the code first.'; } }, [code, names, level.commands]);
+  const showBlocks = mode === 'blocks' && !blocksReady;
+  const choose = (next: 'typed' | 'blocks') => {
+    if (next === 'blocks' && blocksReady) { setSwitchError(blocksReady); return; }
+    setSwitchError(''); setMode(next);
+    try { localStorage.setItem(MODE_KEY, next); } catch { /* the choice lasts for this visit */ }
+  };
+  const edit = (next: string) => { onCode(next); onEdited(); };
+  const insert = (c: Command) => {
+    if (playing) return;
+    const text = TRAY[c].insert, el = editor.current;
+    const at = el ? el.selectionStart : code.length;
+    const before = code.slice(0, at), after = code.slice(at);
+    const lead = before && !before.endsWith('\n') ? '\n' : '';
+    edit(`${before}${lead}${text}${text.endsWith(' ') ? '' : '\n'}${after}`);
+    requestAnimationFrame(() => { if (el) { el.focus(); el.selectionStart = el.selectionEnd = before.length + lead.length + text.length + (text.endsWith(' ') ? 0 : 1); } });
+  };
+  const mood = failed ? 'sad' : won ? 'happy' : 'normal';
+
+  return <section className="adv-code" aria-label="Code">
+    <div ref={sayRef} className={`adv-mission${failed ? ' adv-mission-oops' : won ? ' adv-mission-win' : ''}`} role="status">
+      {hero === 'gigi' ? <GigiFace className={`adv-gigi-face adv-mood-${mood}`} /> : <ByteFace mood={mood} />}
+      <div className="adv-mission-text">
+        <div className="adv-mission-top"><strong>{level.goal}</strong><span className="adv-target" title={`Five stars for ${level.target} line${level.target === 1 ? '' : 's'} or fewer`}>★ {level.target} line{level.target === 1 ? '' : 's'}</span></div>
+        <p>{playing ? 'Running your code…' : message ?? withCode(level.intro)}</p>
+      </div>
+    </div>
+    <div className="adv-mode" role="group" aria-label="Code view">
+      <button aria-pressed={!showBlocks} onClick={() => choose('typed')}>Typed</button>
+      <button aria-pressed={showBlocks} onClick={() => choose('blocks')} disabled={playing}>Blocks</button>
+      {switchError && <span className="adv-mode-note" role="alert">{switchError}</span>}
+    </div>
+    {showBlocks ? <Suspense fallback={<div className="adv-blocks adv-blocks-loading">Loading blocks…</div>}>
+      <BlockCode code={code} allowed={level.commands} names={names} readOnly={playing} line={line} onCode={edit} />
+    </Suspense> : <div className="adv-editor">
+      <div className="adv-gutter" aria-hidden="true">{Array.from({ length: lines }, (_, i) => <div key={i} className={line === i + 1 ? (failed && !playing ? 'err' : 'now') : undefined}>{i + 1}</div>)}</div>
+      <div className="adv-editor-body">
+        {line !== null && <div className={`adv-line-mark${failed && !playing ? ' err' : ''}`} style={{ top: `calc(${line - 1} * var(--adv-line) + 12px)` }} aria-hidden="true" />}
+        <pre className="adv-hl" ref={hlRef} aria-hidden="true">{highlight(code, nameSet)}{'\n'}</pre>
+        <label className="sr-only" htmlFor="adv-code">Your code</label>
+        <textarea id="adv-code" ref={editor} value={code} readOnly={playing} spellCheck={false} autoCapitalize="off" autoCorrect="off" maxLength={5000} placeholder={`# Tap a word below, or type\n${TRAY[level.commands[0]].insert}`} onScroll={e => { if (hlRef.current) { hlRef.current.scrollTop = e.currentTarget.scrollTop; hlRef.current.scrollLeft = e.currentTarget.scrollLeft; } }} onChange={e => edit(e.target.value)} onKeyDown={e => {
+          if (e.key !== 'Tab' || e.shiftKey || playing) return;
+          e.preventDefault(); const el = e.currentTarget, s = el.selectionStart;
+          edit(`${code.slice(0, s)}    ${code.slice(el.selectionEnd)}`);
+          requestAnimationFrame(() => { el.selectionStart = el.selectionEnd = s + 4; });
+        }} />
+      </div>
+    </div>}
+    {hintOpen && <div className="adv-hint" role="note"><strong>Power-Up</strong><p>{level.hint}</p>{level.kind === 'skill' && <p className="adv-hint-note">Using a hint marks this skill challenge as supported. Your stars stay the same.</p>}<button onClick={() => setHintOpen(false)}>Got it</button></div>}
+    <div className="adv-controls">
+      {!showBlocks && <div className="adv-tray" aria-label="Code words: tap to add">
+        {tip && <div className="adv-tip" role="tooltip"><p>{TRAY[tip].help}</p><p>Example: <code>{TRAY[tip].example}</code></p></div>}
+        {level.commands.map(c => <button key={c} onClick={() => insert(c)} onMouseEnter={() => setTip(c)} onMouseLeave={() => setTip(null)} onFocus={() => setTip(c)} onBlur={() => setTip(null)} aria-label={`Add ${TRAY[c].label}`} disabled={playing}>{TRAY[c].label}</button>)}
+      </div>}
+      <div className="adv-run-row">
+        <button className="adv-round" aria-label="Power-Up hint" title="Hint" onClick={() => { setHintOpen(true); onHint(); }}><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M9 18h6M10 21h4M12 3a6 6 0 00-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0012 3z" /></svg></button>
+        <button className="adv-round" aria-label="Reset" title="Reset" onClick={onReset}><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 109-9 9 9 0 00-6.4 2.6L3 8" /><path d="M3 3v5h5" /></svg></button>
+        <button className={`adv-run${playing ? ' adv-run-stop' : ''}`} onClick={onRun}><svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">{playing ? <rect x="6" y="6" width="12" height="12" rx="2" /> : <path d="M7 4.5v15a1 1 0 001.5.9l12-7.5a1 1 0 000-1.8l-12-7.5A1 1 0 007 4.5z" />}</svg>{playing ? 'Stop' : 'Run'}</button>
+      </div>
+    </div>
+  </section>;
+}

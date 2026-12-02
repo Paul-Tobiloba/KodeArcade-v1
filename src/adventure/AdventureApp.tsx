@@ -1,13 +1,17 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import LevelScreen from './LevelScreen';
+import JungleLevelScreen from './JungleLevelScreen';
+import { GigiFace } from './CodePanel';
 import { ByteFace } from './ByteArt';
 import { Sprite } from './Stage';
 import { robotCity } from './levels/robotCity';
+import { loopingJungle } from './levels/loopingJungle';
+import { JungleMapArt } from './JungleArt';
 import { ADVENTURE_KEY, levelRecord, nextStop, noteHint, readAdventure, recordRun, saveDraft, unlocked, worldStars, type AdventureSave } from './save';
-import type { Level } from './types';
+import type { Level, SideLevel } from './types';
+type AnyLevel = Level | SideLevel;
 import './adventure.css';
 
-const levels = robotCity;
 // Stop positions in the 1440 x 780 island drawing, start bottom-left to the charging tower top-right.
 const P: [number, number][] = [[150, 660], [320, 640], [470, 580], [430, 465], [570, 395], [760, 430], [900, 520], [1060, 500], [1130, 380], [990, 290], [1050, 190], [1230, 150]];
 const at = ([x, y]: [number, number]) => ({ left: `${x / 14.4}%`, top: `${y / 7.8}%` });
@@ -17,6 +21,19 @@ const road = (pts: [number, number][]) => pts.length < 2 ? '' : pts.slice(0, -1)
   return `${d} C${p1[0] + (p2[0] - p0[0]) / 6} ${p1[1] + (p2[1] - p0[1]) / 6} ${p2[0] - (p3[0] - p1[0]) / 6} ${p2[1] - (p3[1] - p1[1]) / 6} ${p2[0]} ${p2[1]}`;
 }, `M${pts[0][0]} ${pts[0][1]}`);
 const SIGNS: [string, [number, number]][] = [['Neon Downtown', [235, 402]], ['Bolt Pond', [228, 598]], ['Circuit Park', [760, 735]], ['Charging Hill', [1345, 232]]];
+const PJ: [number, number][] = [[140, 640], [300, 690], [470, 650], [560, 540], [420, 450], [300, 360], [420, 260], [600, 250], [780, 320], [900, 430], [1080, 380], [1230, 180]];
+const JSIGNS: [string, [number, number]][] = [['Vine Gate', [262, 575]], ['Echo Falls', [232, 262]], ['Lily Lagoon', [800, 722]], ['Sun Temple', [1345, 272]]];
+/** The worlds that can be played now, in order. Each opens when the one before it is finished. */
+type PlayWorld = { id: string; n: number; name: string; blurb: string; hero: 'byte' | 'gigi'; levels: AnyLevel[]; P: [number, number][]; signs: [string, [number, number]][]; art: (next: number) => ReactNode };
+const PLAY: PlayWorld[] = [
+  { id: 'robot-city', n: 1, name: 'Robot City', blurb: 'Guide Byte across the island to the charging tower.', hero: 'byte', levels: robotCity, P, signs: SIGNS, art: next => <IslandArt next={next} /> },
+  { id: 'looping-jungle', n: 2, name: 'Looping Jungle', blurb: 'Help Gigi the Gecko loop through the jungle to the golden leaf at the Sun Temple.', hero: 'gigi', levels: loopingJungle, P: PJ, signs: JSIGNS, art: next => <JungleMapArt full={road(PJ)} done={road(PJ.slice(0, next + 1))} /> },
+];
+const ALL = PLAY.flatMap(w => w.levels);
+/** On a local preview, every built world is open so it can be tried without finishing the one before. */
+const PREVIEW = typeof location !== 'undefined' && ['localhost', '127.0.0.1'].includes(location.hostname);
+const worldOpen = (save: AdventureSave, wi: number) => wi === 0 || PREVIEW || levelRecord(save, PLAY[wi - 1].levels[PLAY[wi - 1].levels.length - 1].id).complete;
+const worldDone = (save: AdventureSave, w: PlayWorld) => w.levels.every(l => levelRecord(save, l.id).complete);
 const WORLDS = [
   { name: 'Robot City', idea: 'step · turn · turnTo · distanceTo', open: true, sky: '#2a1f78', ground: '#9de3cc', front: '#4cc79f', sun: '#f6c445' },
   { name: 'Looping Jungle', idea: 'for loops', open: false, sky: '#bfe8a6', ground: '#4f9e4a', front: '#2d6e34', sun: '#ffe28c' },
@@ -27,7 +44,7 @@ const WORLDS = [
 ];
 const LOCK = <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2" /><path d="M8 11V7a4 4 0 018 0v4" /></svg>;
 const plain = (text: string) => text.replace(/`/g, '');
-const stopName = (l: Level) => l.kind === 'skill' ? 'Skill challenge' : l.kind === 'project' ? 'Build Project' : `Level ${l.stop}`;
+const stopName = (l: Pick<Level, 'kind' | 'stop'>) => l.kind === 'skill' ? 'Skill challenge' : l.kind === 'project' ? 'Build Project' : `Level ${l.stop}`;
 
 const B1 = ({ x, y }: { x: number; y: number }) => <g transform={`translate(${x} ${y})`}><rect x="8" y="10" width="64" height="84" rx="8" fill="#140c33" opacity=".3" /><rect width="64" height="84" rx="8" fill="#4b36a8" /><rect width="64" height="18" rx="8" fill="#8a74f0" /><g fill="#ffe28c"><rect x="10" y="28" width="12" height="10" rx="2" /><rect x="26" y="28" width="12" height="10" rx="2" fill="#6d5bc4" /><rect x="42" y="28" width="12" height="10" rx="2" /><rect x="10" y="46" width="12" height="10" rx="2" fill="#6d5bc4" /><rect x="26" y="46" width="12" height="10" rx="2" /><rect x="42" y="46" width="12" height="10" rx="2" className="adv-window" /><rect x="10" y="64" width="12" height="10" rx="2" /><rect x="42" y="64" width="12" height="10" rx="2" fill="#6d5bc4" /></g><rect x="26" y="64" width="12" height="20" rx="2" fill="#241259" /></g>;
 const B2 = ({ x, y }: { x: number; y: number }) => <g transform={`translate(${x} ${y})`}><rect x="8" y="10" width="56" height="58" rx="8" fill="#140c33" opacity=".3" /><rect width="56" height="58" rx="8" fill="#0f8f80" /><rect width="56" height="16" rx="8" fill="#5fd6c4" /><g fill="#e8fff9"><rect x="9" y="26" width="10" height="9" rx="2" /><rect x="23" y="26" width="10" height="9" rx="2" /><rect x="37" y="26" width="10" height="9" rx="2" /></g><rect x="21" y="42" width="14" height="16" rx="2" fill="#0a5f56" /><circle cx="28" cy="8" r="4" fill="#f26b5e" /></g>;
@@ -70,15 +87,15 @@ function IslandArt({ next }: { next: number }) {
   </svg>;
 }
 
-/** Byte waiting on the map: the painted sprite from the Robot City sheet. */
-function MapByte() {
-  return <ByteFace className="adv-map-byte" />;
+/** The world's hero waiting on the map at the next stop. */
+function MapHero({ hero }: { hero: 'byte' | 'gigi' }) {
+  return hero === 'gigi' ? <GigiFace className="adv-map-byte adv-map-gigi" /> : <ByteFace className="adv-map-byte" />;
 }
 
 function load(): AdventureSave {
-  try { return readAdventure(localStorage.getItem(ADVENTURE_KEY), levels); } catch { return readAdventure(null, levels); }
+  try { return readAdventure(localStorage.getItem(ADVENTURE_KEY), ALL); } catch { return readAdventure(null, ALL); }
 }
-const route = () => location.hash.split('/')[2] ?? '';
+const route = () => location.hash.split('/').slice(2).join('/');
 
 export default function AdventureApp() {
   const [save, setSave] = useState<AdventureSave>(load);
@@ -89,27 +106,39 @@ export default function AdventureApp() {
   useEffect(() => { window.scrollTo(0, 0); }, [levelId]);
   const mapScroll = useRef<HTMLDivElement>(null);
   const go = (id?: string) => { location.hash = id ? `#/adventure/${id}` : '#/adventure'; };
+  const goWorld = (w: PlayWorld) => { location.hash = `#/adventure/world/${w.id}`; };
 
-  const index = levels.findIndex(l => l.id === levelId);
-  if (index >= 0 && unlocked(levels, save, index)) {
-    const level = levels[index];
-    const record = levelRecord(save, level.id);
-    return <LevelScreen key={level.id} level={level} levels={levels} code={record.code || (record.attempts ? '' : level.starter)} soundOn={soundOn}
-      onCode={code => setSave(s => saveDraft(s, level.id, code))}
-      onResult={(code, result) => setSave(s => recordRun(s, level, code, result))}
-      onHint={() => setSave(s => noteHint(s, level.id))}
-      onExit={() => go()} onNext={() => go(levels[index + 1]?.id)} />;
+  const wi = PLAY.findIndex(w => w.levels.some(l => l.id === levelId));
+  if (wi >= 0 && worldOpen(save, wi)) {
+    const world = PLAY[wi], levels = world.levels, index = levels.findIndex(l => l.id === levelId);
+    if (unlocked(levels, save, index)) {
+      const level = levels[index];
+      const record = levelRecord(save, level.id);
+      const shared = {
+        levels, worldName: world.name, code: record.code || (record.attempts ? '' : level.starter), soundOn,
+        onCode: (code: string) => setSave(s => saveDraft(s, level.id, code)),
+        onResult: (code: string, result: { status: 'win' | 'fail' | 'error'; stars: number }) => setSave(s => recordRun(s, level, code, result)),
+        onHint: () => setSave(s => noteHint(s, level.id)),
+        onExit: () => goWorld(world), onNext: () => levels[index + 1] ? go(levels[index + 1].id) : goWorld(world),
+      };
+      return 'view' in level ? <JungleLevelScreen key={level.id} level={level} {...shared} /> : <LevelScreen key={level.id} level={level} {...shared} />;
+    }
   }
+
+  // Which world's map to show: the one asked for, else the first open world still in progress.
+  const asked = PLAY.findIndex((w, i) => levelId === `world/${w.id}` && worldOpen(save, i));
+  const current = asked >= 0 ? asked : Math.max(0, PLAY.findIndex((w, i) => worldOpen(save, i) && !worldDone(save, w)));
+  const world = PLAY[current], levels = world.levels, P_ = world.P;
 
   const stars = worldStars(levels, save);
   const next = nextStop(levels, save);
   const nextLevel = levels[next];
-  const seen = new Set(levels.slice(0, next).flatMap(l => l.commands));
+  const seen = new Set([...PLAY.slice(0, current).flatMap(w => w.levels), ...levels.slice(0, next)].flatMap(l => l.commands));
   const newWord = nextLevel.commands.find(c => !seen.has(c));
   // On narrow screens the island scrolls sideways: open it centred on Byte's next stop.
   const centreOnNext = (el: HTMLDivElement | null) => {
     mapScroll.current = el;
-    if (el && el.scrollWidth > el.clientWidth) el.scrollLeft = P[next][0] / 1440 * el.scrollWidth - el.clientWidth / 2;
+    if (el && el.scrollWidth > el.clientWidth) el.scrollLeft = P_[next][0] / 1440 * el.scrollWidth - el.clientWidth / 2;
   };
   return <div className="adv-map-page">
     <header className="adv-bar">
@@ -118,19 +147,19 @@ export default function AdventureApp() {
       <span className="adv-pill adv-pill-first" aria-label={`${stars.done} of ${levels.length} stops finished`}><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2L4 14h7l-1 8 9-12h-7z" fill="#f6c445" /></svg>{stars.done} / {levels.length}</span>
       <span className="adv-pill" aria-label={`${stars.earned} stars earned`}><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l3 6.5 7 .8-5.2 4.8 1.5 7L12 17.6 5.7 21l1.5-7L2 9.3l7-.8z" fill="#f6c445" /></svg>{stars.earned}</span>
     </header>
-    <section className="adv-map-wrap" aria-label="Robot City levels">
+    <section className={`adv-map-wrap adv-map-${world.id}`} aria-label={`${world.name} levels`}>
       <div className="adv-map-scroll" ref={centreOnNext}>
-        <div className="adv-map">
-          <IslandArt next={next} />
-          {SIGNS.map(([name, p]) => <span key={name} className="adv-sign" style={at(p)}>{name}</span>)}
+        <div className="adv-map" key={world.id}>
+          {world.art(next)}
+          {world.signs.map(([name, p]) => <span key={name} className="adv-sign" style={at(p)}>{name}</span>)}
           {levels.map((l, i) => {
             const r = levelRecord(save, l.id), open = unlocked(levels, save, i);
             const name = `${stopName(l)}: ${l.title}`;
             const face = l.kind === 'level' ? l.stop : l.kind === 'skill' ? '★' : '⚒';
-            if (!open) return <span key={l.id} className="adv-pin adv-pin-locked" style={at(P[i])} role="img" aria-label={`${name}, locked`}>{face}<span className="adv-pin-lock" aria-hidden="true">{LOCK}</span></span>;
+            if (!open) return <span key={l.id} className="adv-pin adv-pin-locked" style={at(P_[i])} role="img" aria-label={`${name}, locked`}>{face}<span className="adv-pin-lock" aria-hidden="true">{LOCK}</span></span>;
             const isNext = i === next && !r.complete;
-            return <button key={l.id} className={`adv-pin${r.complete ? ' adv-pin-done' : ''}${isNext ? ' adv-pin-next' : ''}${l.kind !== 'level' ? ' adv-pin-special' : ''}`} style={at(P[i])} onClick={() => go(l.id)} aria-label={`${name}${r.complete ? `, ${r.stars} of 5 stars` : isNext ? ', play next' : ''}`}>
-              {isNext && <MapByte />}
+            return <button key={l.id} className={`adv-pin${r.complete ? ' adv-pin-done' : ''}${isNext ? ' adv-pin-next' : ''}${l.kind !== 'level' ? ' adv-pin-special' : ''}`} style={at(P_[i])} onClick={() => go(l.id)} aria-label={`${name}${r.complete ? `, ${r.stars} of 5 stars` : isNext ? ', play next' : ''}`}>
+              {isNext && <MapHero hero={world.hero} />}
               {face}
               {r.complete && <span className="adv-pin-stars" aria-hidden="true">{'★'.repeat(r.stars)}</span>}
             </button>;
@@ -138,9 +167,9 @@ export default function AdventureApp() {
         </div>
       </div>
       <div className="adv-map-card">
-        <span className="adv-eyebrow">World 1</span>
-        <h2>Robot City</h2>
-        <p>Guide Byte across the island to the charging tower.</p>
+        <span className="adv-eyebrow">World {world.n}</span>
+        <h2>{world.name}</h2>
+        <p>{world.blurb}</p>
         <div className="adv-progress"><div style={{ width: `${stars.done / levels.length * 100}%` }} /></div>
         <p className="adv-progress-text"><span>{stars.done} of {levels.length} stops</span><span className="adv-gold">{stars.earned} of {stars.total} ★</span></p>
       </div>
@@ -155,10 +184,12 @@ export default function AdventureApp() {
     </section>
     <section className="adv-worlds" aria-label="Worlds">
       <div className="adv-worlds-head"><h2>Your worlds</h2><span>Each world teaches one new idea.</span></div>
-      <ul>{WORLDS.map(w => <li key={w.name} className={w.open ? 'open' : ''}>
-        <svg viewBox="0 0 300 110" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="300" height="110" fill={w.sky} /><path d="M0 80 Q75 50 150 72 T300 64 V110 H0z" fill={w.ground} /><path d="M0 96 Q90 78 170 92 T300 88 V110 H0z" fill={w.front} /><circle cx="248" cy="30" r="14" fill={w.sun} /></svg>
-        <div className="adv-world-body"><div className="adv-world-name"><strong>{w.name}</strong><em>{w.open ? 'Playing' : 'Coming soon'}</em></div><span>{w.idea}</span></div>
-      </li>)}</ul>
+      <ul>{WORLDS.map(w => {
+        const pi = PLAY.findIndex(x => x.name === w.name), open = pi >= 0 && worldOpen(save, pi), here = pi === current;
+        const art = <svg viewBox="0 0 300 110" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="300" height="110" fill={w.sky} /><path d="M0 80 Q75 50 150 72 T300 64 V110 H0z" fill={w.ground} /><path d="M0 96 Q90 78 170 92 T300 88 V110 H0z" fill={w.front} /><circle cx="248" cy="30" r="14" fill={w.sun} /></svg>;
+        const body = <div className="adv-world-body"><div className="adv-world-name"><strong>{w.name}</strong><em>{here ? 'Playing' : open ? (worldDone(save, PLAY[pi]) ? 'Finished' : 'Open') : pi >= 0 ? 'Locked' : 'Coming soon'}</em></div><span>{w.idea}</span></div>;
+        return <li key={w.name} className={`${open ? 'open' : ''}${here ? ' here' : ''}`}>{open && !here ? <button className="adv-world-go" onClick={() => goWorld(PLAY[pi])} aria-label={`Open ${w.name}`}>{art}{body}</button> : <>{art}{body}</>}</li>;
+      })}</ul>
     </section>
   </div>;
 }
