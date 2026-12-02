@@ -190,13 +190,17 @@ export type TileLevel = Omit<Level, 'start' | 'things' | 'water' | 'bridges' | '
   /** Offer the Repeat box. */
   loops?: boolean;
   theme?: 'city' | 'jungle';
-  /** Kept for the shared level shape; tile programs start empty. */
-  starter: '';
+  /** Debugging levels: the plan starts filled in with a mistake; tap a tile, then an arrow, to swap it. */
+  fix?: boolean;
+  /** A plan to start from, saved as text like "R U R" (empty for most levels; buggy in Bug Workshop). */
+  starter: string;
 };
 export type TileEvent = { i: number; arrow: Arrow; from: number; to: number; ok: boolean; got: number[]; why?: 'high' | 'edge' | 'rock' };
 /** Little Coders grid worlds (Compass Canyon): move one square up, down, left or right. */
 export type GridLevel = Omit<TileLevel, 'view' | 'heights' | 'start' | 'bolts' | 'dock'> & {
   view: 'grid';
+  /** canyon: Dash, carrots, rocks, basket. workshop: Fix, gears, crates, toolbox. */
+  look?: 'canyon' | 'workshop';
   w: number; h: number;
   /** Cells are numbered y * w + x, from the top-left. */
   start: number; rocks: number[]; carrots: number[]; basket: number;

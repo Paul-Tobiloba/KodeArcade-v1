@@ -4,9 +4,17 @@ import { useEffect, useRef, useState } from 'react';
 import type { GridView } from './kidEngines';
 import type { GridLevel } from './types';
 
-const SHEET = '/images/worlds/dash.png', CELL = 110;
+const CELL = 110;
+/** Dash's and Fix's sheets share a layout: floor, border, obstacle / water, hero, goal. */
+let SHEET = '/images/worlds/dash.png';
 function Cell({ c, r, x, y, size }: { c: number; r: number; x: number; y: number; size: number }) {
   return <svg x={x} y={y} width={size} height={size} viewBox={`${c * 512 + 6} ${r * 512 + 6} 500 500`} overflow="hidden"><image href={SHEET} width="1536" height="1024" /></svg>;
+}
+function Gear({ x, y, gone }: { x: number; y: number; gone: boolean }) {
+  return <g transform={`translate(${x} ${y})`}>
+    {gone ? <g className="adv-burst"><circle className="adv-burst-ring" r="24" fill="none" stroke="#5fe3d0" strokeWidth="6" /><text className="adv-burst-text" y="-10" textAnchor="middle">+1</text></g>
+      : <g className="adv-bob"><ellipse cy="28" rx="20" ry="6" fill="#3a2414" opacity=".25" /><g className="adv-spin-slow">{[0, 45, 90, 135].map(a => <rect key={a} x="-6" y="-26" width="12" height="52" rx="3" fill="#c7ccd9" stroke="#5a6078" strokeWidth="2.5" transform={`rotate(${a})`} />)}<circle r="18" fill="#c7ccd9" stroke="#5a6078" strokeWidth="3" /><circle r="7" fill="#5a6078" /></g></g>}
+  </g>;
 }
 function Carrot({ x, y, gone }: { x: number; y: number; gone: boolean }) {
   return <g transform={`translate(${x} ${y})`}>
@@ -16,6 +24,8 @@ function Carrot({ x, y, gone }: { x: number; y: number; gone: boolean }) {
 }
 
 export default function GridStage({ level, view }: { level: GridLevel; view: GridView }) {
+  const shop = level.look === 'workshop';
+  SHEET = shop ? '/images/worlds/fix.png' : '/images/worlds/dash.png';
   const W = level.w * CELL, H = level.h * CELL;
   const ref = useRef<SVGSVGElement>(null);
   const [ratio, setRatio] = useState(16 / 10);
@@ -31,13 +41,16 @@ export default function GridStage({ level, view }: { level: GridLevel; view: Gri
   const full = view.got.length === level.carrots.length;
   return <svg ref={ref} className="adv-stage-svg" viewBox={`${W / 2 - vw / 2} ${H / 2 - vh / 2} ${vw} ${vh}`} role="img" aria-label={`${level.title}. ${level.goal}`}>
     {/* the canyon around the board: shrubs and red rock */}
-    <rect x={-3000} y={-3000} width={6000} height={6000} fill="#c9683a" />
-    {Array.from({ length: Math.ceil((vw + 400) / 120) }, (_, i) => Array.from({ length: Math.ceil((vh + 400) / 120) }, (_, j) => <Cell key={`${i}-${j}`} c={(i + j) % 3 === 0 ? 2 : 1} r={0} x={W / 2 - vw / 2 - 200 + i * 120} y={H / 2 - vh / 2 - 200 + j * 120} size={122} />))}
+    <rect x={-3000} y={-3000} width={6000} height={6000} fill={shop ? '#5c3a20' : '#c9683a'} />
+    {shop ? <g aria-hidden="true">
+      <rect x={-3000} y={-3000} width={6000} height={6000} fill="url(#adv-gbrick)" />
+      <defs><pattern id="adv-gbrick" width="80" height="40" patternUnits="userSpaceOnUse"><rect width="80" height="40" fill="#8a5a36" /><path d="M0 0H80M0 20H80M20 0V20M60 20V40" stroke="#5c3a20" strokeWidth="4" /></pattern></defs>
+    </g> : Array.from({ length: Math.ceil((vw + 400) / 120) }, (_, i) => Array.from({ length: Math.ceil((vh + 400) / 120) }, (_, j) => <Cell key={`${i}-${j}`} c={(i + j) % 3 === 0 ? 2 : 1} r={0} x={W / 2 - vw / 2 - 200 + i * 120} y={H / 2 - vh / 2 - 200 + j * 120} size={122} />))}
     <rect x="-14" y="-14" width={W + 28} height={H + 28} rx="20" fill="#7a3f1e" opacity=".55" />
     {/* the board */}
     {Array.from({ length: level.w * level.h }, (_, n) => { const p = at(n); return <g key={n}><Cell c={0} r={0} x={p.x - CELL / 2} y={p.y - CELL / 2} size={CELL} />{level.rocks.includes(n) && <Cell c={2} r={0} x={p.x - CELL / 2 + 4} y={p.y - CELL / 2 + 4} size={CELL - 8} />}</g>; })}
-    {(() => { const p = at(level.basket); return <g><circle className="adv-glow" cx={p.x} cy={p.y} r="52" fill={full ? '#7fd16b' : '#f6c445'} /><Cell c={2} r={1} x={p.x - 54} y={p.y - 58} size={108} /></g>; })()}
-    {level.carrots.map(n => { const p = at(n); return <Carrot key={n} x={p.x} y={p.y} gone={view.got.includes(n)} />; })}
+    {(() => { const p = at(level.basket); return <g><circle className="adv-glow" cx={p.x} cy={p.y} r="52" fill={full ? (shop ? '#5fe3d0' : '#7fd16b') : '#f6c445'} /><Cell c={2} r={1} x={p.x - 54} y={p.y - 58} size={108} /></g>; })()}
+    {level.carrots.map(n => { const p = at(n); return shop ? <Gear key={n} x={p.x} y={p.y} gone={view.got.includes(n)} /> : <Carrot key={n} x={p.x} y={p.y} gone={view.got.includes(n)} />; })}
     <g transform={`translate(${(view.x + .5) * CELL} ${(view.y + .5) * CELL - view.lift})`}>
       <ellipse cx="0" cy={view.lift + 40} rx="30" ry="8" fill="#3a1f0e" opacity=".3" />
       <g className={`adv-tile-byte adv-tile-byte-${view.mood}`}><Cell c={1} r={1} x={-62} y={-78} size={124} /></g>

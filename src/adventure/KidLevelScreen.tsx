@@ -72,8 +72,17 @@ export default function KidLevelScreen<L extends KidLevel, V extends KidView>({ 
   const box = open !== null && typeof program[open] === 'object' ? program[open] as Exclude<Step, Arrow> : null;
   const full = used >= MAX_SLOTS || (!!box && box.body.length >= LOOP.body);
   const edit = (next: Step[]) => { if (result) setResult(null); setProgram(next); };
+  // Bug Workshop: tap a tile to choose it, then tap an arrow to swap it in.
+  const [picked, setPicked] = useState<string | null>(null);
+  const swap = (key: string, a: Arrow) => {
+    const [k, j] = key.split('.').map(Number);
+    edit(program.map((s, i) => i !== k ? s : typeof s === 'string' ? a : { ...s, body: s.body.map((b, bi) => bi === j ? a : b) }));
+    setPicked(null); void sound.play('move'); speak(`Swapped for ${ARROW_WORDS[a]}.`);
+  };
   const add = (a: Arrow) => {
-    if (playing || full) return;
+    if (playing) return;
+    if (picked) return swap(picked, a);
+    if (full) return;
     edit(box ? program.map((s, k) => k === open ? { ...box, body: [...box.body, a] } : s) : [...program, a]);
     void sound.play('move');
   };
@@ -160,7 +169,10 @@ export default function KidLevelScreen<L extends KidLevel, V extends KidView>({ 
         <h2 className="adv-kid-label">Your plan <span className="adv-kid-left">{MAX_SLOTS - used} tile{MAX_SLOTS - used === 1 ? '' : 's'} left</span></h2>
         <ol className="adv-slots" aria-label={`Plan: ${used} of ${MAX_SLOTS} tiles. Tap a tile in the plan to take it out.`}>
           {program.map((st, k) => {
-            const tile = (a: Arrow, key: string, label: string, onTap: () => void) => <button key={key} className={`adv-slot adv-slot-full${running === key ? (failed && !playing ? ' adv-slot-bad' : ' adv-slot-now') : ''}`} style={{ background: COLOR[a] }} onClick={onTap} disabled={playing} aria-label={`${label}: ${ARROW_WORDS[a]}. Tap to take it out.`}><ArrowIcon a={a} size={34} /></button>;
+            const tile = (a: Arrow, key: string, label: string, onTap: () => void) => level.fix
+              ? <span key={key} className="adv-slot-wrap"><button className={`adv-slot adv-slot-full${picked === key ? ' adv-slot-picked' : ''}${running === key ? (failed && !playing ? ' adv-slot-bad' : ' adv-slot-now') : ''}`} style={{ background: COLOR[a] }} onClick={e => { e.stopPropagation(); setPicked(picked === key ? null : key); if (picked !== key) speak('Now tap the right arrow to swap it.'); }} disabled={playing} aria-pressed={picked === key} aria-label={`${label}: ${ARROW_WORDS[a]}. Tap to choose it, then tap the right arrow.`}><ArrowIcon a={a} size={34} /></button>
+                {picked === key && !playing && <button className="adv-slot-out" onClick={e => { e.stopPropagation(); setPicked(null); onTap(); }} aria-label="Take this arrow out">×</button>}</span>
+              : <button key={key} className={`adv-slot adv-slot-full${running === key ? (failed && !playing ? ' adv-slot-bad' : ' adv-slot-now') : ''}`} style={{ background: COLOR[a] }} onClick={onTap} disabled={playing} aria-label={`${label}: ${ARROW_WORDS[a]}. Tap to take it out.`}><ArrowIcon a={a} size={34} /></button>;
             if (typeof st === 'string') return <li key={k}>{tile(st, String(k), `${k + 1}`, () => remove(k))}</li>;
             const isOpen = open === k;
             return <li key={k} className={`adv-loop${isOpen ? ' adv-loop-open' : ''}`} onClick={() => !playing && setOpen(k)}>
@@ -185,10 +197,11 @@ export default function KidLevelScreen<L extends KidLevel, V extends KidView>({ 
           {Array.from({ length: Math.min(Math.max(0, MAX_SLOTS - used), program.some(x => typeof x === 'object') ? 4 : MAX_SLOTS) }, (_, k) => <li key={`e${k}`}><span className="adv-slot" aria-hidden="true">{used + k + 1}</span></li>)}
         </ol>
         <h2 className="adv-kid-label">Tap to add</h2>
-        <div className="adv-arrows">{level.arrows.map(a => <button key={a} className="adv-arrow" style={{ background: COLOR[a] }} onClick={() => add(a)} disabled={playing || full} aria-label={box ? `${arrowSay(a)}, inside the Repeat box` : arrowSay(a)} title={arrowSay(a)} onFocus={() => speak(arrowSay(a))}><ArrowIcon a={a} size={52} /></button>)}
+        <div className="adv-arrows">{level.arrows.map(a => <button key={a} className="adv-arrow" style={{ background: COLOR[a] }} onClick={() => add(a)} disabled={playing || (full && !picked)} aria-label={box ? `${arrowSay(a)}, inside the Repeat box` : arrowSay(a)} title={arrowSay(a)} onFocus={() => speak(arrowSay(a))}><ArrowIcon a={a} size={52} /></button>)}
           {level.loops && <button className="adv-arrow adv-arrow-loop" onClick={addLoop} disabled={playing || used + 1 >= MAX_SLOTS || open !== null} aria-label="Repeat box" title="Repeat" onFocus={() => speak('Repeat')}><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M17 2l4 4-4 4M3 11V9a3 3 0 013-3h15M7 22l-4-4 4-4M21 13v2a3 3 0 01-3 3H3" /></svg><span>Repeat</span></button>}
         </div>
         {box && <p className="adv-kid-note">Arrows now go inside Repeat. Tap Done when ready.</p>}
+        {picked && <p className="adv-kid-note">Now tap the right arrow to swap it in, or × to take it out.</p>}
         {hintStep > 0 && <div className="adv-hint adv-kid-hint" role="note">
           <div className="adv-hint-head"><strong>Help {hintStep} of 3</strong><button className="adv-hint-close" onClick={() => setHintStep(0)} aria-label="Close help">×</button></div>
           {hintStep < 3 ? <p>{hintStep === 1 ? level.hint : guide.hint2}</p> : <><p>Here is a plan that works:</p><PlanPicture steps={level.solution} size={24} /></>}
@@ -200,7 +213,7 @@ export default function KidLevelScreen<L extends KidLevel, V extends KidView>({ 
         </div>}
         <div className="adv-run-row adv-kid-run">
           <button className="adv-round" aria-label="Help" title="Help" onClick={() => { if (!hintStep) onHint(); setHintStep(s => Math.max(1, s)); }}><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M9 18h6M10 21h4M12 3a6 6 0 00-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0012 3z" /></svg></button>
-          <button className="adv-round" aria-label="Clear the plan" title="Clear" onClick={() => { reset(); setProgram([]); }} disabled={playing}><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13" /></svg></button>
+          <button className="adv-round" aria-label={level.fix ? 'Start over with the first plan' : 'Clear the plan'} title={level.fix ? 'Start over' : 'Clear'} onClick={() => { reset(); setPicked(null); setOpen(null); setProgram(level.fix ? parseSteps(level.starter) : []); }} disabled={playing}><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13" /></svg></button>
           <button className={`adv-run adv-kid-play${playing ? ' adv-run-stop' : used && !result ? ' adv-kid-ready' : ''}`} onClick={play} aria-label={playing ? 'Stop' : 'Play'}><svg width="30" height="30" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">{playing ? <rect x="6" y="6" width="12" height="12" rx="2" /> : <path d="M7 4.5v15a1 1 0 001.5.9l12-7.5a1 1 0 000-1.8l-12-7.5A1 1 0 007 4.5z" />}</svg>{playing ? 'Stop' : 'Play'}</button>
         </div>
       </section>

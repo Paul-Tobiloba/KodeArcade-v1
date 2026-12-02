@@ -87,3 +87,26 @@ describe('Little Coders: Looping Jungle Jr (Repeat boxes)', () => {
     expect(flatten(plan).slots).toEqual(['0.0', '0.1', '0.0', '0.1', '0.0', '0.1', '1']);
   });
 });
+
+import { bugWorkshop } from './levels/bugWorkshop';
+describe('Little Coders: Bug Workshop (debugging)', () => {
+  it('has 8 stops ending in a challenge, each starting from a buggy plan', () => {
+    expect(bugWorkshop.map(l => l.stop)).toEqual([1, 2, 3, 4, 5, 6, 7, 8]);
+    expect(bugWorkshop[7].kind).toBe('skill');
+    expect(bugWorkshop.every(l => l.fix && l.look === 'workshop' && l.starter.length > 0)).toBe(true);
+  });
+  for (const l of bugWorkshop) {
+    it(`${l.id} ${l.title}: the buggy plan fails, the fixed plan wins with 5 stars`, () => {
+      const bug = flatten(parseSteps(l.starter)).arrows;
+      expect(runGrid(l, bug).status).toBe('fail');
+      const fixed = runGrid(l, flatten(l.solution).arrows);
+      expect(fixed.message).toBe('Fixed it! Fix reached the toolbox!');
+      expect(tileCount(l.solution)).toBe(l.target);
+      expect([l.start, l.basket, ...l.carrots].some(n => l.rocks.includes(n))).toBe(false);
+    });
+  }
+  it('speaks about crates, walls and gears in the workshop', () => {
+    expect(runGrid(bugWorkshop[0], ['R', 'U']).message).toContain('crate');
+    expect(runGrid(bugWorkshop[5], ['U', 'R', 'R', 'U']).message).toContain('gear');
+  });
+});

@@ -408,6 +408,41 @@ export const GUIDES: Record<string, Guide> = {
     hint2: 'Repeat ×3 with ↗, then Repeat ×3 with →.',
   },
 
+  /* ---------- Little Coders · Bug Workshop (Fix) ---------- */
+  'bw-01': {
+    steps: ['Press Play and watch Fix.', 'The arrow that goes wrong turns red. Tap it to choose it.', 'Tap the right arrow to swap it in, then Play again.'],
+    example: { code: '→ ↑ →', says: 'A bug is a mistake in the plan. Here the ↑ should be →.' },
+    hint2: 'The middle arrow is wrong. Swap it for →.',
+  },
+  'bw-02': {
+    steps: ['Press Play. Where does Fix end up?', 'The toolbox is down. Find the arrow that points the wrong way.', 'Tap it, then tap ↓ to swap it.'],
+    hint2: 'The last arrow should be ↓, not ↑.',
+  },
+  'bw-03': {
+    steps: ['Press Play. Fix stops one square too early.', 'An arrow is missing at the end.', 'Tap ↓ to add it, then Play.'],
+    hint2: 'Add one more ↓ at the end.',
+  },
+  'bw-04': {
+    steps: ['Press Play. Fix goes too far.', 'Count the squares to the toolbox. One → is extra.', 'Tap one →, then tap the red × to take it out.'],
+    hint2: 'The plan should be → → ↑.',
+  },
+  'bw-05': {
+    steps: ['Press Play. Fix crashes into the crate.', 'Fix should go ↑ before the crate.', 'Swap the second arrow for ↑ and the third for →.'],
+    hint2: 'The plan should be → ↑ → → ↓ →.',
+  },
+  'bw-06': {
+    steps: ['Press Play. Fix reaches the toolbox but misses the gear.', 'The gear is at the top. Fix must go ↑ sooner.', 'Swap the last two arrows.'],
+    hint2: 'The plan should be ↑ → ↑ →.',
+  },
+  'bw-07': {
+    steps: ['Press Play. Fix stops before the toolbox.', 'The Repeat block needs a bigger number.', 'Tap + until Fix reaches the toolbox.'],
+    hint2: 'Count 5 squares: make it Repeat 5 times.',
+  },
+  'bw-08': {
+    steps: ['Press Play and find the first bug.', 'Fix it, then press Play again.', 'Find and fix the second bug too.'],
+    hint2: 'Fix should go ↑ three times first, then → five times.',
+  },
+
   /* ---------- Game Lab (Pip) ---------- */
   'gl-01': {
     steps: ['The arcade runs `on_key(key)` every time a key is pressed.', 'Inside it, check `if key == "space":`.', 'Only then add 1: `game.score += 1`.'],

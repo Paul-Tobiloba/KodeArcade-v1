@@ -462,3 +462,9 @@
 
 .adv-kid-label { display: flex; align-items: baseline; justify-content: space-between; }
 .adv-kid-left { font: 600 13px 'Segoe UI', sans-serif; color: #6b7390; }
+
+/* Bug Workshop: choosing a tile to swap */
+.adv-slot-wrap { position: relative; display: block; }
+.adv-slot-picked { outline: 5px solid #f6c445; outline-offset: 2px; transform: translateY(-4px) scale(1.06); }
+.adv-slot-out { position: absolute; top: -10px; right: -10px; z-index: 2; width: 28px; height: 28px; border: 3px solid #fff; border-radius: 50%; background: #e0533f; color: #fff; font: 800 16px/1 Fredoka, sans-serif; cursor: pointer; box-shadow: 0 2px 6px rgba(0,0,0,.3); }
+.adv-sprite-fix.adv-mood-sad { filter: grayscale(.4); }

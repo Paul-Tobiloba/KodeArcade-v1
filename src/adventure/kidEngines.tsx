@@ -40,3 +40,10 @@ export const gridEngine: KidEngine<GridLevel, GridView> = {
   face: (mood, className = 'adv-gigi-face') => <span className={`${className} adv-sprite-dash adv-mood-${mood}`} aria-hidden="true" />,
   win: 'Yum! Carrots for everyone!',
 };
+
+/** The grid rules in Fix's workshop: crates, gears and the toolbox. */
+export const workshopEngine: KidEngine<GridLevel, GridView> = {
+  ...gridEngine,
+  face: (mood, className = 'adv-gigi-face') => <span className={`${className} adv-sprite-fix adv-mood-${mood}`} aria-hidden="true" />,
+  win: 'Bug fixed!',
+};
