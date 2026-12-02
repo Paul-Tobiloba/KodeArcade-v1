@@ -15,6 +15,7 @@ import { Sprite } from './Stage';
 import { robotCity } from './levels/robotCity';
 import { loopingJungle } from './levels/loopingJungle';
 import { JungleMapArt } from './JungleArt';
+import TrackPicker, { TRACKS, type TrackId } from './TrackPicker';
 import { ADVENTURE_KEY, levelRecord, nextStop, noteHint, readAdventure, recordRun, saveDraft, unlocked, worldStars, type AdventureSave } from './save';
 import type { ArcadeLevel, FactoryLevel, GroveLevel, Level, SideLevel, StandLevel } from './types';
 type AnyLevel = Level | SideLevel | StandLevel | FactoryLevel | GroveLevel | ArcadeLevel;
@@ -40,27 +41,35 @@ const FSIGNS: [string, [number, number]][] = [['Parts Yard', [230, 540]], ['Gear
 const DSIGNS: [string, [number, number]][] = [['Fork Road', [300, 590]], ['Choice Falls', [232, 262]], ['Lily Lagoon', [800, 722]], ['Smoothie Hut', [1345, 272]]];
 const JSIGNS: [string, [number, number]][] = [['Vine Gate', [262, 575]], ['Echo Falls', [232, 262]], ['Lily Lagoon', [800, 722]], ['Sun Temple', [1345, 272]]];
 /** The worlds that can be played now, in order. Each opens when the one before it is finished. */
-type PlayWorld = { id: string; n: number; name: string; blurb: string; hero: 'byte' | 'gigi' | 'milo' | 'fix' | 'nova' | 'pip'; levels: AnyLevel[]; P: [number, number][]; signs: [string, [number, number]][]; art: (next: number) => ReactNode };
+type PlayWorld = { id: string; track: TrackId; n: number; name: string; blurb: string; hero: 'byte' | 'gigi' | 'milo' | 'fix' | 'nova' | 'pip'; levels: AnyLevel[]; P: [number, number][]; signs: [string, [number, number]][]; art: (next: number) => ReactNode };
 const PLAY: PlayWorld[] = [
-  { id: 'robot-city', n: 1, name: 'Robot City', blurb: 'Guide Byte across the island to the charging tower.', hero: 'byte', levels: robotCity, P, signs: SIGNS, art: next => <IslandArt next={next} /> },
-  { id: 'looping-jungle', n: 2, name: 'Looping Jungle', blurb: 'Help Gigi the Gecko loop through the jungle to the golden leaf at the Sun Temple.', hero: 'gigi', levels: loopingJungle, P: PJ, signs: JSIGNS, art: next => <JungleMapArt full={road(PJ)} done={road(PJ.slice(0, next + 1))} /> },
-  { id: 'decision-jungle', n: 3, name: 'Decision Jungle', blurb: 'Help Milo the Monkey run his smoothie stand: decide what each customer gets.', hero: 'milo', levels: decisionJungle, P: PD, signs: DSIGNS, art: next => <JungleMapArt sunset full={road(PD)} done={road(PD.slice(0, next + 1))} /> },
-  { id: 'function-factory', n: 4, name: 'Function Factory', blurb: 'Help Fix the Fox build toys with functions: one def, many toys.', hero: 'fix', levels: functionFactory, P: PF, signs: FSIGNS, art: next => <JungleMapArt factory full={road(PF)} done={road(PF.slice(0, next + 1))} /> },
-  { id: 'treasure-grove', n: 5, name: 'Treasure Grove', blurb: 'Hunt for treasure with Nova the Squirrel, using lists and words.', hero: 'nova', levels: treasureGrove, P: PT, signs: TSIGNS, art: next => <JungleMapArt autumn full={road(PT)} done={road(PT.slice(0, next + 1))} /> },
-  { id: 'game-lab', n: 6, name: 'Game Lab', blurb: 'Build arcade games with Pip the Parrot, then write tests that catch the bugs.', hero: 'pip', levels: gameLab, P: PG, signs: GSIGNS, art: next => <JungleMapArt neon full={road(PG)} done={road(PG.slice(0, next + 1))} /> },
+  { id: 'robot-city', track: 'creators', n: 1, name: 'Robot City', blurb: 'Guide Byte across the island to the charging tower.', hero: 'byte', levels: robotCity, P, signs: SIGNS, art: next => <IslandArt next={next} /> },
+  { id: 'looping-jungle', track: 'creators', n: 2, name: 'Looping Jungle', blurb: 'Help Gigi the Gecko loop through the jungle to the golden leaf at the Sun Temple.', hero: 'gigi', levels: loopingJungle, P: PJ, signs: JSIGNS, art: next => <JungleMapArt full={road(PJ)} done={road(PJ.slice(0, next + 1))} /> },
+  { id: 'decision-jungle', track: 'creators', n: 3, name: 'Decision Jungle', blurb: 'Help Milo the Monkey run his smoothie stand: decide what each customer gets.', hero: 'milo', levels: decisionJungle, P: PD, signs: DSIGNS, art: next => <JungleMapArt sunset full={road(PD)} done={road(PD.slice(0, next + 1))} /> },
+  { id: 'function-factory', track: 'creators', n: 4, name: 'Function Factory', blurb: 'Help Fix the Fox build toys with functions: one def, many toys.', hero: 'fix', levels: functionFactory, P: PF, signs: FSIGNS, art: next => <JungleMapArt factory full={road(PF)} done={road(PF.slice(0, next + 1))} /> },
+  { id: 'treasure-grove', track: 'creators', n: 5, name: 'Treasure Grove', blurb: 'Hunt for treasure with Nova the Squirrel, using lists and words.', hero: 'nova', levels: treasureGrove, P: PT, signs: TSIGNS, art: next => <JungleMapArt autumn full={road(PT)} done={road(PT.slice(0, next + 1))} /> },
+  { id: 'game-lab', track: 'creators', n: 6, name: 'Game Lab', blurb: 'Build arcade games with Pip the Parrot, then write tests that catch the bugs.', hero: 'pip', levels: gameLab, P: PG, signs: GSIGNS, art: next => <JungleMapArt neon full={road(PG)} done={road(PG.slice(0, next + 1))} /> },
 ];
 const ALL = PLAY.flatMap(w => w.levels);
 /** On a local preview, every built world is open so it can be tried without finishing the one before. */
 const PREVIEW = typeof location !== 'undefined' && ['localhost', '127.0.0.1'].includes(location.hostname);
-const worldOpen = (save: AdventureSave, wi: number) => wi === 0 || PREVIEW || levelRecord(save, PLAY[wi - 1].levels[PLAY[wi - 1].levels.length - 1].id).complete;
+/** A world opens when it is the first of its track, or the world before it in the same track is finished. */
+const worldOpen = (save: AdventureSave, wi: number) => {
+  const same = PLAY.filter(w => w.track === PLAY[wi].track), k = same.indexOf(PLAY[wi]);
+  return k === 0 || PREVIEW || levelRecord(save, same[k - 1].levels[same[k - 1].levels.length - 1].id).complete;
+};
+const TRACK_KEY = 'kodearcade-adventure-track';
+const lastTrack = (): TrackId | null => { try { const t = localStorage.getItem(TRACK_KEY); return TRACKS.some(x => x.id === t) ? t as TrackId : null; } catch { return null; } };
+const rememberTrack = (t: TrackId) => { try { localStorage.setItem(TRACK_KEY, t); } catch { /* remembered for this visit only */ } };
 const worldDone = (save: AdventureSave, w: PlayWorld) => w.levels.every(l => levelRecord(save, l.id).complete);
-const WORLDS = [
-  { name: 'Robot City', idea: 'step · turn · turnTo · distanceTo', open: true, sky: '#2a1f78', ground: '#9de3cc', front: '#4cc79f', sun: '#f6c445' },
-  { name: 'Looping Jungle', idea: 'for loops', open: false, sky: '#bfe8a6', ground: '#4f9e4a', front: '#2d6e34', sun: '#ffe28c' },
-  { name: 'Decision Jungle', idea: 'if · elif · else', open: false, sky: '#f9b68a', ground: '#e57a4f', front: '#b8502c', sun: '#fff3c4' },
-  { name: 'Function Factory', idea: 'def · parameters · return', open: false, sky: '#c9d3f2', ground: '#7b86b8', front: '#4f5a8e', sun: '#f26b5e' },
-  { name: 'Treasure Grove', idea: 'lists · strings', open: false, sky: '#ffe6a8', ground: '#d9a441', front: '#9b6a1c', sun: '#fff' },
-  { name: 'Game Lab', idea: 'state · objects · testing', open: false, sky: '#1d2a5e', ground: '#5b6fd6', front: '#3a47a0', sun: '#5fe3d0' },
+/** World cards shown under each track's map, including worlds still to come. */
+const WORLDS: { track: TrackId; name: string; idea: string; open: boolean; sky: string; ground: string; front: string; sun: string }[] = [
+  { track: 'creators', name: 'Robot City', idea: 'step · turn · turnTo · distanceTo', open: true, sky: '#2a1f78', ground: '#9de3cc', front: '#4cc79f', sun: '#f6c445' },
+  { track: 'creators', name: 'Looping Jungle', idea: 'for loops', open: false, sky: '#bfe8a6', ground: '#4f9e4a', front: '#2d6e34', sun: '#ffe28c' },
+  { track: 'creators', name: 'Decision Jungle', idea: 'if · elif · else', open: false, sky: '#f9b68a', ground: '#e57a4f', front: '#b8502c', sun: '#fff3c4' },
+  { track: 'creators', name: 'Function Factory', idea: 'def · parameters · return', open: false, sky: '#c9d3f2', ground: '#7b86b8', front: '#4f5a8e', sun: '#f26b5e' },
+  { track: 'creators', name: 'Treasure Grove', idea: 'lists · strings', open: false, sky: '#ffe6a8', ground: '#d9a441', front: '#9b6a1c', sun: '#fff' },
+  { track: 'creators', name: 'Game Lab', idea: 'state · objects · testing', open: false, sky: '#1d2a5e', ground: '#5b6fd6', front: '#3a47a0', sun: '#5fe3d0' },
 ];
 const LOCK = <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2" /><path d="M8 11V7a4 4 0 018 0v4" /></svg>;
 const plain = (text: string) => text.replace(/`/g, '');
@@ -126,7 +135,7 @@ export default function AdventureApp() {
   useEffect(() => { window.scrollTo(0, 0); }, [levelId]);
   const mapScroll = useRef<HTMLDivElement>(null);
   const go = (id?: string) => { location.hash = id ? `#/adventure/${id}` : '#/adventure'; };
-  const goWorld = (w: PlayWorld) => { location.hash = `#/adventure/world/${w.id}`; };
+  const goWorld = (w: PlayWorld) => { rememberTrack(w.track); location.hash = `#/adventure/world/${w.id}`; };
 
   const wi = PLAY.findIndex(w => w.levels.some(l => l.id === levelId));
   if (wi >= 0 && worldOpen(save, wi)) {
@@ -149,15 +158,25 @@ export default function AdventureApp() {
     }
   }
 
-  // Which world's map to show: the one asked for, else the first open world still in progress.
+  // The front door: choose a track. A track's map opens at the world asked for, else its first open world still in progress.
+  const askedTrack = TRACKS.find(t => levelId === `track/${t.id}`)?.id;
   const asked = PLAY.findIndex((w, i) => levelId === `world/${w.id}` && worldOpen(save, i));
-  const current = asked >= 0 ? asked : Math.max(0, PLAY.findIndex((w, i) => worldOpen(save, i) && !worldDone(save, w)));
+  if (asked < 0 && !askedTrack) {
+    const progress = Object.fromEntries(TRACKS.map(t => { const ws = PLAY.filter(w => w.track === t.id), ls = ws.flatMap(w => w.levels); return [t.id, { done: ls.filter(l => levelRecord(save, l.id).complete).length, total: ls.length, worlds: ws.length }]; })) as Record<TrackId, { done: number; total: number; worlds: number }>;
+    return <TrackPicker progress={progress} last={lastTrack()} faces={{ little: <ByteFace mood="happy" className="adv-track-face" />, explorers: <FixFace className="adv-track-face adv-track-sprite" />, creators: <PipFace className="adv-track-face adv-track-sprite" /> }}
+      onPick={t => { rememberTrack(t); location.hash = `#/adventure/track/${t}`; }} />;
+  }
+  const trackId: TrackId = asked >= 0 ? PLAY[asked].track : askedTrack!;
+  const track = TRACKS.find(t => t.id === trackId)!;
+  const inTrack = PLAY.map((w, i) => [w, i] as const).filter(([w]) => w.track === trackId);
+  if (!inTrack.length) { location.hash = '#/adventure'; return null; }
+  const current = asked >= 0 ? asked : (inTrack.find(([w, i]) => worldOpen(save, i) && !worldDone(save, w)) ?? inTrack[0])[1];
   const world = PLAY[current], levels = world.levels, P_ = world.P;
 
   const stars = worldStars(levels, save);
   const next = nextStop(levels, save);
   const nextLevel = levels[next];
-  const seen = new Set([...PLAY.slice(0, current).flatMap(w => w.levels), ...levels.slice(0, next)].flatMap(l => l.commands));
+  const seen = new Set([...PLAY.slice(0, current).filter(w => w.track === trackId).flatMap(w => w.levels), ...levels.slice(0, next)].flatMap(l => l.commands));
   const newWord = nextLevel.commands.find(c => !seen.has(c));
   // On narrow screens the island scrolls sideways: open it centred on Byte's next stop.
   const centreOnNext = (el: HTMLDivElement | null) => {
@@ -166,8 +185,8 @@ export default function AdventureApp() {
   };
   return <div className="adv-map-page">
     <header className="adv-bar">
-      <a className="adv-bar-button" href="#/learn"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6" /></svg>Courses</a>
-      <div className="adv-bar-title"><span className="adv-eyebrow">Adventure · Code Creators</span><h1>Journey map</h1></div>
+      <a className="adv-bar-button" href="#/adventure"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6" /></svg>Adventures</a>
+      <div className="adv-bar-title"><span className="adv-eyebrow">Adventure · {track.name}</span><h1>Journey map</h1></div>
       <span className="adv-pill adv-pill-first" aria-label={`${stars.done} of ${levels.length} stops finished`}><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2L4 14h7l-1 8 9-12h-7z" fill="#f6c445" /></svg>{stars.done} / {levels.length}</span>
       <span className="adv-pill" aria-label={`${stars.earned} stars earned`}><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l3 6.5 7 .8-5.2 4.8 1.5 7L12 17.6 5.7 21l1.5-7L2 9.3l7-.8z" fill="#f6c445" /></svg>{stars.earned}</span>
     </header>
@@ -208,7 +227,7 @@ export default function AdventureApp() {
     </section>
     <section className="adv-worlds" aria-label="Worlds">
       <div className="adv-worlds-head"><h2>Your worlds</h2><span>Each world teaches one new idea.</span></div>
-      <ul>{WORLDS.map(w => {
+      <ul>{WORLDS.filter(w => w.track === trackId).map(w => {
         const pi = PLAY.findIndex(x => x.name === w.name), open = pi >= 0 && worldOpen(save, pi), here = pi === current;
         const art = <svg viewBox="0 0 300 110" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="300" height="110" fill={w.sky} /><path d="M0 80 Q75 50 150 72 T300 64 V110 H0z" fill={w.ground} /><path d="M0 96 Q90 78 170 92 T300 88 V110 H0z" fill={w.front} /><circle cx="248" cy="30" r="14" fill={w.sun} /></svg>;
         const body = <div className="adv-world-body"><div className="adv-world-name"><strong>{w.name}</strong><em>{here ? 'Playing' : open ? (worldDone(save, PLAY[pi]) ? 'Finished' : 'Open') : pi >= 0 ? 'Locked' : 'Coming soon'}</em></div><span>{w.idea}</span></div>;

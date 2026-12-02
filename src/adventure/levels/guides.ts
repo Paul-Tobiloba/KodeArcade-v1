@@ -14,7 +14,7 @@ export function outline(solution: string): string {
 export const GUIDES: Record<string, Guide> = {
   /* ---------- Robot City (Byte) ---------- */
   'rc-01': {
-    steps: ['Find the bolt and the dock. They are straight ahead of Byte.', 'Use the ruler to see how many steps it is to the dock.', 'Write `step` and that number, then press Run.'],
+    steps: ['Find the bolt and the dock. They are straight ahead of Byte.', 'The ruler shows the steps to the bolt. The dock is 18 steps past the bolt.', 'Add them together, write `step` and that number, then press Run.'],
     example: { code: 'step 10', says: 'Byte walks 10 steps forward. Change the number to walk further.' },
     hint2: 'The ruler shows the steps to the next target. Byte passes the bolt on the way, so measure all the way to the dock: it is more than 30.',
   },
