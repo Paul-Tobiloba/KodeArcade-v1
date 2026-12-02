@@ -30,13 +30,17 @@ export const TRAY: Record<Command, { insert: string; label: string; help: string
   return: { insert: 'return ', label: 'return', help: 'Sends a value back from a function, and stops the function.', example: 'return n * 2' },
   place: { insert: 'place body', label: 'place', help: 'Puts one part on the toy: body, wheel, wing, gear or light.', example: 'place wheel' },
   paint: { insert: 'paint red', label: 'paint', help: 'Paints the toy: red, blue, yellow or green.', example: 'paint color' },
+  dig: { insert: 'dig 0', label: 'dig', help: 'Nova digs in a hole and takes what is there. Holes are numbered from 0.', example: 'dig 2' },
+  say: { insert: 'say ', label: 'say', help: 'Nova tells the owl an answer: a number, a word or a list.', example: 'say count' },
+  set: { insert: 'count = 0', label: '=', help: 'Makes a variable: a name that holds a value you can change.', example: 'count = count + 1' },
+  append: { insert: 'found.append(i)', label: 'append', help: 'Adds one more value to the end of a list.', example: 'gems.append(i)' },
   pack: { insert: 'pack', label: 'pack', help: 'Boxes the finished toy and sends it down the belt.', example: 'pack' },
 };
 
 /** Turns `code` in a teaching note into real code spans. */
 export const withCode = (text: string): ReactNode[] => text.split('`').map((part, i) => i % 2 ? <code key={i} className="adv-inline-code">{part}</code> : part);
-const KEYWORDS = new Set(['for', 'in', 'range', 'if', 'elif', 'else', 'while', 'and', 'or', 'not', 'True', 'False', 'def', 'return']);
-const COMMANDS = new Set(['step', 'turn', 'turnTo', 'distanceTo', 'walk', 'jump', 'climb', 'plank', 'pick', 'drop', 'add', 'serve', 'place', 'paint', 'pack']);
+const KEYWORDS = new Set(['for', 'in', 'range', 'if', 'elif', 'else', 'while', 'and', 'or', 'not', 'True', 'False', 'def', 'return', 'len', 'append']);
+const COMMANDS = new Set(['step', 'turn', 'turnTo', 'distanceTo', 'walk', 'jump', 'climb', 'plank', 'pick', 'drop', 'add', 'serve', 'place', 'paint', 'pack', 'dig', 'say']);
 /** Colours the code the way a real editor does: commands, numbers, directions, object names. */
 function highlight(code: string, names: Set<string>, facts: Set<string>): ReactNode[] {
   const out: ReactNode[] = [], re = /(#.*)|(\d+(?:\.\d+)?)|([A-Za-z_]\w*)|("[^"\n]*"?|'[^'\n]*'?)|([^#\dA-Za-z_"']+)/g;
@@ -56,7 +60,7 @@ export function GigiFace({ className = 'adv-gigi-face' }: { className?: string }
 
 type Props = {
   level: { goal: string; intro: string; hint: string; target: number; kind: StopKind; commands: Command[] };
-  hero: 'byte' | 'gigi' | 'milo' | 'fix';
+  hero: 'byte' | 'gigi' | 'milo' | 'fix' | 'nova';
   names: string[];
   /** Read-only facts the code can check, like `customer`. */
   facts?: string[];

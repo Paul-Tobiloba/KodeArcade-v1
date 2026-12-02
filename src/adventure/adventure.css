@@ -287,3 +287,8 @@
 .adv-sprite-fix { display: block; background: url('/images/worlds/fix.png') 50% 98.85% / 307.2% 204.8% no-repeat; }
 .adv-stage-factory { background: #f1e2c4; }
 .adv-spin-slow { transform-box: fill-box; transform-origin: center; animation: adv-orbit 8s linear infinite; }
+
+/* ---------- Nova's treasure grove (Treasure Grove) ---------- */
+.adv-sprite-nova { display: block; background: url('/images/worlds/nova.png') 50% 98.85% / 307.2% 204.8% no-repeat; }
+.adv-stage-grove { background: #fff6e0; }
+.adv-grove-q { font: 600 17px/1.35 'Segoe UI', sans-serif; color: #4a2c12; }

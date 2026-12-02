@@ -9,7 +9,7 @@ export type ThingKind = 'bolt' | 'dock' | 'crate' | 'cone' | 'tree' | 'pond' | '
 export type Thing = { name: string; kind: ThingKind; x: number; y: number };
 
 export type StopKind = 'level' | 'skill' | 'project';
-export type Command = 'step' | 'turn' | 'turnTo' | 'distanceTo' | 'for' | JungleAction | 'if' | 'elif' | 'else' | 'add' | 'serve' | 'def' | 'return' | 'place' | 'paint' | 'pack';
+export type Command = 'step' | 'turn' | 'turnTo' | 'distanceTo' | 'for' | JungleAction | 'if' | 'elif' | 'else' | 'add' | 'serve' | 'def' | 'return' | 'place' | 'paint' | 'pack' | 'dig' | 'say' | 'set' | 'append';
 /** Gigi's commands in the side-view Looping Jungle. `walk` takes a number; the rest take none. */
 export type JungleAction = 'walk' | 'jump' | 'climb' | 'pick' | 'drop' | 'plank';
 
@@ -125,3 +125,23 @@ export type FactoryEvent =
   | { type: 'paint'; line: number; color: Paint }
   | { type: 'pack'; line: number; i: number; ok: boolean; toy: Toy };
 export type FactoryResult = Omit<RunResult, 'events'> & { events: FactoryEvent[] };
+
+/* ---------- Grove worlds (Treasure Grove) ----------
+ * Nova the Squirrel digs in a row of tree hollows numbered from 0: the list `holes`. The code
+ * runs once for each grove in `rounds`, so it has to work for any grove, not just the first. */
+export type GroveValue = number | string | boolean | GroveValue[];
+export type GroveGoal = { basket?: string[]; ordered?: boolean; say?: GroveValue };
+export type GroveLevel = Omit<Level, 'start' | 'things' | 'water' | 'bridges' | 'boltsNeeded'> & {
+  view: 'grove';
+  /** Each round is one grove: what is in each hole, plus any extra lists the code can read. */
+  rounds: { holes: string[]; wanted?: string[] }[];
+  goal_: (round: { holes: string[]; wanted?: string[] }) => GroveGoal;
+  /** What the owl asks, for levels where Nova must say an answer. */
+  question?: string;
+  requires?: Command[];
+};
+export type GroveEvent =
+  | { type: 'round'; r: number }
+  | { type: 'dig'; line: number; at: number; item: string }
+  | { type: 'say'; line: number; value: GroveValue; ok: boolean };
+export type GroveResult = Omit<RunResult, 'events'> & { events: GroveEvent[] };

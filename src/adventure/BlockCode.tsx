@@ -9,7 +9,7 @@ import type { Command } from './types';
 
 Blockly.setLocale(En as unknown as Record<string, string>);
 let currentNames: string[] = ['dock'];
-const MOVE = '#2f6fd6', ACT = '#e07a1f', LOOP = '#7a3fd1', IF = '#c2407a', FN = '#0f8f80';
+const MOVE = '#2f6fd6', ACT = '#e07a1f', LOOP = '#7a3fd1', IF = '#c2407a', FN = '#0f8f80', VAR = '#b8601a';
 if (!Blockly.Blocks.adv_step) {
   Blockly.defineBlocksWithJsonArray([
     { type: 'adv_step', message0: 'step %1', args0: [{ type: 'field_input', name: 'AMOUNT', text: '10' }], previousStatement: null, nextStatement: null, colour: MOVE, tooltip: 'Moves forward. A negative number walks backwards.' },
@@ -32,6 +32,11 @@ if (!Blockly.Blocks.adv_step) {
     { type: 'adv_def', message0: 'def %1 ( %2 ):', args0: [{ type: 'field_input', name: 'NAME', text: 'car' }, { type: 'field_input', name: 'PARAMS', text: 'color' }], message1: '%1', args1: [{ type: 'input_statement', name: 'DO' }], colour: FN, tooltip: 'Makes your own command. Put it at the top.' },
     { type: 'adv_call', message0: '%1', args0: [{ type: 'field_input', name: 'CALL', text: 'car(red)' }], previousStatement: null, nextStatement: null, colour: FN, tooltip: 'Runs one of your functions.' },
     { type: 'adv_return', message0: 'return %1', args0: [{ type: 'field_input', name: 'VALUE', text: '' }], previousStatement: null, nextStatement: null, colour: FN, tooltip: 'Sends a value back from the function.' },
+    { type: 'adv_dig', message0: 'dig %1', args0: [{ type: 'field_input', name: 'VALUE', text: '0' }], previousStatement: null, nextStatement: null, colour: ACT, tooltip: 'Digs in a hole. Holes are numbered from 0.' },
+    { type: 'adv_say', message0: 'say %1', args0: [{ type: 'field_input', name: 'VALUE', text: 'count' }], previousStatement: null, nextStatement: null, colour: ACT, tooltip: 'Tells the owl an answer.' },
+    { type: 'adv_set', message0: '%1 = %2', args0: [{ type: 'field_input', name: 'NAME', text: 'count' }, { type: 'field_input', name: 'VALUE', text: '0' }], previousStatement: null, nextStatement: null, colour: VAR, tooltip: 'Makes or changes a variable.' },
+    { type: 'adv_append', message0: '%1 .append( %2 )', args0: [{ type: 'field_input', name: 'NAME', text: 'found' }, { type: 'field_input', name: 'VALUE', text: 'i' }], previousStatement: null, nextStatement: null, colour: VAR, tooltip: 'Adds a value to the end of a list.' },
+    { type: 'adv_each', message0: 'for %1 in %2 :', args0: [{ type: 'field_input', name: 'VAR', text: 'item' }, { type: 'field_input', name: 'LIST', text: 'holes' }], message1: '%1', args1: [{ type: 'input_statement', name: 'DO' }], previousStatement: null, nextStatement: null, colour: LOOP, tooltip: 'Repeats once for each thing in a list.' },
     { type: 'adv_drop', message0: 'drop', previousStatement: null, nextStatement: null, colour: ACT, tooltip: 'Drops the fruit into the basket.' },
     { type: 'adv_for', message0: 'for %1 in range( %2 ):', args0: [{ type: 'field_input', name: 'VAR', text: 'i' }, { type: 'field_input', name: 'COUNT', text: '3' }], message1: '%1', args1: [{ type: 'input_statement', name: 'DO' }], previousStatement: null, nextStatement: null, colour: LOOP, tooltip: 'Repeats the blocks inside.' },
   ]);

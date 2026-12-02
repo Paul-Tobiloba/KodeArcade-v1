@@ -68,13 +68,23 @@ function Factory({ x, y }: { x: number; y: number }) {
     <g transform="translate(-50 -64)" className="adv-spin-slow">{[0, 45, 90, 135].map(a => <rect key={a} x="-5" y="-22" width="10" height="44" rx="3" fill="#c7ccd9" transform={`rotate(${a})`} />)}<circle r="14" fill="#c7ccd9" /><circle r="5" fill="#3a3f52" /></g>
   </g>;
 }
-export function JungleMapArt({ full, done, sunset = false, factory = false }: { full: string; done: string; sunset?: boolean; factory?: boolean }) {
+/** Nova's great oak with its treasure chest, the end of Treasure Grove. */
+function Oak({ x, y }: { x: number; y: number }) {
+  return <g transform={`translate(${x} ${y})`}>
+    <circle className="adv-glow" r="96" fill="#f6c445" opacity=".3" />
+    <ellipse cx="8" cy="66" rx="90" ry="16" fill="#0d2e1b" opacity=".35" />
+    <path d="M-16 64C-12 20 -18 -10 -10 -30H10C18 -10 12 20 16 64z" fill="#8a5a2b" stroke="#4a2c12" strokeWidth="3" />
+    <circle cy="-60" r="62" fill="#e2865c" /><circle cx="-40" cy="-40" r="36" fill="#f6a33c" /><circle cx="40" cy="-46" r="34" fill="#f6c445" /><circle cx="-10" cy="-92" r="26" fill="#ffd27a" />
+    <g transform="translate(0 44)"><rect x="-26" y="-18" width="52" height="34" rx="6" fill="#c98a4a" stroke="#5c331a" strokeWidth="3" /><rect x="-6" y="-10" width="12" height="12" rx="2" fill="#f6c445" /></g>
+  </g>;
+}
+export function JungleMapArt({ full, done, sunset = false, factory = false, autumn = false }: { full: string; done: string; sunset?: boolean; factory?: boolean; autumn?: boolean }) {
   return <svg className="adv-map-art" viewBox="0 0 1440 780" aria-hidden="true">
     <defs><pattern id="adv-jmap-grass" width="60" height="60" patternUnits="userSpaceOnUse"><circle cx="12" cy="14" r="2.5" fill="#8fd16a" /><circle cx="42" cy="40" r="2" fill="#8fd16a" /><path d="M30 20l3-6 3 6" stroke="#6fb84e" strokeWidth="2" fill="none" /></pattern></defs>
-    <rect width="1440" height="780" fill={factory ? '#1d2742' : sunset ? '#3d1f3a' : '#123d27'} />
+    <rect width="1440" height="780" fill={autumn ? '#3a2414' : factory ? '#1d2742' : sunset ? '#3d1f3a' : '#123d27'} />
     {scatter(34, 4, [-40, -40, 1520, 860]).map(([x, y, r], k) => <Canopy key={`e${k}`} x={x} y={y} r={50 + r * 30} tone={k} />)}
     <path d={MAP_LAND} fill="#1d5a32" transform="translate(0 20)" />
-    <path d={MAP_LAND} fill={factory ? '#b9c9a8' : sunset ? '#c9d86a' : '#7cc35e'} /><path d={MAP_LAND} fill="url(#adv-jmap-grass)" />
+    <path d={MAP_LAND} fill={autumn ? '#e8c27a' : factory ? '#b9c9a8' : sunset ? '#c9d86a' : '#7cc35e'} /><path d={MAP_LAND} fill="url(#adv-jmap-grass)" />
     <ellipse cx="1060" cy="170" rx="220" ry="96" fill="#93d06e" /><ellipse cx="420" cy="420" rx="200" ry="80" fill="#6fb84e" opacity=".6" />
     {/* Echo Falls: a cliff, a waterfall and its pool */}
     <path d="M140 70 Q230 30 320 80 L300 150 Q230 130 160 150z" fill="#8f8f80" stroke="#5c5c50" strokeWidth="4" />
@@ -92,6 +102,6 @@ export function JungleMapArt({ full, done, sunset = false, factory = false }: { 
     <path d={full} fill="none" stroke="#e9d3a0" strokeWidth="46" strokeLinecap="round" strokeLinejoin="round" />
     <path d={full} fill="none" stroke="#c9ad74" strokeWidth="3" strokeDasharray="10 14" strokeLinecap="round" />
     {done && <path d={done} fill="none" stroke="#0f9f8f" strokeWidth="10" strokeLinecap="round" strokeLinejoin="round" />}
-    {factory ? <Factory x={1230} y={170} /> : sunset ? <Hut x={1230} y={170} /> : <Temple x={1230} y={170} />}
+    {autumn ? <Oak x={1230} y={170} /> : factory ? <Factory x={1230} y={170} /> : sunset ? <Hut x={1230} y={170} /> : <Temple x={1230} y={170} />}
   </svg>;
 }

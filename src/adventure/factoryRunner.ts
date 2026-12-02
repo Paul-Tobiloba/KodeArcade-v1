@@ -86,6 +86,7 @@ export function runFactory(level: FactoryLevel, source: string): FactoryResult {
         case 'call': call(s.name, s.args.map(a => value(a, vars, s.line)), s.line); break;
         case 'return': throw new Return(s.value ? value(s.value, vars, s.line) : undefined);
         case 'put': {
+          if (s.verb === 'dig' || s.verb === 'say') fail(`Line ${s.line}: ${s.verb} isn't used in the workshop.`, s.line);
           const v = value(s.value, vars, s.line);
           if (s.verb === 'place') {
             if (!PARTS.includes(v as Part)) fail(`Line ${s.line}: ${String(v)} isn't a part. Parts are ${PARTS.join(', ')}.`, s.line);

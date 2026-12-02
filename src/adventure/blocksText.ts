@@ -27,6 +27,9 @@ export function textToBlocks(code: string, names: string[], allowed: Command[], 
       case 'act': return { type: ACT_BLOCK[s.act] };
       case 'add': return { type: 'adv_add', fields: { ITEM: s.item } };
       case 'put': return { type: `adv_${s.verb}`, fields: { VALUE: after(s, s.verb) } };
+      case 'set': return { type: 'adv_set', fields: { NAME: s.name, VALUE: src[s.line - 1].split('#')[0].trim().replace(/^[A-Za-z_]\w*\s*=\s*/, '') } };
+      case 'append': return { type: 'adv_append', fields: { NAME: s.name, VALUE: /\.append\s*\((.*)\)\s*$/.exec(src[s.line - 1].split('#')[0])?.[1].trim() ?? '' } };
+      case 'each': { const b = chain(s.body); return { type: 'adv_each', fields: { VAR: s.name, LIST: /\bin\s+(.+?)\s*:\s*$/.exec(src[s.line - 1].split('#')[0])?.[1].trim() ?? '' }, ...(b ? { inputs: { DO: { block: b } } } : {}) }; }
       case 'call': return { type: 'adv_call', fields: { CALL: src[s.line - 1].split('#')[0].trim() } };
       case 'return': return { type: 'adv_return', fields: { VALUE: after(s, 'return') } };
       case 'def': { const b = chain(s.body); return { type: 'adv_def', fields: { NAME: s.name, PARAMS: s.params.join(', ') }, ...(b ? { inputs: { DO: { block: b } } } : {}) }; }
@@ -68,6 +71,16 @@ export function blocksToText(state: WorkspaceState | { blocks?: { blocks?: Block
         case 'adv_add': emit(`${indent}add ${val('ITEM', 'banana')}`, cur.id); break;
         case 'adv_place': emit(`${indent}place ${val('VALUE', 'body')}`, cur.id); break;
         case 'adv_paint': emit(`${indent}paint ${val('VALUE', 'red')}`, cur.id); break;
+        case 'adv_dig': emit(`${indent}dig ${val('VALUE', '0')}`, cur.id); break;
+        case 'adv_say': emit(`${indent}say ${val('VALUE', '0')}`, cur.id); break;
+        case 'adv_set': emit(`${indent}${val('NAME', 'count')} = ${val('VALUE', '0')}`, cur.id); break;
+        case 'adv_append': emit(`${indent}${val('NAME', 'found')}.append(${val('VALUE', 'i')})`, cur.id); break;
+        case 'adv_each': {
+          emit(`${indent}for ${val('VAR', 'item')} in ${val('LIST', 'holes')}:`, cur.id);
+          if (cur.inputs?.DO?.block) walk(cur.inputs.DO.block, `${indent}    `);
+          else emit(`${indent}    # add blocks inside the loop`);
+          break;
+        }
         case 'adv_call': emit(`${indent}${val('CALL', 'car()')}`, cur.id); break;
         case 'adv_return': emit(`${indent}return${(f.VALUE ?? '').toString().trim() ? ` ${f.VALUE.toString().trim()}` : ''}`, cur.id); break;
         case 'adv_def': {
@@ -114,6 +127,11 @@ export function toolboxFor(allowed: Command[], names: string[]): { kind: 'block'
   if (has('place')) for (const part of ['body', 'wheel', 'wing', 'gear', 'light']) out.push({ kind: 'block', type: 'adv_place', fields: { VALUE: part } });
   if (has('paint')) out.push({ kind: 'block', type: 'adv_paint', fields: { VALUE: 'red' } }, { kind: 'block', type: 'adv_paint', fields: { VALUE: 'color' } });
   if (has('pack')) out.push({ kind: 'block', type: 'adv_pack' });
+  if (has('dig')) out.push({ kind: 'block', type: 'adv_dig', fields: { VALUE: 'i' } });
+  if (has('say')) out.push({ kind: 'block', type: 'adv_say', fields: { VALUE: 'count' } });
+  if (has('set')) out.push({ kind: 'block', type: 'adv_set', fields: { NAME: 'count', VALUE: '0' } }, { kind: 'block', type: 'adv_set', fields: { NAME: 'count', VALUE: 'count + 1' } });
+  if (has('append')) out.push({ kind: 'block', type: 'adv_set', fields: { NAME: 'found', VALUE: '[]' } }, { kind: 'block', type: 'adv_append', fields: { NAME: 'found', VALUE: 'i' } });
+  if (has('for') && has('dig')) out.push({ kind: 'block', type: 'adv_each', fields: { VAR: 'item', LIST: 'holes' } });
   if (has('def')) out.push({ kind: 'block', type: 'adv_def', fields: { NAME: 'car', PARAMS: 'color' } }, { kind: 'block', type: 'adv_call', fields: { CALL: 'car(red)' } });
   if (has('return')) out.push({ kind: 'block', type: 'adv_return', fields: { VALUE: 'n * 2' } });
   if (has('if')) out.push({ kind: 'block', type: 'adv_if', fields: { COND: 'customer == "monkey"' } });
