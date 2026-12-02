@@ -176,7 +176,7 @@ export type ArcadeResult = Omit<RunResult, 'events'> & { events: ArcadeEvent[] }
  * A row of tiles seen from the side; each tile has a height. The child builds a program from
  * arrow tiles: step right or left (down any height, never up), or jump up-right / up-left
  * (one level up, or along, or down). Collect every bolt and finish on the charger. */
-export type Arrow = 'R' | 'L' | 'UR' | 'UL';
+export type Arrow = 'R' | 'L' | 'UR' | 'UL' | 'U' | 'D';
 export type TileLevel = Omit<Level, 'start' | 'things' | 'water' | 'bridges' | 'boltsNeeded' | 'solution' | 'starter'> & {
   view: 'tiles';
   heights: number[];
@@ -188,5 +188,14 @@ export type TileLevel = Omit<Level, 'start' | 'things' | 'water' | 'bridges' | '
   /** Kept for the shared level shape; tile programs start empty. */
   starter: '';
 };
-export type TileEvent = { i: number; arrow: Arrow; from: number; to: number; ok: boolean; got: number[]; why?: 'high' | 'edge' };
+export type TileEvent = { i: number; arrow: Arrow; from: number; to: number; ok: boolean; got: number[]; why?: 'high' | 'edge' | 'rock' };
+/** Little Coders grid worlds (Compass Canyon): move one square up, down, left or right. */
+export type GridLevel = Omit<TileLevel, 'view' | 'heights' | 'start' | 'bolts' | 'dock'> & {
+  view: 'grid';
+  w: number; h: number;
+  /** Cells are numbered y * w + x, from the top-left. */
+  start: number; rocks: number[]; carrots: number[]; basket: number;
+};
+/** Everything a Little Coders arrow screen needs from a level, whatever its board. */
+export type KidLevel = TileLevel | GridLevel;
 export type TileResult = Omit<RunResult, 'events'> & { events: TileEvent[] };

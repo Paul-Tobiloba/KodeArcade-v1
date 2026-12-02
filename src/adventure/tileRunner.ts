@@ -4,7 +4,7 @@ import { starsFor } from './runner';
 import type { Arrow, TileEvent, TileLevel, TileResult } from './types';
 
 export const MAX_SLOTS = 10;
-export const ARROW_WORDS: Record<Arrow, string> = { R: 'step right', L: 'step left', UR: 'jump up right', UL: 'jump up left' };
+export const ARROW_WORDS: Record<Arrow, string> = { R: 'step right', L: 'step left', UR: 'jump up right', UL: 'jump up left', U: 'move up', D: 'move down' };
 
 export function runTiles(level: TileLevel, program: Arrow[]): TileResult {
   const events: TileEvent[] = [], got: number[] = [];

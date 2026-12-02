@@ -334,6 +334,44 @@ export const GUIDES: Record<string, Guide> = {
     hint2: '→ ↗ ↗ → → → ↗ ↗',
   },
 
+  /* ---------- Little Coders · Compass Canyon (Dash) ---------- */
+  'cc-01': {
+    steps: ['Find the carrot basket.', 'Tap → once for each square Dash must hop.', 'Press Play!'],
+    example: { code: '→ →', says: 'Each → arrow moves Dash one square to the right.' },
+    hint2: 'Tap → three times, then press Play.',
+  },
+  'cc-02': {
+    steps: ['The basket is above Dash.', 'Use the ↑ arrow to hop up.', 'Count the squares, then press Play!'],
+    example: { code: '↑', says: 'The ↑ arrow moves Dash one square up.' },
+    hint2: 'Tap ↑ three times.',
+  },
+  'cc-03': {
+    steps: ['The basket is below Dash.', 'Use the ↓ arrow to hop down.', 'Count the squares, then press Play!'],
+    example: { code: '↓', says: 'The ↓ arrow moves Dash one square down.' },
+    hint2: 'Tap ↓ three times.',
+  },
+  'cc-04': {
+    steps: ['First hop → to the carrot.', 'Then turn the corner with ↓.', 'Keep going ↓ to the basket.'],
+    hint2: 'Tap → → → then ↓ ↓.',
+  },
+  'cc-05': {
+    steps: ['The basket is on the left, so use ←.', 'Hop ← all the way to the corner.', 'Then hop ↓ down to the basket.'],
+    example: { code: '←', says: 'The ← arrow moves Dash one square to the left.' },
+    hint2: 'Tap ← four times, then ↓ two times.',
+  },
+  'cc-06': {
+    steps: ['Dash cannot hop through a rock.', 'Go ↑ above the rock and → along the top.', 'Then hop ↓ back down and → to the basket.'],
+    hint2: 'Tap → ↑ → → ↓ →.',
+  },
+  'cc-07': {
+    steps: ['The carrots go up like stairs.', 'Each stair is ↑ then →.', 'After the last carrot, hop → to the basket.'],
+    hint2: 'Tap ↑ → ↑ → ↑ → →.',
+  },
+  'cc-08': {
+    steps: ['Look for the path between the rocks.', 'Go ↑ up first, all the way to the carrot.', 'Then follow the carrots → and ↑ to the basket.'],
+    hint2: 'Tap ↑ ↑ ↑ → → ↑ → → →.',
+  },
+
   /* ---------- Game Lab (Pip) ---------- */
   'gl-01': {
     steps: ['The arcade runs `on_key(key)` every time a key is pressed.', 'Inside it, check `if key == "space":`.', 'Only then add 1: `game.score += 1`.'],

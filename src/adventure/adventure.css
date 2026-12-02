@@ -401,3 +401,7 @@
 .adv-kid-example .adv-hint-plan span { width: 52px; height: 52px; }
 @media (max-width: 980px) { .adv-kid { border-left: 0; border-top: 1px solid #c9d2e3; } .adv-stage-tiles { aspect-ratio: 16 / 10; } }
 @media (max-width: 520px) { .adv-arrow { width: 70px; height: 70px; } .adv-kid-goal p { font-size: 18px; } }
+
+/* Compass Canyon */
+.adv-sprite-dash { display: block; background: url('/images/worlds/dash.png') 50% 98.85% / 307.2% 204.8% no-repeat; }
+.adv-kid-goal .adv-gigi-face { width: 84px; height: 84px; }

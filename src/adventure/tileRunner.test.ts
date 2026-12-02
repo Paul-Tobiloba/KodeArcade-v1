@@ -35,3 +35,28 @@ describe('Little Coders: Robot City Hops', () => {
     expect(r.stars).toBe(3);
   });
 });
+
+import { compassCanyon } from './levels/compassCanyon';
+import { runGrid } from './gridRunner';
+const cc = (id: string) => compassCanyon.find(l => l.id === id)!;
+describe('Little Coders: Compass Canyon', () => {
+  it('has 8 stops ending in a challenge, with ids of their own', () => {
+    expect(compassCanyon.map(l => l.stop)).toEqual([1, 2, 3, 4, 5, 6, 7, 8]);
+    expect(compassCanyon[7].kind).toBe('skill');
+    const ids = new Set(littleRobotCity.map(l => l.id));
+    expect(compassCanyon.every(l => !ids.has(l.id))).toBe(true);
+  });
+  for (const l of compassCanyon) {
+    it(`${l.id} ${l.title}: the solution fits the bar, uses offered arrows, and wins with 5 stars`, () => {
+      expect(l.solution.length).toBeLessThanOrEqual(MAX_SLOTS);
+      expect(l.solution.every(a => l.arrows.includes(a))).toBe(true);
+      expect(runGrid(l, l.solution).stars).toBe(5);
+      expect([l.start, l.basket, ...l.carrots].some(n => l.rocks.includes(n))).toBe(false);
+    });
+  }
+  it('rocks and edges stop Dash with a friendly tip', () => {
+    expect(runGrid(cc('cc-06'), ['R', 'R']).message).toContain('rock');
+    expect(runGrid(cc('cc-01'), ['U', 'U']).message).toContain('edge');
+    expect(runGrid(cc('cc-04'), ['R', 'R', 'R']).message).toContain('basket');
+  });
+});
