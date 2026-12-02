@@ -9,7 +9,7 @@ import type { Command } from './types';
 
 Blockly.setLocale(En as unknown as Record<string, string>);
 let currentNames: string[] = ['dock'];
-const MOVE = '#2f6fd6', ACT = '#e07a1f', LOOP = '#7a3fd1';
+const MOVE = '#2f6fd6', ACT = '#e07a1f', LOOP = '#7a3fd1', IF = '#c2407a';
 if (!Blockly.Blocks.adv_step) {
   Blockly.defineBlocksWithJsonArray([
     { type: 'adv_step', message0: 'step %1', args0: [{ type: 'field_input', name: 'AMOUNT', text: '10' }], previousStatement: null, nextStatement: null, colour: MOVE, tooltip: 'Moves forward. A negative number walks backwards.' },
@@ -21,9 +21,19 @@ if (!Blockly.Blocks.adv_step) {
     { type: 'adv_climb', message0: 'climb', previousStatement: null, nextStatement: null, colour: ACT, tooltip: 'Climbs the vine on the wall ahead.' },
     { type: 'adv_plank', message0: 'plank', previousStatement: null, nextStatement: null, colour: ACT, tooltip: 'Lays a plank over the river ahead.' },
     { type: 'adv_pick', message0: 'pick', previousStatement: null, nextStatement: null, colour: ACT, tooltip: 'Picks one fruit from the tree.' },
+    { type: 'adv_serve', message0: 'serve', previousStatement: null, nextStatement: null, colour: ACT, tooltip: 'Blends and serves the smoothie.' },
+    { type: 'adv_add', message0: 'add %1', args0: [{ type: 'input_dummy', name: 'SLOT' }], previousStatement: null, nextStatement: null, colour: ACT, tooltip: 'Adds one fruit to the smoothie.' },
+    { type: 'adv_if', message0: 'if %1 :', args0: [{ type: 'field_input', name: 'COND', text: 'customer == "monkey"' }], message1: '%1', args1: [{ type: 'input_statement', name: 'DO' }], previousStatement: null, nextStatement: null, colour: IF, tooltip: 'Runs the blocks inside when the check is true.' },
+    { type: 'adv_elif', message0: 'elif %1 :', args0: [{ type: 'field_input', name: 'COND', text: 'customer == "rabbit"' }], message1: '%1', args1: [{ type: 'input_statement', name: 'DO' }], previousStatement: null, nextStatement: null, colour: IF, tooltip: 'Another check, tried when the ones above were false. Put it right under an if.' },
+    { type: 'adv_else', message0: 'else:', message1: '%1', args1: [{ type: 'input_statement', name: 'DO' }], previousStatement: null, nextStatement: null, colour: IF, tooltip: 'Runs when none of the checks above were true. Put it right under an if or elif.' },
     { type: 'adv_drop', message0: 'drop', previousStatement: null, nextStatement: null, colour: ACT, tooltip: 'Drops the fruit into the basket.' },
     { type: 'adv_for', message0: 'for %1 in range( %2 ):', args0: [{ type: 'field_input', name: 'VAR', text: 'i' }, { type: 'field_input', name: 'COUNT', text: '3' }], message1: '%1', args1: [{ type: 'input_statement', name: 'DO' }], previousStatement: null, nextStatement: null, colour: LOOP, tooltip: 'Repeats the blocks inside.' },
   ]);
+  // add's fruit list depends on the level, like turnTo's object list, so both dropdowns are added in code.
+  Blockly.Blocks.adv_add.init = function (this: Blockly.Block) {
+    this.appendDummyInput().appendField('add').appendField(new Blockly.FieldDropdown(() => currentNames.map(n => [n, n] as [string, string])), 'ITEM');
+    this.setPreviousStatement(true); this.setNextStatement(true); this.setColour(ACT); this.setTooltip('Adds one fruit to the smoothie.');
+  };
   // turnTo's object list depends on the level, so its dropdown is added in code.
   Blockly.Blocks.adv_turnto.init = function (this: Blockly.Block) {
     this.appendDummyInput().appendField('turnTo').appendField(new Blockly.FieldDropdown(() => currentNames.map(n => [n, n] as [string, string])), 'TARGET');
@@ -32,18 +42,18 @@ if (!Blockly.Blocks.adv_step) {
 }
 const theme = Blockly.Theme.defineTheme('adventure', { name: 'adventure', base: Blockly.Themes.Classic, componentStyles: { workspaceBackgroundColour: '#ffffff', flyoutBackgroundColour: '#f5f7fb', flyoutOpacity: 1, toolboxBackgroundColour: '#f5f7fb', scrollbarColour: '#c9d2e3' }, fontStyle: { family: "ui-monospace, 'Cascadia Mono', Consolas, monospace", weight: '700', size: 13 } });
 
-type Props = { code: string; allowed: Command[]; names: string[]; readOnly: boolean; line: number | null; onCode: (code: string) => void };
+type Props = { code: string; allowed: Command[]; names: string[]; facts?: string[]; readOnly: boolean; line: number | null; onCode: (code: string) => void };
 
-export default function BlockCode({ code, allowed, names, readOnly, line, onCode }: Props) {
+export default function BlockCode({ code, allowed, names, facts = [], readOnly, line, onCode }: Props) {
   const host = useRef<HTMLDivElement>(null), ws = useRef<Blockly.WorkspaceSvg | null>(null), ids = useRef<(string | undefined)[]>([]);
   const last = useRef(code), change = useRef(onCode);
   change.current = onCode;
   currentNames = names.length ? names : ['dock'];
   useEffect(() => {
     if (!host.current) return;
-    const workspace = Blockly.inject(host.current, { toolbox: { kind: 'flyoutToolbox', contents: toolboxFor(allowed, names) }, theme, renderer: 'geras', media: '/blockly-media/', sounds: false, trashcan: true, maxBlocks: 80, readOnly: false, move: { scrollbars: true, drag: true, wheel: true }, zoom: { controls: true, wheel: false, startScale: .95, minScale: .5, maxScale: 1.6 }, grid: { spacing: 24, length: 2, colour: '#e3e8f2', snap: true } });
+    const workspace = Blockly.inject(host.current, { toolbox: { kind: 'flyoutToolbox', contents: toolboxFor(allowed, names) }, theme, renderer: 'geras', media: '/blockly-media/', sounds: false, trashcan: true, maxBlocks: 80, readOnly: false, move: { scrollbars: true, drag: true, wheel: true }, zoom: { controls: true, wheel: false, startScale: .8, minScale: .5, maxScale: 1.6 }, grid: { spacing: 24, length: 2, colour: '#e3e8f2', snap: true } });
     ws.current = workspace;
-    try { Blockly.serialization.workspaces.load(textToBlocks(code, names, allowed), workspace); } catch { /* The caller only opens Blocks for code that parses. */ }
+    try { Blockly.serialization.workspaces.load(textToBlocks(code, names, allowed, facts), workspace); } catch { /* The caller only opens Blocks for code that parses. */ }
     ids.current = blocksToText(Blockly.serialization.workspaces.save(workspace) as WorkspaceState).ids;
     const publish = (e: Blockly.Events.Abstract) => {
       if (e.isUiEvent || e.type === Blockly.Events.FINISHED_LOADING) return;

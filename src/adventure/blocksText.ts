@@ -7,15 +7,17 @@ import type { Command } from './types';
 export type BlockState = { type: string; id?: string; x?: number; y?: number; fields?: Record<string, string>; inputs?: { DO?: { block: BlockState } }; next?: { block: BlockState } };
 export type WorkspaceState = { blocks: { languageVersion: 0; blocks: BlockState[] } };
 
-const ACT_BLOCK = { jump: 'adv_jump', climb: 'adv_climb', pick: 'adv_pick', drop: 'adv_drop', plank: 'adv_plank' } as const;
+const ACT_BLOCK = { jump: 'adv_jump', climb: 'adv_climb', pick: 'adv_pick', drop: 'adv_drop', plank: 'adv_plank', serve: 'adv_serve' } as const;
 const BLOCK_ACT: Record<string, string> = Object.fromEntries(Object.entries(ACT_BLOCK).map(([a, b]) => [b, a]));
 
 /** Typed code → blocks. Throws the parser's CodeError when the code can't be read, so the caller can say which line to fix. */
-export function textToBlocks(code: string, names: string[], allowed: Command[]): WorkspaceState {
-  const program = parse(code, names, allowed);
+export function textToBlocks(code: string, names: string[], allowed: Command[], facts: string[] = []): WorkspaceState {
+  const program = parse(code, names, allowed, facts);
   const src = code.replace(/\r/g, '').split('\n');
   const after = (s: Stmt, word: string) => src[s.line - 1].split('#')[0].trim().slice(word.length).trim();
-  const one = (s: Stmt): BlockState => {
+  const condAt = (line: number, word: string) => src[line - 1].split('#')[0].trim().slice(word.length).replace(/:\s*$/, '').trim();
+  const one = (s: Stmt): BlockState[] => [single(s)].flat();
+  const single = (s: Stmt): BlockState | BlockState[] => {
     switch (s.k) {
       case 'step': return { type: 'adv_step', fields: { AMOUNT: after(s, 'step') } };
       case 'walk': return { type: 'adv_walk', fields: { AMOUNT: after(s, 'walk') } };
@@ -23,6 +25,14 @@ export function textToBlocks(code: string, names: string[], allowed: Command[]):
       case 'turnBy': return { type: 'adv_turn_by', fields: { AMOUNT: after(s, 'turn') } };
       case 'turnTo': return { type: 'adv_turnto', fields: { TARGET: s.target } };
       case 'act': return { type: ACT_BLOCK[s.act] };
+      case 'add': return { type: 'adv_add', fields: { ITEM: s.item } };
+      case 'if': {
+        const wrap = (type: string, body: Stmt[], fields?: Record<string, string>): BlockState => { const b = chain(body); return { type, ...(fields ? { fields } : {}), ...(b ? { inputs: { DO: { block: b } } } : {}) }; };
+        return [
+          ...s.branches.map((br, i) => wrap(i ? 'adv_elif' : 'adv_if', br.body, { COND: condAt(br.line, i ? 'elif' : 'if') })),
+          ...(s.otherwise ? [wrap('adv_else', s.otherwise.body)] : []),
+        ];
+      }
       case 'for': {
         const count = /range\s*\((.*)\)\s*:\s*$/.exec(src[s.line - 1].split('#')[0])?.[1].trim() ?? '1';
         const body = chain(s.body);
@@ -30,7 +40,7 @@ export function textToBlocks(code: string, names: string[], allowed: Command[]):
       }
     }
   };
-  const chain = (list: Stmt[]): BlockState | undefined => list.reduceRight<BlockState | undefined>((next, s) => ({ ...one(s), ...(next ? { next: { block: next } } : {}) }), undefined);
+  const chain = (list: Stmt[]): BlockState | undefined => list.flatMap(one).reduceRight<BlockState | undefined>((next, b) => ({ ...b, ...(next ? { next: { block: next } } : {}) }), undefined);
   const first = chain(program);
   return { blocks: { languageVersion: 0, blocks: first ? [{ ...first, x: 24, y: 24 }] : [] } };
 }
@@ -48,6 +58,14 @@ export function blocksToText(state: WorkspaceState | { blocks?: { blocks?: Block
         case 'adv_turn': emit(`${indent}turn ${val('DIR', 'right')}`, cur.id); break;
         case 'adv_turn_by': emit(`${indent}turn ${val('AMOUNT', '45')}`, cur.id); break;
         case 'adv_turnto': emit(`${indent}turnTo ${val('TARGET', 'dock')}`, cur.id); break;
+        case 'adv_add': emit(`${indent}add ${val('ITEM', 'banana')}`, cur.id); break;
+        case 'adv_if': case 'adv_elif': case 'adv_else': {
+          const word = cur.type.slice(4);
+          emit(`${indent}${word}${word === 'else' ? '' : ` ${val('COND', 'True')}`}:`, cur.id);
+          if (cur.inputs?.DO?.block) walk(cur.inputs.DO.block, `${indent}    `);
+          else emit(`${indent}    # add blocks inside`);
+          break;
+        }
         case 'adv_for': {
           emit(`${indent}for ${val('VAR', 'i')} in range(${val('COUNT', '3')}):`, cur.id);
           if (cur.inputs?.DO?.block) walk(cur.inputs.DO.block, `${indent}    `);
@@ -74,6 +92,11 @@ export function toolboxFor(allowed: Command[], names: string[]): { kind: 'block'
   if (has('turnTo')) out.push({ kind: 'block', type: 'adv_turnto' });
   if (has('walk')) out.push({ kind: 'block', type: 'adv_walk', fields: { AMOUNT: '1' } });
   for (const a of ['jump', 'climb', 'plank', 'pick', 'drop'] as const) if (has(a)) out.push({ kind: 'block', type: ACT_BLOCK[a] });
+  if (has('add')) for (const item of names) out.push({ kind: 'block', type: 'adv_add', fields: { ITEM: item } });
+  if (has('serve')) out.push({ kind: 'block', type: 'adv_serve' });
+  if (has('if')) out.push({ kind: 'block', type: 'adv_if', fields: { COND: 'customer == "monkey"' } });
+  if (has('elif')) out.push({ kind: 'block', type: 'adv_elif', fields: { COND: 'customer == "rabbit"' } });
+  if (has('else')) out.push({ kind: 'block', type: 'adv_else' });
   if (has('for')) out.push({ kind: 'block', type: 'adv_for', fields: { VAR: 'i', COUNT: '3' } });
   return out;
 }

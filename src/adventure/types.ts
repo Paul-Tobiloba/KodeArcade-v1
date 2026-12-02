@@ -9,7 +9,7 @@ export type ThingKind = 'bolt' | 'dock' | 'crate' | 'cone' | 'tree' | 'pond' | '
 export type Thing = { name: string; kind: ThingKind; x: number; y: number };
 
 export type StopKind = 'level' | 'skill' | 'project';
-export type Command = 'step' | 'turn' | 'turnTo' | 'distanceTo' | 'for' | JungleAction;
+export type Command = 'step' | 'turn' | 'turnTo' | 'distanceTo' | 'for' | JungleAction | 'if' | 'elif' | 'else' | 'add' | 'serve';
 /** Gigi's commands in the side-view Looping Jungle. `walk` takes a number; the rest take none. */
 export type JungleAction = 'walk' | 'jump' | 'climb' | 'pick' | 'drop' | 'plank';
 
@@ -80,3 +80,26 @@ export type RunResult = {
   statements: number;
   stars: number;
 };
+
+/* ---------- Front-view stand worlds (Decision Jungle) ----------
+ * Milo runs a smoothie stand. Customers come one at a time; the learner's code runs once
+ * for each customer, can check facts like `customer` and `size`, and must `serve` once. */
+export type Animal = 'monkey' | 'rabbit' | 'bear' | 'owl' | 'deer' | 'elephant';
+export type Fruit = 'banana' | 'carrot' | 'mango' | 'berry' | 'coconut';
+export type Customer = { animal: Animal; size: number };
+export type StandLevel = Omit<Level, 'start' | 'things' | 'water' | 'bridges' | 'boltsNeeded'> & {
+  view: 'stand';
+  customers: Customer[];
+  /** What each customer should get, in any order. */
+  order: (c: Customer) => Fruit[];
+  /** The chalkboard: who, and what they get. */
+  menu: { who: string; animal?: Animal; gets: Fruit[]; note?: string }[];
+  /** Facts the code can check. `size` appears once sizes matter. */
+  facts: ('customer' | 'size')[];
+};
+export type StandEvent =
+  | { type: 'arrive'; i: number }
+  | { type: 'check'; line: number; i: number; result: boolean }
+  | { type: 'add'; line: number; i: number; item: Fruit }
+  | { type: 'serve'; line: number; i: number; ok: boolean; got: Fruit[] };
+export type StandResult = Omit<RunResult, 'events'> & { events: StandEvent[] };

@@ -43,13 +43,25 @@ function Temple({ x, y }: { x: number; y: number }) {
     <g transform="translate(0 -84)"><path d="M0 -26L16 0L0 26L-16 0z" fill="#5fe3d0" stroke="#fff" strokeWidth="3" /><path d="M0 -26L6 0L0 26" fill="#bff7ee" /></g>
   </g>;
 }
-export function JungleMapArt({ full, done }: { full: string; done: string }) {
+/** Milo's tree-top smoothie hut, the end of Decision Jungle. */
+function Hut({ x, y }: { x: number; y: number }) {
+  return <g transform={`translate(${x} ${y})`}>
+    <circle className="adv-glow" r="96" fill="#ffb12e" opacity=".3" />
+    <ellipse cx="8" cy="66" rx="80" ry="16" fill="#0d2e1b" opacity=".35" />
+    <rect x="-10" y="-10" width="20" height="76" fill="#8a5a2b" stroke="#4a2c12" strokeWidth="3" />
+    <path d="M-70 -10H70L56 30H-56z" fill="#c98a4a" stroke="#4a2c12" strokeWidth="3" />
+    <path d="M-80 -10L0 -80L80 -10z" fill="#3fae55" stroke="#2f7a3a" strokeWidth="4" strokeLinejoin="round" />
+    <path d="M-56 -30L0 -76L56 -30" stroke="#ffd54a" strokeWidth="5" fill="none" />
+    <g transform="translate(0 8)"><path d="M-16 -6C-10 14 14 16 20 -4C12 6 -4 6 -16 -6z" fill="#ffd93b" stroke="#a87a00" strokeWidth="3" /></g>
+  </g>;
+}
+export function JungleMapArt({ full, done, sunset = false }: { full: string; done: string; sunset?: boolean }) {
   return <svg className="adv-map-art" viewBox="0 0 1440 780" aria-hidden="true">
     <defs><pattern id="adv-jmap-grass" width="60" height="60" patternUnits="userSpaceOnUse"><circle cx="12" cy="14" r="2.5" fill="#8fd16a" /><circle cx="42" cy="40" r="2" fill="#8fd16a" /><path d="M30 20l3-6 3 6" stroke="#6fb84e" strokeWidth="2" fill="none" /></pattern></defs>
-    <rect width="1440" height="780" fill="#123d27" />
+    <rect width="1440" height="780" fill={sunset ? '#3d1f3a' : '#123d27'} />
     {scatter(34, 4, [-40, -40, 1520, 860]).map(([x, y, r], k) => <Canopy key={`e${k}`} x={x} y={y} r={50 + r * 30} tone={k} />)}
     <path d={MAP_LAND} fill="#1d5a32" transform="translate(0 20)" />
-    <path d={MAP_LAND} fill="#7cc35e" /><path d={MAP_LAND} fill="url(#adv-jmap-grass)" />
+    <path d={MAP_LAND} fill={sunset ? '#c9d86a' : '#7cc35e'} /><path d={MAP_LAND} fill="url(#adv-jmap-grass)" />
     <ellipse cx="1060" cy="170" rx="220" ry="96" fill="#93d06e" /><ellipse cx="420" cy="420" rx="200" ry="80" fill="#6fb84e" opacity=".6" />
     {/* Echo Falls: a cliff, a waterfall and its pool */}
     <path d="M140 70 Q230 30 320 80 L300 150 Q230 130 160 150z" fill="#8f8f80" stroke="#5c5c50" strokeWidth="4" />
@@ -67,6 +79,6 @@ export function JungleMapArt({ full, done }: { full: string; done: string }) {
     <path d={full} fill="none" stroke="#e9d3a0" strokeWidth="46" strokeLinecap="round" strokeLinejoin="round" />
     <path d={full} fill="none" stroke="#c9ad74" strokeWidth="3" strokeDasharray="10 14" strokeLinecap="round" />
     {done && <path d={done} fill="none" stroke="#0f9f8f" strokeWidth="10" strokeLinecap="round" strokeLinejoin="round" />}
-    <Temple x={1230} y={170} />
+    {sunset ? <Hut x={1230} y={170} /> : <Temple x={1230} y={170} />}
   </svg>;
 }

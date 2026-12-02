@@ -49,6 +49,7 @@ export function runSide(level: SideLevel, source: string): SideResult {
         if (e.op === '/' && b === 0) fail(`Line ${line}: you can't divide by zero.`, line);
         return e.op === '+' ? a + b : e.op === '-' ? a - b : e.op === '*' ? a * b : a / b;
       }
+      default: return fail(`Line ${line}: that isn't a number.`, line);
     }
   };
   const walk = (line: number, n: number) => {
@@ -88,7 +89,8 @@ export function runSide(level: SideLevel, source: string): SideResult {
     x = next; collect(x, leaves);
     events.push({ type: 'climb', line, from, to: spot(x), leaves, end: 'ok' });
   };
-  const act = (line: number, a: 'jump' | 'climb' | 'pick' | 'drop' | 'plank') => {
+  const act = (line: number, a: 'jump' | 'climb' | 'pick' | 'drop' | 'plank' | 'serve') => {
+    if (a === 'serve') return fail(`Line ${line}: serve isn't used in the jungle.`, line);
     if (a === 'jump') return jump(line);
     if (a === 'climb') return climb(line);
     if (a === 'pick') {

@@ -263,3 +263,22 @@
 @keyframes adv-gigi-stretch { 0%, 100% { transform: scale(1, 1); } 30% { transform: scale(.92, 1.1); } 80% { transform: scale(1.08, .92); } }
 @keyframes adv-plank-in { from { transform: translateY(-80px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
 @keyframes adv-mango { from { transform: translateY(-60px); opacity: 1; } to { transform: translateY(40px); opacity: .2; } }
+
+/* ---------- Milo's smoothie stand (Decision Jungle) ---------- */
+.adv-sprite-milo { display: block; background: url('/images/worlds/milo.png') 50% 98.85% / 307.2% 204.8% no-repeat; }
+.adv-stage-stand { background: #e6f7d8; }
+.adv-hl-s { color: #b0451f; }
+.adv-hl-v { color: #0f7f74; font-weight: 800; }
+.adv-milo { transform-box: fill-box; transform-origin: 50% 100%; animation: adv-breathe 2.2s ease-in-out infinite; }
+.adv-milo-work { animation: adv-gigi-walk .3s ease-in-out infinite; }
+.adv-milo-think { animation: adv-milo-tilt .35s ease-in-out; }
+.adv-milo-happy { animation: adv-hop-up .5s ease-in-out infinite; }
+.adv-milo-sad { animation: adv-shake-x .45s; filter: grayscale(.3); }
+.adv-blend { animation: adv-shake-x .18s linear infinite; }
+.adv-hop { animation: adv-hop-up .5s ease-in-out infinite; }
+.adv-heart { animation: adv-float-up 1s ease-out forwards; }
+@keyframes adv-milo-tilt { 0%, 100% { transform: rotate(0); } 50% { transform: rotate(-5deg); } }
+
+/* Blocks need more room than typed code: widen the code side while Blocks is showing. */
+.adv-main:has(.adv-blocks) { grid-template-columns: minmax(0, 1fr) minmax(460px, 620px); }
+@media (max-width: 980px) { .adv-main:has(.adv-blocks) { grid-template-columns: 1fr; } .adv-blocks { flex: none; height: 380px; } }

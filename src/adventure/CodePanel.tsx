@@ -21,19 +21,24 @@ export const TRAY: Record<Command, { insert: string; label: string; help: string
   plank: { insert: 'plank', label: 'plank', help: 'Lays a plank over the river just ahead.', example: 'plank' },
   pick: { insert: 'pick', label: 'pick', help: 'Picks one mango from the tree Gigi is under.', example: 'pick' },
   drop: { insert: 'drop', label: 'drop', help: 'Drops all the mangoes Gigi carries into the basket.', example: 'drop' },
+  if: { insert: 'if customer == "monkey":\n    ', label: 'if', help: 'Runs the indented lines only when the check is true.', example: 'if customer == "monkey":' },
+  elif: { insert: 'elif customer == "rabbit":\n    ', label: 'elif', help: 'Another check, tried only when the ones above were false.', example: 'elif customer == "rabbit":' },
+  else: { insert: 'else:\n    ', label: 'else', help: 'Runs when none of the checks above were true.', example: 'else:' },
+  add: { insert: 'add banana', label: 'add', help: 'Adds one fruit to the smoothie.', example: 'add mango' },
+  serve: { insert: 'serve', label: 'serve', help: 'Blends the smoothie and gives it to the customer.', example: 'serve' },
 };
 
 /** Turns `code` in a teaching note into real code spans. */
 export const withCode = (text: string): ReactNode[] => text.split('`').map((part, i) => i % 2 ? <code key={i} className="adv-inline-code">{part}</code> : part);
-const KEYWORDS = new Set(['for', 'in', 'range', 'if', 'else', 'while', 'and', 'or', 'not']);
-const COMMANDS = new Set(['step', 'turn', 'turnTo', 'distanceTo', 'walk', 'jump', 'climb', 'plank', 'pick', 'drop']);
+const KEYWORDS = new Set(['for', 'in', 'range', 'if', 'elif', 'else', 'while', 'and', 'or', 'not', 'True', 'False']);
+const COMMANDS = new Set(['step', 'turn', 'turnTo', 'distanceTo', 'walk', 'jump', 'climb', 'plank', 'pick', 'drop', 'add', 'serve']);
 /** Colours the code the way a real editor does: commands, numbers, directions, object names. */
-function highlight(code: string, names: Set<string>): ReactNode[] {
-  const out: ReactNode[] = [], re = /(#.*)|(\d+(?:\.\d+)?)|([A-Za-z_]\w*)|([^#\dA-Za-z_]+)/g;
+function highlight(code: string, names: Set<string>, facts: Set<string>): ReactNode[] {
+  const out: ReactNode[] = [], re = /(#.*)|(\d+(?:\.\d+)?)|([A-Za-z_]\w*)|("[^"\n]*"?|'[^'\n]*'?)|([^#\dA-Za-z_"']+)/g;
   let m: RegExpExecArray | null, k = 0;
   while ((m = re.exec(code))) {
-    const [t, comment, num, word] = m;
-    const cls = comment ? 'c' : num ? 'n' : !word ? null : COMMANDS.has(word) ? 'f' : KEYWORDS.has(word) ? 'k' : word === 'left' || word === 'right' ? 'd' : names.has(word) ? 'o' : null;
+    const [t, comment, num, word, text] = m;
+    const cls = comment ? 'c' : num ? 'n' : text ? 's' : !word ? null : facts.has(word) ? 'v' : COMMANDS.has(word) ? 'f' : KEYWORDS.has(word) ? 'k' : word === 'left' || word === 'right' ? 'd' : names.has(word) ? 'o' : null;
     out.push(cls ? <span key={k++} className={`adv-hl-${cls}`}>{t}</span> : t);
   }
   return out;
@@ -46,24 +51,27 @@ export function GigiFace({ className = 'adv-gigi-face' }: { className?: string }
 
 type Props = {
   level: { goal: string; intro: string; hint: string; target: number; kind: StopKind; commands: Command[] };
-  hero: 'byte' | 'gigi';
+  hero: 'byte' | 'gigi' | 'milo';
   names: string[];
+  /** Read-only facts the code can check, like `customer`. */
+  facts?: string[];
   code: string; onCode: (code: string) => void;
   playing: boolean; failed: boolean; won: boolean; message: string | null; line: number | null;
   sayRef: RefObject<HTMLDivElement | null>;
   onRun: () => void; onReset: () => void; onHint: () => void; onEdited: () => void;
 };
 
-export default function CodePanel({ level, hero, names, code, onCode, playing, failed, won, message, line, sayRef, onRun, onReset, onHint, onEdited }: Props) {
+export default function CodePanel({ level, hero, names, facts = [], code, onCode, playing, failed, won, message, line, sayRef, onRun, onReset, onHint, onEdited }: Props) {
   const [tip, setTip] = useState<Command | null>(null);
   const [hintOpen, setHintOpen] = useState(false);
   const [mode, setMode] = useState<'typed' | 'blocks'>(() => { try { return localStorage.getItem(MODE_KEY) === 'blocks' ? 'blocks' : 'typed'; } catch { return 'typed'; } });
   const [switchError, setSwitchError] = useState('');
   const editor = useRef<HTMLTextAreaElement>(null), hlRef = useRef<HTMLPreElement>(null);
   const nameSet = useMemo(() => new Set(names), [names]);
+  const factSet = useMemo(() => new Set(facts), [facts]);
   const lines = Math.max(10, code.split('\n').length);
   // Blocks can only show code that parses; otherwise stay in Typed and say which line to fix.
-  const blocksReady = useMemo(() => { try { textToBlocks(code, names, level.commands); return ''; } catch (e) { return e instanceof CodeError ? `Fix line ${e.line} first: ${e.message}` : 'Fix the code first.'; } }, [code, names, level.commands]);
+  const blocksReady = useMemo(() => { try { textToBlocks(code, names, level.commands, facts); return ''; } catch (e) { return e instanceof CodeError ? `Fix line ${e.line} first: ${e.message}` : 'Fix the code first.'; } }, [code, names, level.commands, facts]);
   const showBlocks = mode === 'blocks' && !blocksReady;
   const choose = (next: 'typed' | 'blocks') => {
     if (next === 'blocks' && blocksReady) { setSwitchError(blocksReady); return; }
@@ -84,7 +92,7 @@ export default function CodePanel({ level, hero, names, code, onCode, playing, f
 
   return <section className="adv-code" aria-label="Code">
     <div ref={sayRef} className={`adv-mission${failed ? ' adv-mission-oops' : won ? ' adv-mission-win' : ''}`} role="status">
-      {hero === 'gigi' ? <GigiFace className={`adv-gigi-face adv-mood-${mood}`} /> : <ByteFace mood={mood} />}
+      {hero === 'byte' ? <ByteFace mood={mood} /> : <span className={`adv-gigi-face adv-sprite-${hero} adv-mood-${mood}`} aria-hidden="true" />}
       <div className="adv-mission-text">
         <div className="adv-mission-top"><strong>{level.goal}</strong><span className="adv-target" title={`Five stars for ${level.target} line${level.target === 1 ? '' : 's'} or fewer`}>★ {level.target} line{level.target === 1 ? '' : 's'}</span></div>
         <p>{playing ? 'Running your code…' : message ?? withCode(level.intro)}</p>
@@ -96,12 +104,12 @@ export default function CodePanel({ level, hero, names, code, onCode, playing, f
       {switchError && <span className="adv-mode-note" role="alert">{switchError}</span>}
     </div>
     {showBlocks ? <Suspense fallback={<div className="adv-blocks adv-blocks-loading">Loading blocks…</div>}>
-      <BlockCode code={code} allowed={level.commands} names={names} readOnly={playing} line={line} onCode={edit} />
+      <BlockCode code={code} allowed={level.commands} names={names} facts={facts} readOnly={playing} line={line} onCode={edit} />
     </Suspense> : <div className="adv-editor">
       <div className="adv-gutter" aria-hidden="true">{Array.from({ length: lines }, (_, i) => <div key={i} className={line === i + 1 ? (failed && !playing ? 'err' : 'now') : undefined}>{i + 1}</div>)}</div>
       <div className="adv-editor-body">
         {line !== null && <div className={`adv-line-mark${failed && !playing ? ' err' : ''}`} style={{ top: `calc(${line - 1} * var(--adv-line) + 12px)` }} aria-hidden="true" />}
-        <pre className="adv-hl" ref={hlRef} aria-hidden="true">{highlight(code, nameSet)}{'\n'}</pre>
+        <pre className="adv-hl" ref={hlRef} aria-hidden="true">{highlight(code, nameSet, factSet)}{'\n'}</pre>
         <label className="sr-only" htmlFor="adv-code">Your code</label>
         <textarea id="adv-code" ref={editor} value={code} readOnly={playing} spellCheck={false} autoCapitalize="off" autoCorrect="off" maxLength={5000} placeholder={`# Tap a word below, or type\n${TRAY[level.commands[0]].insert}`} onScroll={e => { if (hlRef.current) { hlRef.current.scrollTop = e.currentTarget.scrollTop; hlRef.current.scrollLeft = e.currentTarget.scrollLeft; } }} onChange={e => edit(e.target.value)} onKeyDown={e => {
           if (e.key !== 'Tab' || e.shiftKey || playing) return;
