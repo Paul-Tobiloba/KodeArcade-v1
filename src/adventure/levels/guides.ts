@@ -372,6 +372,42 @@ export const GUIDES: Record<string, Guide> = {
     hint2: 'Tap ↑ ↑ ↑ → → ↑ → → →.',
   },
 
+  /* ---------- Little Coders · Looping Jungle Jr (Gigi) ---------- */
+  'lj-jr-01': {
+    steps: ['Tap the Repeat button. A purple Repeat box appears.', 'Tap → once. It goes inside the box.', 'Tap + until the box says ×5, then tap Done and Play!'],
+    example: { code: '[3 →]', says: 'A Repeat box does the arrows inside it again and again. This one hops right 3 times.' },
+    hint2: 'Make a Repeat box with one → inside, set to ×5.',
+  },
+  'lj-jr-02': {
+    steps: ['Every stair needs a ↗ jump.', 'Put ↗ in a Repeat box, one time for each stair.', 'After the box, add → to reach the leaf.'],
+    hint2: 'Repeat ×3 with ↗ inside, then →.',
+  },
+  'lj-jr-03': {
+    steps: ['Look at the path: hop, jump, hop, jump…', 'Put → and ↗ inside one Repeat box.', 'Count how many times the pattern happens.'],
+    example: { code: '[2 → ↗]', says: 'Two arrows in a Repeat box: Gigi hops, jumps, hops, jumps.' },
+    hint2: 'Repeat ×3 with → and ↗ inside.',
+  },
+  'lj-jr-04': {
+    steps: ['Going down only needs →.', 'Put → in a Repeat box.', 'Count the tiles down to the leaf.'],
+    hint2: 'Repeat ×4 with → inside.',
+  },
+  'lj-jr-05': {
+    steps: ['Use a Repeat box for the three stairs.', 'Tap Done to close the box.', 'Then add → → after it, outside the box.'],
+    hint2: 'Repeat ×3 with ↗, then → →.',
+  },
+  'lj-jr-06': {
+    steps: ['Each bump is: jump up ↗, then step down →.', 'Put both arrows in a Repeat box.', 'Count the bumps.'],
+    hint2: 'Repeat ×3 with ↗ and → inside.',
+  },
+  'lj-jr-07': {
+    steps: ['The path is very long: 8 hops!', 'A Repeat box can count to 5, so put two → inside.', 'Two hops, four times, makes 8.'],
+    hint2: 'Repeat ×4 with → → inside.',
+  },
+  'lj-jr-08': {
+    steps: ['Going up the mountain, use a Repeat box with ↗.', 'Tap Done, then add a second Repeat box for going down with →.', 'Count the steps up and the steps down.'],
+    hint2: 'Repeat ×3 with ↗, then Repeat ×3 with →.',
+  },
+
   /* ---------- Game Lab (Pip) ---------- */
   'gl-01': {
     steps: ['The arcade runs `on_key(key)` every time a key is pressed.', 'Inside it, check `if key == "space":`.', 'Only then add 1: `game.score += 1`.'],

@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { littleRobotCity } from './levels/littleRobotCity';
 import { MAX_SLOTS, runTiles } from './tileRunner';
 import { GUIDES } from './levels/guides';
+import { flatten, tileCount } from './kidProgram';
 
 const lr = (id: string) => littleRobotCity.find(l => l.id === id)!;
 
@@ -13,9 +14,9 @@ describe('Little Coders: Robot City Hops', () => {
   });
   for (const l of littleRobotCity) {
     it(`${l.id} ${l.title}: the solution fits the bar, uses only offered arrows, and wins with 5 stars`, () => {
-      expect(l.solution.length).toBeLessThanOrEqual(MAX_SLOTS);
-      expect(l.solution.every(a => l.arrows.includes(a))).toBe(true);
-      const r = runTiles(l, l.solution);
+      expect(tileCount(l.solution)).toBeLessThanOrEqual(MAX_SLOTS);
+      expect(flatten(l.solution).arrows.every(a => l.arrows.includes(a))).toBe(true);
+      const r = runTiles(l, flatten(l.solution).arrows);
       expect(r.message).toBe('Hooray! Byte is charged!');
       expect(r.stars).toBe(5);
     });
@@ -48,9 +49,9 @@ describe('Little Coders: Compass Canyon', () => {
   });
   for (const l of compassCanyon) {
     it(`${l.id} ${l.title}: the solution fits the bar, uses offered arrows, and wins with 5 stars`, () => {
-      expect(l.solution.length).toBeLessThanOrEqual(MAX_SLOTS);
-      expect(l.solution.every(a => l.arrows.includes(a))).toBe(true);
-      expect(runGrid(l, l.solution).stars).toBe(5);
+      expect(tileCount(l.solution)).toBeLessThanOrEqual(MAX_SLOTS);
+      expect(flatten(l.solution).arrows.every(a => l.arrows.includes(a))).toBe(true);
+      expect(runGrid(l, flatten(l.solution).arrows).stars).toBe(5);
       expect([l.start, l.basket, ...l.carrots].some(n => l.rocks.includes(n))).toBe(false);
     });
   }
@@ -58,5 +59,31 @@ describe('Little Coders: Compass Canyon', () => {
     expect(runGrid(cc('cc-06'), ['R', 'R']).message).toContain('rock');
     expect(runGrid(cc('cc-01'), ['U', 'U']).message).toContain('edge');
     expect(runGrid(cc('cc-04'), ['R', 'R', 'R']).message).toContain('basket');
+  });
+});
+
+import { loopingJungleJr } from './levels/loopingJungleJr';
+import { parseSteps, serialize } from './kidProgram';
+import type { Step } from './types';
+describe('Little Coders: Looping Jungle Jr (Repeat boxes)', () => {
+  it('has 8 stops ending in a challenge, every level offering the Repeat box', () => {
+    expect(loopingJungleJr.map(l => l.stop)).toEqual([1, 2, 3, 4, 5, 6, 7, 8]);
+    expect(loopingJungleJr[7].kind).toBe('skill');
+    expect(loopingJungleJr.every(l => l.loops && l.theme === 'jungle')).toBe(true);
+  });
+  for (const l of loopingJungleJr) {
+    it(`${l.id} ${l.title}: the solution uses a Repeat box, fits the bar and reaches the leaf; writing it out costs stars`, () => {
+      expect(l.solution.some(s => typeof s === 'object')).toBe(true);
+      expect(tileCount(l.solution)).toBe(l.target);
+      const flat = flatten(l.solution).arrows;
+      expect(runTiles(l, flat).status).toBe('win');
+      expect(flat.length).toBeGreaterThan(l.target);
+    });
+  }
+  it('plans with Repeat boxes save and load as text', () => {
+    const plan: Step[] = [{ loop: 3, body: ['R', 'UR'] }, 'R'];
+    expect(serialize(plan)).toBe('[3 R UR ] R');
+    expect(parseSteps('[3 R UR ] R')).toEqual(plan);
+    expect(flatten(plan).slots).toEqual(['0.0', '0.1', '0.0', '0.1', '0.0', '0.1', '1']);
   });
 });

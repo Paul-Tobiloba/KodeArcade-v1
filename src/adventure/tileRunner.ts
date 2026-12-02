@@ -8,11 +8,12 @@ export const ARROW_WORDS: Record<Arrow, string> = { R: 'step right', L: 'step le
 
 export function runTiles(level: TileLevel, program: Arrow[]): TileResult {
   const events: TileEvent[] = [], got: number[] = [];
+  const jungle = level.theme === 'jungle', hero = jungle ? 'Gigi' : 'Byte', thing = jungle ? 'leaf' : 'bolt', things = jungle ? 'leaves' : 'bolts';
   let x = level.start;
   const done = () => x === level.dock && got.length === level.bolts.length;
   const finish = (status: 'win' | 'fail', message: string, line?: number): TileResult =>
     ({ status, message, line, events, collected: got.map(String), statements: program.length, stars: status === 'win' ? starsFor({ target: level.target }, program.length) : 0 });
-  if (!program.length) return finish('fail', 'Tap the arrows to make a plan for Byte first.');
+  if (!program.length) return finish('fail', `Tap the arrows to make a plan for ${hero} first.`);
   for (let i = 0; i < program.length; i++) {
     const a = program[i], dir = a === 'R' || a === 'UR' ? 1 : -1, to = x + dir, jump = a === 'UR' || a === 'UL';
     if (to < 0 || to >= level.heights.length) { events.push({ i, arrow: a, from: x, to: x, ok: false, got: [], why: 'edge' }); return finish('fail', 'Oops! There are no more tiles that way.', i + 1); }
@@ -25,8 +26,8 @@ export function runTiles(level: TileLevel, program: Arrow[]): TileResult {
     const now = level.bolts.includes(x) && !got.includes(x) ? [x] : [];
     got.push(...now);
     events.push({ i, arrow: a, from: to - dir, to, ok: true, got: now });
-    if (done()) return finish('win', 'Hooray! Byte is charged!');
+    if (done()) return finish('win', jungle ? 'Hooray! Gigi found the golden leaf!' : 'Hooray! Byte is charged!');
   }
   const left = level.bolts.length - got.length;
-  return finish('fail', left > 0 ? `Byte still needs ${left === 1 ? 'one more bolt' : `${left} more bolts`}. Add more arrows.` : 'Almost! Now get Byte to the charger.');
+  return finish('fail', left > 0 ? `${hero} still needs ${left === 1 ? `one more ${thing}` : `${left} more ${things}`}. Add more arrows.` : `Almost! Now get ${hero} to the ${jungle ? 'golden leaf' : 'charger'}.`);
 }

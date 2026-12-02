@@ -19,6 +19,12 @@ export const tileEngine: KidEngine<TileLevel, TileView> = {
   face: (mood, className) => <ByteFace mood={mood} className={className} />,
   win: 'Byte is charged!',
 };
+/** The same tile rules in the jungle, with Gigi. */
+export const jungleTileEngine: KidEngine<TileLevel, TileView> = {
+  ...tileEngine,
+  face: (mood, className = 'adv-gigi-face') => <span className={`${className} adv-sprite-gigi adv-mood-${mood}`} aria-hidden="true" />,
+  win: 'Golden leaf found!',
+};
 
 export type GridView = KidView & { x: number; y: number; lift: number };
 export const gridEngine: KidEngine<GridLevel, GridView> = {

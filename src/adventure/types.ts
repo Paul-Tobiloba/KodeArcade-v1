@@ -177,6 +177,8 @@ export type ArcadeResult = Omit<RunResult, 'events'> & { events: ArcadeEvent[] }
  * arrow tiles: step right or left (down any height, never up), or jump up-right / up-left
  * (one level up, or along, or down). Collect every bolt and finish on the charger. */
 export type Arrow = 'R' | 'L' | 'UR' | 'UL' | 'U' | 'D';
+/** A Little Coders plan tile: an arrow, or a Repeat box holding up to 4 arrows. */
+export type Step = Arrow | { loop: number; body: Arrow[] };
 export type TileLevel = Omit<Level, 'start' | 'things' | 'water' | 'bridges' | 'boltsNeeded' | 'solution' | 'starter'> & {
   view: 'tiles';
   heights: number[];
@@ -184,7 +186,10 @@ export type TileLevel = Omit<Level, 'start' | 'things' | 'water' | 'bridges' | '
   bolts: number[];
   dock: number;
   arrows: Arrow[];
-  solution: Arrow[];
+  solution: Step[];
+  /** Offer the Repeat box. */
+  loops?: boolean;
+  theme?: 'city' | 'jungle';
   /** Kept for the shared level shape; tile programs start empty. */
   starter: '';
 };

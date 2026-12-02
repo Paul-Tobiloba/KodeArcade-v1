@@ -7,8 +7,9 @@ import GroveLevelScreen, { NovaFace } from './GroveLevelScreen';
 import ArcadeLevelScreen, { PipFace } from './ArcadeLevelScreen';
 import { gameLab } from './levels/gameLab';
 import KidLevelScreen from './KidLevelScreen';
-import { gridEngine, tileEngine } from './kidEngines';
+import { gridEngine, jungleTileEngine, tileEngine } from './kidEngines';
 import { compassCanyon } from './levels/compassCanyon';
+import { loopingJungleJr } from './levels/loopingJungleJr';
 import { littleRobotCity } from './levels/littleRobotCity';
 import { treasureGrove } from './levels/treasureGrove';
 import { functionFactory } from './levels/functionFactory';
@@ -42,6 +43,7 @@ const PG: [number, number][] = [[140, 620], [300, 690], [470, 660], [600, 570], 
 /** Little Coders' Robot City Hops: 8 stops along the same island road. */
 const PL: [number, number][] = [[150, 660], [380, 630], [470, 500], [600, 395], [800, 450], [980, 510], [1110, 380], [1230, 150]];
 const PC: [number, number][] = [[150, 650], [380, 690], [600, 620], [540, 470], [360, 380], [460, 230], [820, 260], [1230, 180]];
+const PJJ: [number, number][] = [[150, 650], [380, 690], [600, 620], [540, 470], [360, 380], [460, 230], [820, 260], [1230, 180]];
 const CSIGNS: [string, [number, number]][] = [['Dusty Trail', [300, 590]], ['Echo Rocks', [232, 262]], ['Cactus Pool', [800, 722]], ['Carrot Ranch', [1345, 272]]];
 const GSIGNS: [string, [number, number]][] = [['Pixel Park', [300, 590]], ['Bug Bay', [232, 262]], ['Neon Pool', [800, 722]], ['Pip\'s Arcade', [1345, 272]]];
 const TSIGNS: [string, [number, number]][] = [['Acorn Hollow', [300, 580]], ['Owl Rock', [232, 262]], ['Leaf Pond', [800, 722]], ['Great Oak', [1345, 272]]];
@@ -53,6 +55,7 @@ type PlayWorld = { id: string; track: TrackId; n: number; name: string; blurb: s
 const PLAY: PlayWorld[] = [
   { id: 'little-robot-city', track: 'little', n: 1, name: 'Robot City Hops', blurb: 'Tap arrows to help Byte hop across Robot City to the charging tower.', hero: 'byte', levels: littleRobotCity, P: PL, signs: SIGNS, art: next => <IslandArt next={next} pts={PL} /> },
   { id: 'compass-canyon', track: 'little', n: 2, name: 'Compass Canyon', blurb: 'Steer Dash the Rabbit up, down, left and right to the carrot basket.', hero: 'dash', levels: compassCanyon, P: PC, signs: CSIGNS, art: next => <JungleMapArt canyon full={road(PC)} done={road(PC.slice(0, next + 1))} /> },
+  { id: 'looping-jungle-jr', track: 'little', n: 3, name: 'Looping Jungle Jr', blurb: 'Help Gigi the Gecko hop through the jungle with the Repeat box.', hero: 'gigi', levels: loopingJungleJr, P: PJJ, signs: JSIGNS, art: next => <JungleMapArt full={road(PJJ)} done={road(PJJ.slice(0, next + 1))} /> },
   { id: 'robot-city', track: 'creators', n: 1, name: 'Robot City', blurb: 'Guide Byte across the island to the charging tower.', hero: 'byte', levels: robotCity, P, signs: SIGNS, art: next => <IslandArt next={next} /> },
   { id: 'looping-jungle', track: 'creators', n: 2, name: 'Looping Jungle', blurb: 'Help Gigi the Gecko loop through the jungle to the golden leaf at the Sun Temple.', hero: 'gigi', levels: loopingJungle, P: PJ, signs: JSIGNS, art: next => <JungleMapArt full={road(PJ)} done={road(PJ.slice(0, next + 1))} /> },
   { id: 'decision-jungle', track: 'creators', n: 3, name: 'Decision Jungle', blurb: 'Help Milo the Monkey run his smoothie stand: decide what each customer gets.', hero: 'milo', levels: decisionJungle, P: PD, signs: DSIGNS, art: next => <JungleMapArt sunset full={road(PD)} done={road(PD.slice(0, next + 1))} /> },
@@ -76,7 +79,7 @@ const worldDone = (save: AdventureSave, w: PlayWorld) => w.levels.every(l => lev
 const WORLDS: { track: TrackId; name: string; idea: string; open: boolean; sky: string; ground: string; front: string; sun: string }[] = [
   { track: 'little', name: 'Robot City Hops', idea: 'arrows in order', open: true, sky: '#bfe6ff', ground: '#9de3cc', front: '#4cc79f', sun: '#f6c445' },
   { track: 'little', name: 'Compass Canyon', idea: 'up · down · left · right', open: true, sky: '#ffd9a8', ground: '#e8a65a', front: '#b8702c', sun: '#fff3c4' },
-  { track: 'little', name: 'Looping Jungle Jr', idea: 'repeat', open: false, sky: '#bfe8a6', ground: '#4f9e4a', front: '#2d6e34', sun: '#ffe28c' },
+  { track: 'little', name: 'Looping Jungle Jr', idea: 'repeat', open: true, sky: '#bfe8a6', ground: '#4f9e4a', front: '#2d6e34', sun: '#ffe28c' },
   { track: 'little', name: 'Bug Workshop', idea: 'find and fix', open: false, sky: '#c9d3f2', ground: '#7b86b8', front: '#4f5a8e', sun: '#f26b5e' },
   { track: 'little', name: 'Banana Grove', idea: 'simple choices', open: false, sky: '#fff0b0', ground: '#d9c441', front: '#9b8a1c', sun: '#fff' },
   { track: 'explorers', name: 'Robot City Blocks', idea: 'move · turn blocks', open: false, sky: '#2a1f78', ground: '#9de3cc', front: '#4cc79f', sun: '#f6c445' },
@@ -173,7 +176,7 @@ export default function AdventureApp() {
       if (level.view === 'side') return <JungleLevelScreen key={level.id} level={level} {...shared} />;
       if (level.view === 'grove') return <GroveLevelScreen key={level.id} level={level} {...shared} />;
       if (level.view === 'arcade') return <ArcadeLevelScreen key={level.id} level={level} {...shared} />;
-      if (level.view === 'tiles') return <KidLevelScreen key={level.id} engine={tileEngine} level={level} {...shared} />;
+      if (level.view === 'tiles') return <KidLevelScreen key={level.id} engine={level.theme === 'jungle' ? jungleTileEngine : tileEngine} level={level} {...shared} />;
       if (level.view === 'grid') return <KidLevelScreen key={level.id} engine={gridEngine} level={level} {...shared} />;
       return level.view === 'stand' ? <StandLevelScreen key={level.id} level={level} {...shared} /> : <FactoryLevelScreen key={level.id} level={level} {...shared} />;
     }

@@ -8,8 +8,9 @@ import { treasureGrove } from './levels/treasureGrove';
 import { gameLab } from './levels/gameLab';
 import { littleRobotCity } from './levels/littleRobotCity';
 import { compassCanyon } from './levels/compassCanyon';
+import { loopingJungleJr } from './levels/loopingJungleJr';
 
-const all: { id: string }[] = [...robotCity, ...loopingJungle, ...decisionJungle, ...functionFactory, ...treasureGrove, ...gameLab, ...littleRobotCity, ...compassCanyon];
+const all: { id: string }[] = [...robotCity, ...loopingJungle, ...decisionJungle, ...functionFactory, ...treasureGrove, ...gameLab, ...littleRobotCity, ...compassCanyon, ...loopingJungleJr];
 
 describe('level guides', () => {
   it('every level has numbered steps, a second hint, and no guide is left over', () => {
