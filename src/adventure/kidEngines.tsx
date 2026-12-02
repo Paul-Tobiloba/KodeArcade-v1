@@ -26,7 +26,7 @@ export const jungleTileEngine: KidEngine<TileLevel, TileView> = {
   win: 'Golden leaf found!',
 };
 
-export type GridView = KidView & { x: number; y: number; lift: number };
+export type GridView = KidView & { x: number; y: number; lift: number; board?: number };
 export const gridEngine: KidEngine<GridLevel, GridView> = {
   run: runGrid,
   start: level => ({ x: level.start % level.w, y: Math.floor(level.start / level.w), lift: 0, got: [], mood: 'idle' }),
@@ -46,4 +46,18 @@ export const workshopEngine: KidEngine<GridLevel, GridView> = {
   ...gridEngine,
   face: (mood, className = 'adv-gigi-face') => <span className={`${className} adv-sprite-fix adv-mood-${mood}`} aria-hidden="true" />,
   win: 'Bug fixed!',
+};
+
+/** Banana Grove: Milo, bananas that are yellow or green, and a new board for each try. */
+export const groveEngine: KidEngine<GridLevel, GridView> = {
+  ...gridEngine,
+  start: level => ({ ...gridEngine.start(level), board: 0 }),
+  during: (level, v, e, f) => {
+    const w = { ...v, board: e.board ?? v.board ?? 0 };
+    if (e.i < 0) return { ...gridEngine.during(level, w, e, f), lift: 0 };
+    if (e.arrow === 'G' || e.arrow === 'Y') return { ...w, lift: e.ok ? Math.sin(f * Math.PI) * 30 : Math.sin(f * Math.PI * 3) * 8 };
+    return gridEngine.during(level, w, e, f);
+  },
+  face: (mood, className = 'adv-gigi-face') => <span className={`${className} adv-sprite-milo adv-mood-${mood}`} aria-hidden="true" />,
+  win: 'Banana feast!',
 };

@@ -25,13 +25,20 @@ export type KidEngine<L extends KidLevel, V extends KidView> = {
 };
 type Props<L extends KidLevel, V extends KidView> = { engine: KidEngine<L, V>; level: L; levels: { id: string }[]; worldName: string; code: string; soundOn: boolean; onCode: (code: string) => void; onResult: (code: string, result: Pick<RunResult, 'status' | 'stars'>) => void; onHint: () => void; onExit: () => void; onNext: () => void };
 
-const ICON: Record<Arrow, string> = { R: 'M5 12h12M12 6l6 6-6 6', L: 'M19 12H7M12 6l-6 6 6 6', UR: 'M6 18L17 7M8 7h9v9', UL: 'M18 18L7 7M16 7H7v9', U: 'M12 19V7M6 12l6-6 6 6', D: 'M12 5v12M6 12l6 6 6-6' };
-const COLOR: Record<Arrow, string> = { R: '#2f6fd6', L: '#e07a1f', UR: '#13b39f', UL: '#c2407a', U: '#7a3fd1', D: '#d0392b' };
+const ICON: Record<Arrow, string> = { R: 'M5 12h12M12 6l6 6-6 6', L: 'M19 12H7M12 6l-6 6 6 6', UR: 'M6 18L17 7M8 7h9v9', UL: 'M18 18L7 7M16 7H7v9', U: 'M12 19V7M6 12l6-6 6 6', D: 'M12 5v12M6 12l6 6 6-6',
+  G: 'M8 12V6.5a1.5 1.5 0 013 0V11M11 10V5a1.5 1.5 0 013 0v5M14 10.5V6.5a1.5 1.5 0 013 0V14a6 6 0 01-6 6h-.5a5.5 5.5 0 01-4.6-2.5L4.6 14a1.5 1.5 0 012.4-1.8L8 13.5', Y: '' };
+const COLOR: Record<Arrow, string> = { R: '#2f6fd6', L: '#e07a1f', UR: '#13b39f', UL: '#c2407a', U: '#7a3fd1', D: '#d0392b', G: '#b5651d', Y: '#1f8f4e' };
 const SYMBOL: Record<string, Arrow> = { '→': 'R', '←': 'L', '↗': 'UR', '↖': 'UL', '↑': 'U', '↓': 'D' };
 const reducedMotion = () => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 const CONFETTI: [number, string, number][] = Array.from({ length: 18 }, (_, i) => [(i * 37) % 100, ['#f6c445', '#13b39f', '#6d4aff', '#f26b5e', '#5fe3d0', '#fff'][i % 6], (i % 6) * 0.12]);
 
 export function ArrowIcon({ a, size = 40 }: { a: Arrow; size?: number }) {
+  // The choice tile: "if the banana is yellow" above a small grabbing hand.
+  if (a === 'Y') return <svg width={size} height={size} viewBox="0 0 24 24" aria-hidden="true">
+    <text x="1.5" y="9" fill="#fff" fontSize="9" fontWeight="800" fontFamily="Fredoka, sans-serif">if</text>
+    <path d="M11.5 2.5c.5 5 4 8.5 10 9" fill="none" stroke="#6b4a00" strokeWidth="5.6" strokeLinecap="round" /><path d="M11.5 2.5c.5 5 4 8.5 10 9" fill="none" stroke="#ffd84a" strokeWidth="3.6" strokeLinecap="round" />
+    <g transform="translate(7.4 12.6) scale(.5)"><path d={ICON.G} fill="none" stroke="#fff" strokeWidth="3.4" strokeLinecap="round" strokeLinejoin="round" /></g>
+  </svg>;
   return <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={ICON[a]} /></svg>;
 }
 

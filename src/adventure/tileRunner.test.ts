@@ -110,3 +110,32 @@ describe('Little Coders: Bug Workshop (debugging)', () => {
     expect(runGrid(bugWorkshop[5], ['U', 'R', 'R', 'U']).message).toContain('gear');
   });
 });
+
+import { bananaGrove } from './levels/bananaGrove';
+describe('Little Coders: Banana Grove (simple choices)', () => {
+  const swapY = (steps: Step[], to: 'G' | null): Step[] => steps.flatMap<Step>(s => typeof s === 'string' ? (s === 'Y' ? (to ? [to] : []) : [s]) : [{ ...s, body: s.body.flatMap(a => a === 'Y' ? (to ? [to] : []) : [a]) }]);
+  it('has 8 stops ending in a challenge, introducing the choice tile at stop 4', () => {
+    expect(bananaGrove.map(l => l.stop)).toEqual([1, 2, 3, 4, 5, 6, 7, 8]);
+    expect(bananaGrove[7].kind).toBe('skill');
+    expect(bananaGrove.findIndex(l => l.arrows.includes('Y'))).toBe(3);
+  });
+  for (const l of bananaGrove) {
+    it(`${l.id} ${l.title}: the solution wins with 5 stars`, () => {
+      const r = runGrid(l, flatten(l.solution).arrows);
+      expect(r.status).toBe('win');
+      expect(tileCount(l.solution)).toBe(l.target);
+      expect([l.start, l.basket, ...l.carrots].some(n => l.rocks.includes(n))).toBe(false);
+      expect((l.ripe ?? []).flat().every(n => l.carrots.includes(n))).toBe(true);
+    });
+    if ((l.ripe?.length ?? 0) > 1) it(`${l.id}: only the "if yellow" tile works on every try`, () => {
+      expect(runGrid(l, flatten(swapY(l.solution, 'G')).arrows).status).toBe('fail');
+      expect(runGrid(l, flatten(swapY(l.solution, null)).arrows).status).toBe('fail');
+    });
+  }
+  it('explains green bananas, missed bananas and empty grabs', () => {
+    expect(runGrid(bananaGrove[2], ['R', 'G', 'R', 'G']).message).toContain('green');
+    expect(runGrid(bananaGrove[0], ['R', 'R', 'R', 'R']).message).toContain('yellow banana');
+    expect(runGrid(bananaGrove[0], ['R', 'G']).message).toContain('no banana');
+    expect(runGrid(bananaGrove[3], ['R', 'R', 'G', 'R', 'R']).message).toMatch(/^The bananas changed!/);
+  });
+});

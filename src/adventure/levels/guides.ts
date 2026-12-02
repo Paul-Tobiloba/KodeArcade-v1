@@ -443,6 +443,42 @@ export const GUIDES: Record<string, Guide> = {
     hint2: 'Fix should go ↑ three times first, then → five times.',
   },
 
+  /* ---------- Little Coders · Banana Grove (Milo) ---------- */
+  'bg-01': {
+    steps: ['Tap → to walk Milo to the bananas.', 'Tap the hand to grab them.', 'Walk on to the basket and press Play.'],
+    example: { code: 'R G', says: 'Step onto the bananas, then grab them.' },
+    hint2: 'Try → → ✋ → →.',
+  },
+  'bg-02': {
+    steps: ['Walk to the first bunch and grab it.', 'Walk to the second bunch and grab it.', 'Walk to the basket.'],
+    hint2: 'Try → ✋ → → ✋ →.',
+  },
+  'bg-03': {
+    steps: ['Look at the colours. Yellow bananas are ready.', 'Grab the yellow ones only.', 'Walk past the green one, then go to the basket.'],
+    hint2: 'Do not grab on the middle bunch. Try → ✋ → → ✋ →.',
+  },
+  'bg-04': {
+    steps: ['Milo will try this plan two times.', 'The first time the banana is yellow. The next time it is green!', 'Use the green "if" tile: it grabs only yellow bananas.'],
+    example: { code: 'R Y', says: 'The "if" tile checks first. Yellow? Grab it. Green? Leave it.' },
+    hint2: 'Try → → if → →.',
+  },
+  'bg-05': {
+    steps: ['Each try, a different bunch is yellow.', 'Put an "if" tile on both bunches.', 'Then walk to the basket.'],
+    hint2: 'Try → if → → if →.',
+  },
+  'bg-06': {
+    steps: ['There are four bunches in a row.', 'Make a Repeat box with → and the "if" tile inside.', 'Repeat it 4 times, then step to the basket.'],
+    hint2: 'Repeat 4 times: → and if. Then one more →.',
+  },
+  'bg-07': {
+    steps: ['The bananas are up the path.', 'Repeat 2 times: ↑ and the "if" tile.', 'Then walk → → to the basket.'],
+    hint2: 'Repeat 2 times: ↑ and if. Then → →.',
+  },
+  'bg-08': {
+    steps: ['Check the three bunches along the bottom with Repeat.', 'Go up ↑ ↑ and step → to the last bunch.', 'Check it with "if", then step to the basket.'],
+    hint2: 'Repeat 3 times: → and if. Then ↑ ↑ → if →.',
+  },
+
   /* ---------- Game Lab (Pip) ---------- */
   'gl-01': {
     steps: ['The arcade runs `on_key(key)` every time a key is pressed.', 'Inside it, check `if key == "space":`.', 'Only then add 1: `game.score += 1`.'],

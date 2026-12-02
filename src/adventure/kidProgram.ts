@@ -3,7 +3,7 @@
 import type { Arrow, Step } from './types';
 
 export const LOOP = { min: 2, max: 5, body: 4 } as const;
-const ARROWS = new Set(['R', 'L', 'UR', 'UL', 'U', 'D']);
+const ARROWS = new Set(['R', 'L', 'UR', 'UL', 'U', 'D', 'G', 'Y']);
 
 export function parseSteps(code: string): Step[] {
   const out: Step[] = [], toks = code.trim().split(/\s+/).filter(Boolean);
