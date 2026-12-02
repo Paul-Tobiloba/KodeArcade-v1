@@ -9,7 +9,7 @@ import type { Command } from './types';
 
 Blockly.setLocale(En as unknown as Record<string, string>);
 let currentNames: string[] = ['dock'];
-const MOVE = '#2f6fd6', ACT = '#e07a1f', LOOP = '#7a3fd1', IF = '#c2407a';
+const MOVE = '#2f6fd6', ACT = '#e07a1f', LOOP = '#7a3fd1', IF = '#c2407a', FN = '#0f8f80';
 if (!Blockly.Blocks.adv_step) {
   Blockly.defineBlocksWithJsonArray([
     { type: 'adv_step', message0: 'step %1', args0: [{ type: 'field_input', name: 'AMOUNT', text: '10' }], previousStatement: null, nextStatement: null, colour: MOVE, tooltip: 'Moves forward. A negative number walks backwards.' },
@@ -26,6 +26,12 @@ if (!Blockly.Blocks.adv_step) {
     { type: 'adv_if', message0: 'if %1 :', args0: [{ type: 'field_input', name: 'COND', text: 'customer == "monkey"' }], message1: '%1', args1: [{ type: 'input_statement', name: 'DO' }], previousStatement: null, nextStatement: null, colour: IF, tooltip: 'Runs the blocks inside when the check is true.' },
     { type: 'adv_elif', message0: 'elif %1 :', args0: [{ type: 'field_input', name: 'COND', text: 'customer == "rabbit"' }], message1: '%1', args1: [{ type: 'input_statement', name: 'DO' }], previousStatement: null, nextStatement: null, colour: IF, tooltip: 'Another check, tried when the ones above were false. Put it right under an if.' },
     { type: 'adv_else', message0: 'else:', message1: '%1', args1: [{ type: 'input_statement', name: 'DO' }], previousStatement: null, nextStatement: null, colour: IF, tooltip: 'Runs when none of the checks above were true. Put it right under an if or elif.' },
+    { type: 'adv_pack', message0: 'pack', previousStatement: null, nextStatement: null, colour: ACT, tooltip: 'Boxes the finished toy.' },
+    { type: 'adv_place', message0: 'place %1', args0: [{ type: 'field_input', name: 'VALUE', text: 'body' }], previousStatement: null, nextStatement: null, colour: ACT, tooltip: 'Puts a part on the toy.' },
+    { type: 'adv_paint', message0: 'paint %1', args0: [{ type: 'field_input', name: 'VALUE', text: 'red' }], previousStatement: null, nextStatement: null, colour: ACT, tooltip: 'Paints the toy.' },
+    { type: 'adv_def', message0: 'def %1 ( %2 ):', args0: [{ type: 'field_input', name: 'NAME', text: 'car' }, { type: 'field_input', name: 'PARAMS', text: 'color' }], message1: '%1', args1: [{ type: 'input_statement', name: 'DO' }], colour: FN, tooltip: 'Makes your own command. Put it at the top.' },
+    { type: 'adv_call', message0: '%1', args0: [{ type: 'field_input', name: 'CALL', text: 'car(red)' }], previousStatement: null, nextStatement: null, colour: FN, tooltip: 'Runs one of your functions.' },
+    { type: 'adv_return', message0: 'return %1', args0: [{ type: 'field_input', name: 'VALUE', text: '' }], previousStatement: null, nextStatement: null, colour: FN, tooltip: 'Sends a value back from the function.' },
     { type: 'adv_drop', message0: 'drop', previousStatement: null, nextStatement: null, colour: ACT, tooltip: 'Drops the fruit into the basket.' },
     { type: 'adv_for', message0: 'for %1 in range( %2 ):', args0: [{ type: 'field_input', name: 'VAR', text: 'i' }, { type: 'field_input', name: 'COUNT', text: '3' }], message1: '%1', args1: [{ type: 'input_statement', name: 'DO' }], previousStatement: null, nextStatement: null, colour: LOOP, tooltip: 'Repeats the blocks inside.' },
   ]);
@@ -53,7 +59,7 @@ export default function BlockCode({ code, allowed, names, facts = [], readOnly, 
     if (!host.current) return;
     const workspace = Blockly.inject(host.current, { toolbox: { kind: 'flyoutToolbox', contents: toolboxFor(allowed, names) }, theme, renderer: 'geras', media: '/blockly-media/', sounds: false, trashcan: true, maxBlocks: 80, readOnly: false, move: { scrollbars: true, drag: true, wheel: true }, zoom: { controls: true, wheel: false, startScale: .8, minScale: .5, maxScale: 1.6 }, grid: { spacing: 24, length: 2, colour: '#e3e8f2', snap: true } });
     ws.current = workspace;
-    try { Blockly.serialization.workspaces.load(textToBlocks(code, names, allowed, facts), workspace); } catch { /* The caller only opens Blocks for code that parses. */ }
+    try { Blockly.serialization.workspaces.load(textToBlocks(code, names, allowed, facts), workspace); workspace.cleanUp(); } catch { /* The caller only opens Blocks for code that parses. */ }
     ids.current = blocksToText(Blockly.serialization.workspaces.save(workspace) as WorkspaceState).ids;
     const publish = (e: Blockly.Events.Abstract) => {
       if (e.isUiEvent || e.type === Blockly.Events.FINISHED_LOADING) return;

@@ -54,17 +54,17 @@
 .adv-mission-oops p { color: #8c2a20; font-weight: 600; }
 .adv-inline-code { padding: 1px 6px; border-radius: 6px; background: #eef1f7; color: #1f5fd1; font: 700 14px ui-monospace, 'Cascadia Mono', monospace; white-space: nowrap; }
 .adv-target { padding: 4px 10px; border-radius: 999px; background: #fff4cc; color: #7a5206; font-size: 13px; font-weight: 800; white-space: nowrap; }
-.adv-editor { position: relative; flex: 1; display: flex; min-height: 200px; margin: 12px 14px 0; border-radius: 14px; background: #fff; border: 2px solid #d6def0; overflow: hidden; font: 600 20px/var(--adv-line) ui-monospace, 'Cascadia Mono', Consolas, monospace; }
+.adv-editor { position: relative; flex: 1; display: flex; min-height: 200px; margin: 12px 14px 0; border-radius: 14px; background: #fff; border: 2px solid #d6def0; overflow: auto; align-items: flex-start; font: 600 20px/var(--adv-line) ui-monospace, 'Cascadia Mono', Consolas, monospace; }
 .adv-gutter { flex: none; width: 46px; padding-top: 12px; text-align: right; color: #98a2b8; background: #f5f7fb; border-right: 1px solid #e3e8f2; font-size: 15px; overflow: hidden; }
 .adv-gutter div { padding-right: 10px; }
 .adv-gutter .now { color: #c77700; font-weight: 800; }
 .adv-gutter .err { color: #d0392b; font-weight: 800; }
-.adv-editor-body { position: relative; flex: 1; min-width: 0; }
+.adv-editor-body { position: relative; flex: 1; min-width: 0; align-self: stretch; }
 .adv-line-mark { position: absolute; left: 0; right: 0; height: var(--adv-line); background: #fff4cc; border-left: 4px solid #f0b400; transition: top .15s; }
 .adv-line-mark.err { background: #ffe3df; border-left-color: #e0533f; }
 .adv-hl, .adv-editor textarea { position: absolute; inset: 0; margin: 0; padding: 12px 16px; box-sizing: border-box; font: inherit; white-space: pre; overflow: auto; tab-size: 4; }
 .adv-hl { color: #2b2f3a; pointer-events: none; overflow: hidden; }
-.adv-editor textarea { width: 100%; height: 100%; border: 0; resize: none; background: transparent; color: transparent; -webkit-text-fill-color: transparent; caret-color: #241259; }
+.adv-editor textarea { width: 100%; height: 100%; overflow-x: auto; overflow-y: hidden; border: 0; resize: none; background: transparent; color: transparent; -webkit-text-fill-color: transparent; caret-color: #241259; }
 .adv-editor textarea::selection { background: rgba(47,111,214,.25); }
 .adv-editor textarea:focus-visible { outline: 3px solid #2f6fd6; outline-offset: -3px; }
 .adv-editor textarea::placeholder { color: #a3abbd; -webkit-text-fill-color: #a3abbd; }
@@ -282,3 +282,8 @@
 /* Blocks need more room than typed code: widen the code side while Blocks is showing. */
 .adv-main:has(.adv-blocks) { grid-template-columns: minmax(0, 1fr) minmax(460px, 620px); }
 @media (max-width: 980px) { .adv-main:has(.adv-blocks) { grid-template-columns: 1fr; } .adv-blocks { flex: none; height: 380px; } }
+
+/* ---------- Fix's toy workshop (Function Factory) ---------- */
+.adv-sprite-fix { display: block; background: url('/images/worlds/fix.png') 50% 98.85% / 307.2% 204.8% no-repeat; }
+.adv-stage-factory { background: #f1e2c4; }
+.adv-spin-slow { transform-box: fill-box; transform-origin: center; animation: adv-orbit 8s linear infinite; }

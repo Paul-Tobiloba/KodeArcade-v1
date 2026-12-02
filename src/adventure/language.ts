@@ -2,7 +2,7 @@
 // It is parsed into a tree and interpreted by runner.ts. User code is never
 // passed to eval, Function or any JavaScript runtime.
 import type { Command } from './types';
-const ACTIONS = ['jump', 'climb', 'pick', 'drop', 'plank', 'serve'] as const;
+const ACTIONS = ['jump', 'climb', 'pick', 'drop', 'plank', 'serve', 'pack'] as const;
 type Action = typeof ACTIONS[number];
 
 export type Expr =
@@ -14,7 +14,8 @@ export type Expr =
   | { k: 'str'; v: string }
   | { k: 'cmp'; op: '==' | '!=' | '<' | '>' | '<=' | '>='; a: Expr; b: Expr }
   | { k: 'logic'; op: 'and' | 'or'; a: Expr; b: Expr }
-  | { k: 'not'; e: Expr };
+  | { k: 'not'; e: Expr }
+  | { k: 'call'; name: string; args: Expr[] };
 export type Branch = { line: number; cond: Expr; body: Stmt[] };
 
 export type Stmt =
@@ -22,6 +23,10 @@ export type Stmt =
   | { k: 'walk'; line: number; amount: Expr }
   | { k: 'act'; line: number; act: Action }
   | { k: 'add'; line: number; item: string }
+  | { k: 'put'; line: number; verb: 'place' | 'paint'; value: Expr }
+  | { k: 'def'; line: number; name: string; params: string[]; body: Stmt[] }
+  | { k: 'call'; line: number; name: string; args: Expr[] }
+  | { k: 'return'; line: number; value?: Expr }
   | { k: 'if'; line: number; branches: Branch[]; otherwise?: { line: number; body: Stmt[] } }
   | { k: 'turn'; line: number; dir: 'left' | 'right' } | { k: 'turnBy'; line: number; amount: Expr }
   | { k: 'turnTo'; line: number; target: string }
@@ -32,7 +37,7 @@ export class CodeError extends Error {
 }
 
 export const LIMITS = { chars: 5000, lines: 60, depth: 3, loopCount: 20 } as const;
-const WORDS = ['step', 'turn', 'turnTo', 'distanceTo', 'left', 'right', 'for', 'in', 'range', 'walk', 'if', 'elif', 'else', 'and', 'or', 'not', 'add', ...ACTIONS];
+const WORDS = ['step', 'turn', 'turnTo', 'distanceTo', 'left', 'right', 'for', 'in', 'range', 'walk', 'if', 'elif', 'else', 'and', 'or', 'not', 'add', 'def', 'return', 'place', 'paint', ...ACTIONS];
 
 function distance(a: string, b: string) {
   const d = Array.from({ length: a.length + 1 }, (_, i) => [i, ...Array(b.length).fill(0)]);
@@ -68,7 +73,7 @@ function tokens(text: string, line: number): Tok[] {
 }
 
 /** `vars` are names that hold values: loop counters and, in some worlds, read-only facts like `customer`. `cond` allows comparisons and and/or/not. */
-function parseExpr(toks: Tok[], line: number, names: string[], loopVars: string[], allowed: Command[], cond = false): Expr {
+function parseExpr(toks: Tok[], line: number, names: string[], loopVars: string[], allowed: Command[], cond = false, funcs: Map<string, number> = new Map()): Expr {
   let p = 0;
   const peek = () => toks[p];
   const take = () => toks[p++];
@@ -84,6 +89,16 @@ function parseExpr(toks: Tok[], line: number, names: string[], loopVars: string[
       const n = take();
       if (!n || n.t !== 'id') throw new CodeError(line, 'distanceTo needs an object, like distanceTo bolt.');
       return { k: 'dist', target: object(n.v, line, names) };
+    }
+    if (t.t === 'id' && peek()?.v === '(' ) {
+      take();
+      if (!funcs.has(t.v)) throw new CodeError(line, allowed.includes('def') ? `Define ${t.v} with def before you use it.` : `"${t.v}" isn't something you can use here.`);
+      const args: Expr[] = [];
+      if (peek()?.v !== ')') for (;;) { args.push(cond ? either() : sum()); if (peek()?.v === ',') { take(); continue; } break; }
+      if (take()?.v !== ')') throw new CodeError(line, 'A closing ) is missing.');
+      const want = funcs.get(t.v)!;
+      if (args.length !== want) throw new CodeError(line, `${t.v} needs ${want} value${want === 1 ? '' : 's'} in the brackets, but got ${args.length}.`);
+      return { k: 'call', name: t.v, args };
     }
     if (t.t === 'id' && loopVars.includes(t.v)) return { k: 'var', name: t.v };
     if (t.t === 'id' && cond && names.includes(t.v)) throw new CodeError(line, `Put quotes around words you compare, like "${t.v}".`);
@@ -124,9 +139,11 @@ export function parse(source: string, names: string[], allowed: Command[], facts
   const lines = raw.map((text, i) => ({ line: i + 1, text: text.split('#')[0].replace(/\s+$/, '') })).filter(l => l.text.trim());
   for (const l of lines) if (/\t/.test(l.text)) throw new CodeError(l.line, 'Use spaces, not tabs, to indent.');
   let cursor = 0;
+  const funcs = new Map<string, number>();
+  const RESERVED = new Set([...WORDS, 'True', 'False', 'range', 'in']);
   const can = (c: Command, line: number, word: string) => { if (!allowed.includes(c)) throw new CodeError(line, `"${word}" unlocks in a later level.`); };
 
-  function block(indent: number, depth: number, loopVars: string[]): Stmt[] {
+  function block(indent: number, depth: number, loopVars: string[], inDef = false): Stmt[] {
     const out: Stmt[] = [];
     while (cursor < lines.length) {
       const { line, text } = lines[cursor];
@@ -139,14 +156,37 @@ export function parse(source: string, names: string[], allowed: Command[], facts
       if (loop) {
         can('for', line, 'for');
         if (depth >= LIMITS.depth) throw new CodeError(line, `Use at most ${LIMITS.depth} loops inside each other.`);
-        const count = parseExpr(tokens(loop[2], line), line, names, [...loopVars, ...facts], allowed);
+        const count = parseExpr(tokens(loop[2], line), line, names, [...loopVars, ...facts], allowed, false, funcs);
         const next = lines[cursor];
         const inner = next ? next.text.length - next.text.trimStart().length : 0;
         if (!next || inner <= indent) throw new CodeError(line, 'Indent the lines you want to repeat under the for line.');
-        out.push({ k: 'for', line, name: loop[1], count, body: block(inner, depth + 1, [...loopVars, loop[1]]) });
+        out.push({ k: 'for', line, name: loop[1], count, body: block(inner, depth + 1, [...loopVars, loop[1]], inDef) });
         continue;
       }
       if (/^for\b/.test(body)) throw new CodeError(line, 'Write a loop like: for i in range(3):');
+      const def = /^def\s+([A-Za-z_]\w*)\s*\(([^)]*)\)\s*(:?)$/.exec(body);
+      if (def || /^def\b/.test(body)) {
+        can('def', line, 'def');
+        if (!def) throw new CodeError(line, 'Write a function like: def car(color):');
+        if (!def[3]) throw new CodeError(line, 'End the def line with a colon, like: def car(color):');
+        if (depth > 0) throw new CodeError(line, 'Put def at the start of a line, not inside another block.');
+        if (RESERVED.has(def[1])) throw new CodeError(line, `"${def[1]}" is already a word in the language. Choose another name for your function.`);
+        const params = def[2].split(',').map(x => x.trim()).filter(Boolean);
+        for (const q of params) if (!/^[A-Za-z_]\w*$/.test(q)) throw new CodeError(line, `"${q}" can't be a parameter name. Use a single word, like color.`);
+        if (new Set(params).size !== params.length) throw new CodeError(line, 'Give each parameter a different name.');
+        funcs.set(def[1], params.length);
+        const next = lines[cursor], inner = next ? next.text.length - next.text.trimStart().length : 0;
+        if (!next || inner <= indent) throw new CodeError(line, `Indent the lines that belong to ${def[1]}.`);
+        out.push({ k: 'def', line, name: def[1], params, body: block(inner, depth + 1, params, true) });
+        continue;
+      }
+      if (/^return\b/.test(body)) {
+        can('return', line, 'return');
+        if (!inDef) throw new CodeError(line, 'return only works inside a def.');
+        const rest = body.slice(6).trim();
+        out.push({ k: 'return', line, ...(rest ? { value: parseExpr(tokens(rest, line), line, names, [...loopVars, ...facts], allowed, true, funcs) } : {}) });
+        continue;
+      }
       const branch = /^(if|elif)\b\s*(.*?)\s*(:?)$/.exec(body), other = /^else\b\s*(:?)\s*$/.exec(body);
       if (branch || other) {
         const word = branch ? branch[1] : 'else';
@@ -158,9 +198,9 @@ export function parse(source: string, names: string[], allowed: Command[], facts
         const body = (head: number, what: string) => {
           const next = lines[cursor], inner = next ? next.text.length - next.text.trimStart().length : 0;
           if (!next || inner <= indent) throw new CodeError(head, `Indent the lines that run ${what}.`);
-          return block(inner, depth + 1, loopVars);
+          return block(inner, depth + 1, loopVars, inDef);
         };
-        const cond = (text: string, at: number) => parseExpr(tokens(text, at), at, names, [...loopVars, ...facts], allowed, true);
+        const cond = (text: string, at: number) => parseExpr(tokens(text, at), at, names, [...loopVars, ...facts], allowed, true, funcs);
         const stmt: Extract<Stmt, { k: 'if' }> = { k: 'if', line, branches: [{ line, cond: cond(branch![2], line), body: body(line, 'when the if is true') }] };
         while (cursor < lines.length) {
           const l = lines[cursor], sp = l.text.length - l.text.trimStart().length, t = l.text.trim();
@@ -187,18 +227,24 @@ export function parse(source: string, names: string[], allowed: Command[], facts
       const head = toks[0];
       if (head.t !== 'id') throw new CodeError(line, 'Start the line with a command, like step or turn.');
       const rest = toks.slice(1);
+      if (rest[0]?.v === '(' && head.t === 'id' && !ACTIONS.includes(head.v as Action)) {
+        const call = parseExpr(toks, line, names, [...loopVars, ...facts], allowed, false, funcs);
+        if (call.k !== 'call') throw new CodeError(line, 'Start the line with a command.');
+        out.push({ k: 'call', line, name: call.name, args: call.args });
+        continue;
+      }
       switch (head.v) {
         case 'step':
           can('step', line, 'step');
           if (!rest.length) throw new CodeError(line, 'How far? Add a number, like step 10.');
-          out.push({ k: 'step', line, amount: parseExpr(rest, line, names, [...loopVars, ...facts], allowed) });
+          out.push({ k: 'step', line, amount: parseExpr(rest, line, names, [...loopVars, ...facts], allowed, false, funcs) });
           break;
         case 'turn':
           can('turn', line, 'turn');
           if (rest.length === 1 && rest[0].t === 'id' && (rest[0].v === 'left' || rest[0].v === 'right')) out.push({ k: 'turn', line, dir: rest[0].v });
           else if (!rest.length) throw new CodeError(line, 'Which way? Try turn left or turn right.');
           else if (rest[0].t === 'id' && !loopVars.includes(rest[0].v)) throw new CodeError(line, `Turn left, right, or a number of degrees.${suggest(rest[0].v) ? ` Did you mean ${suggest(rest[0].v)}?` : ''}`);
-          else out.push({ k: 'turnBy', line, amount: parseExpr(rest, line, names, [...loopVars, ...facts], allowed) });
+          else out.push({ k: 'turnBy', line, amount: parseExpr(rest, line, names, [...loopVars, ...facts], allowed, false, funcs) });
           break;
         case 'turnTo':
           can('turnTo', line, 'turnTo');
@@ -208,7 +254,7 @@ export function parse(source: string, names: string[], allowed: Command[], facts
         case 'walk':
           can('walk', line, 'walk');
           if (!rest.length) throw new CodeError(line, 'How far? Add a number, like walk 2.');
-          out.push({ k: 'walk', line, amount: parseExpr(rest, line, names, [...loopVars, ...facts], allowed) });
+          out.push({ k: 'walk', line, amount: parseExpr(rest, line, names, [...loopVars, ...facts], allowed, false, funcs) });
           break;
         case 'add': {
           can('add', line, 'add');
@@ -217,7 +263,13 @@ export function parse(source: string, names: string[], allowed: Command[], facts
           out.push({ k: 'add', line, item: object(rest[0].v, line, names) });
           break;
         }
-        case 'jump': case 'climb': case 'pick': case 'drop': case 'plank': case 'serve': {
+        case 'place': case 'paint': {
+          can(head.v, line, head.v);
+          if (!rest.length) throw new CodeError(line, head.v === 'place' ? 'Place what? Like: place wheel' : 'Paint which colour? Like: paint red');
+          out.push({ k: 'put', line, verb: head.v, value: parseExpr(rest, line, names, [...loopVars, ...facts], allowed, false, funcs) });
+          break;
+        }
+        case 'jump': case 'climb': case 'pick': case 'drop': case 'plank': case 'serve': case 'pack': {
           can(head.v, line, head.v);
           // Both `jump` and `jump()` are fine.
           if (rest.length && !(rest.length === 2 && rest[0].v === '(' && rest[1].v === ')')) throw new CodeError(line, `${head.v} doesn't need a number. Just write ${head.v}.`);
@@ -240,5 +292,5 @@ export function parse(source: string, names: string[], allowed: Command[], facts
 
 /** Lines of code that count toward stars: every written statement, nested ones included. */
 export function statementCount(program: Stmt[]): number {
-  return program.reduce((n, s) => n + 1 + (s.k === 'for' ? statementCount(s.body) : s.k === 'if' ? s.branches.reduce((m, b, i) => m + (i ? 1 : 0) + statementCount(b.body), 0) + (s.otherwise ? 1 + statementCount(s.otherwise.body) : 0) : 0), 0);
+  return program.reduce((n, s) => n + 1 + (s.k === 'for' || s.k === 'def' ? statementCount(s.body) : s.k === 'if' ? s.branches.reduce((m, b, i) => m + (i ? 1 : 0) + statementCount(b.body), 0) + (s.otherwise ? 1 + statementCount(s.otherwise.body) : 0) : 0), 0);
 }

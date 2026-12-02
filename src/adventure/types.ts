@@ -9,7 +9,7 @@ export type ThingKind = 'bolt' | 'dock' | 'crate' | 'cone' | 'tree' | 'pond' | '
 export type Thing = { name: string; kind: ThingKind; x: number; y: number };
 
 export type StopKind = 'level' | 'skill' | 'project';
-export type Command = 'step' | 'turn' | 'turnTo' | 'distanceTo' | 'for' | JungleAction | 'if' | 'elif' | 'else' | 'add' | 'serve';
+export type Command = 'step' | 'turn' | 'turnTo' | 'distanceTo' | 'for' | JungleAction | 'if' | 'elif' | 'else' | 'add' | 'serve' | 'def' | 'return' | 'place' | 'paint' | 'pack';
 /** Gigi's commands in the side-view Looping Jungle. `walk` takes a number; the rest take none. */
 export type JungleAction = 'walk' | 'jump' | 'climb' | 'pick' | 'drop' | 'plank';
 
@@ -103,3 +103,25 @@ export type StandEvent =
   | { type: 'add'; line: number; i: number; item: Fruit }
   | { type: 'serve'; line: number; i: number; ok: boolean; got: Fruit[] };
 export type StandResult = Omit<RunResult, 'events'> & { events: StandEvent[] };
+
+/* ---------- Workshop worlds (Function Factory) ----------
+ * Fix the Fox builds toys on a conveyor belt. Each `pack` sends the toy on the bench to the
+ * next order on the board; it must have exactly the right parts and colour. */
+export type Part = 'body' | 'wheel' | 'wing' | 'gear' | 'light';
+export type Paint = 'red' | 'blue' | 'yellow' | 'green';
+export type ToyOrder = { name: string; parts: Part[]; color: Paint };
+export type FactoryLevel = Omit<Level, 'start' | 'things' | 'water' | 'bridges' | 'boltsNeeded'> & {
+  view: 'factory';
+  orders: ToyOrder[];
+  /** Commands the solution must use, e.g. a level about return needs a return. */
+  requires?: Command[];
+  /** Extra words that stand for themselves in code, like big and small. */
+  words?: string[];
+};
+export type Toy = { parts: Part[]; color: Paint | null };
+export type FactoryEvent =
+  | { type: 'call'; line: number; name: string }
+  | { type: 'place'; line: number; part: Part }
+  | { type: 'paint'; line: number; color: Paint }
+  | { type: 'pack'; line: number; i: number; ok: boolean; toy: Toy };
+export type FactoryResult = Omit<RunResult, 'events'> & { events: FactoryEvent[] };

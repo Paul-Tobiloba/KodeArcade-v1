@@ -55,13 +55,26 @@ function Hut({ x, y }: { x: number; y: number }) {
     <g transform="translate(0 8)"><path d="M-16 -6C-10 14 14 16 20 -4C12 6 -4 6 -16 -6z" fill="#ffd93b" stroke="#a87a00" strokeWidth="3" /></g>
   </g>;
 }
-export function JungleMapArt({ full, done, sunset = false }: { full: string; done: string; sunset?: boolean }) {
+/** Fix's factory, the end of Function Factory. */
+function Factory({ x, y }: { x: number; y: number }) {
+  return <g transform={`translate(${x} ${y})`}>
+    <circle className="adv-glow" r="96" fill="#5fe3d0" opacity=".3" />
+    <ellipse cx="8" cy="66" rx="96" ry="16" fill="#0d2e1b" opacity=".35" />
+    <rect x="44" y="-96" width="22" height="70" fill="#8a8fa3" stroke="#3a3f52" strokeWidth="3" />
+    <circle className="adv-bob" cx="56" cy="-110" r="14" fill="#fff" opacity=".7" />
+    <path d="M-80 60V-20L-40 -44V-20L0 -44V-20L40 -44V-20H80V60z" fill="#e2865c" stroke="#8a3f22" strokeWidth="4" strokeLinejoin="round" />
+    {[-56, -16, 24].map(wx => <rect key={wx} x={wx} y="4" width="26" height="20" rx="3" fill="#ffe28c" />)}
+    <rect x="-14" y="30" width="28" height="30" fill="#3a3f52" />
+    <g transform="translate(-50 -64)" className="adv-spin-slow">{[0, 45, 90, 135].map(a => <rect key={a} x="-5" y="-22" width="10" height="44" rx="3" fill="#c7ccd9" transform={`rotate(${a})`} />)}<circle r="14" fill="#c7ccd9" /><circle r="5" fill="#3a3f52" /></g>
+  </g>;
+}
+export function JungleMapArt({ full, done, sunset = false, factory = false }: { full: string; done: string; sunset?: boolean; factory?: boolean }) {
   return <svg className="adv-map-art" viewBox="0 0 1440 780" aria-hidden="true">
     <defs><pattern id="adv-jmap-grass" width="60" height="60" patternUnits="userSpaceOnUse"><circle cx="12" cy="14" r="2.5" fill="#8fd16a" /><circle cx="42" cy="40" r="2" fill="#8fd16a" /><path d="M30 20l3-6 3 6" stroke="#6fb84e" strokeWidth="2" fill="none" /></pattern></defs>
-    <rect width="1440" height="780" fill={sunset ? '#3d1f3a' : '#123d27'} />
+    <rect width="1440" height="780" fill={factory ? '#1d2742' : sunset ? '#3d1f3a' : '#123d27'} />
     {scatter(34, 4, [-40, -40, 1520, 860]).map(([x, y, r], k) => <Canopy key={`e${k}`} x={x} y={y} r={50 + r * 30} tone={k} />)}
     <path d={MAP_LAND} fill="#1d5a32" transform="translate(0 20)" />
-    <path d={MAP_LAND} fill={sunset ? '#c9d86a' : '#7cc35e'} /><path d={MAP_LAND} fill="url(#adv-jmap-grass)" />
+    <path d={MAP_LAND} fill={factory ? '#b9c9a8' : sunset ? '#c9d86a' : '#7cc35e'} /><path d={MAP_LAND} fill="url(#adv-jmap-grass)" />
     <ellipse cx="1060" cy="170" rx="220" ry="96" fill="#93d06e" /><ellipse cx="420" cy="420" rx="200" ry="80" fill="#6fb84e" opacity=".6" />
     {/* Echo Falls: a cliff, a waterfall and its pool */}
     <path d="M140 70 Q230 30 320 80 L300 150 Q230 130 160 150z" fill="#8f8f80" stroke="#5c5c50" strokeWidth="4" />
@@ -79,6 +92,6 @@ export function JungleMapArt({ full, done, sunset = false }: { full: string; don
     <path d={full} fill="none" stroke="#e9d3a0" strokeWidth="46" strokeLinecap="round" strokeLinejoin="round" />
     <path d={full} fill="none" stroke="#c9ad74" strokeWidth="3" strokeDasharray="10 14" strokeLinecap="round" />
     {done && <path d={done} fill="none" stroke="#0f9f8f" strokeWidth="10" strokeLinecap="round" strokeLinejoin="round" />}
-    {sunset ? <Hut x={1230} y={170} /> : <Temple x={1230} y={170} />}
+    {factory ? <Factory x={1230} y={170} /> : sunset ? <Hut x={1230} y={170} /> : <Temple x={1230} y={170} />}
   </svg>;
 }

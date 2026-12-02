@@ -2,6 +2,8 @@ import { useEffect, useRef, useState, type ReactNode } from 'react';
 import LevelScreen from './LevelScreen';
 import JungleLevelScreen from './JungleLevelScreen';
 import StandLevelScreen, { MiloFace } from './StandLevelScreen';
+import FactoryLevelScreen, { FixFace } from './FactoryLevelScreen';
+import { functionFactory } from './levels/functionFactory';
 import { decisionJungle } from './levels/decisionJungle';
 import { GigiFace } from './CodePanel';
 import { ByteFace } from './ByteArt';
@@ -10,8 +12,8 @@ import { robotCity } from './levels/robotCity';
 import { loopingJungle } from './levels/loopingJungle';
 import { JungleMapArt } from './JungleArt';
 import { ADVENTURE_KEY, levelRecord, nextStop, noteHint, readAdventure, recordRun, saveDraft, unlocked, worldStars, type AdventureSave } from './save';
-import type { Level, SideLevel, StandLevel } from './types';
-type AnyLevel = Level | SideLevel | StandLevel;
+import type { FactoryLevel, Level, SideLevel, StandLevel } from './types';
+type AnyLevel = Level | SideLevel | StandLevel | FactoryLevel;
 import './adventure.css';
 
 // Stop positions in the 1440 x 780 island drawing, start bottom-left to the charging tower top-right.
@@ -25,14 +27,17 @@ const road = (pts: [number, number][]) => pts.length < 2 ? '' : pts.slice(0, -1)
 const SIGNS: [string, [number, number]][] = [['Neon Downtown', [235, 402]], ['Bolt Pond', [228, 598]], ['Circuit Park', [760, 735]], ['Charging Hill', [1345, 232]]];
 const PJ: [number, number][] = [[140, 640], [300, 690], [470, 650], [560, 540], [420, 450], [300, 360], [420, 260], [600, 250], [780, 320], [900, 430], [1080, 380], [1230, 180]];
 const PD: [number, number][] = [[150, 650], [330, 700], [520, 660], [640, 560], [520, 470], [360, 420], [260, 300], [420, 200], [620, 230], [800, 330], [980, 300], [1230, 180]];
+const PF: [number, number][] = [[140, 600], [300, 680], [480, 690], [620, 600], [560, 470], [400, 420], [300, 300], [440, 190], [640, 180], [800, 280], [1000, 330], [1230, 180]];
+const FSIGNS: [string, [number, number]][] = [['Parts Yard', [230, 540]], ['Gear Gardens', [232, 262]], ['Paint Pond', [800, 722]], ['Toy Factory', [1345, 272]]];
 const DSIGNS: [string, [number, number]][] = [['Fork Road', [300, 590]], ['Choice Falls', [232, 262]], ['Lily Lagoon', [800, 722]], ['Smoothie Hut', [1345, 272]]];
 const JSIGNS: [string, [number, number]][] = [['Vine Gate', [262, 575]], ['Echo Falls', [232, 262]], ['Lily Lagoon', [800, 722]], ['Sun Temple', [1345, 272]]];
 /** The worlds that can be played now, in order. Each opens when the one before it is finished. */
-type PlayWorld = { id: string; n: number; name: string; blurb: string; hero: 'byte' | 'gigi' | 'milo'; levels: AnyLevel[]; P: [number, number][]; signs: [string, [number, number]][]; art: (next: number) => ReactNode };
+type PlayWorld = { id: string; n: number; name: string; blurb: string; hero: 'byte' | 'gigi' | 'milo' | 'fix'; levels: AnyLevel[]; P: [number, number][]; signs: [string, [number, number]][]; art: (next: number) => ReactNode };
 const PLAY: PlayWorld[] = [
   { id: 'robot-city', n: 1, name: 'Robot City', blurb: 'Guide Byte across the island to the charging tower.', hero: 'byte', levels: robotCity, P, signs: SIGNS, art: next => <IslandArt next={next} /> },
   { id: 'looping-jungle', n: 2, name: 'Looping Jungle', blurb: 'Help Gigi the Gecko loop through the jungle to the golden leaf at the Sun Temple.', hero: 'gigi', levels: loopingJungle, P: PJ, signs: JSIGNS, art: next => <JungleMapArt full={road(PJ)} done={road(PJ.slice(0, next + 1))} /> },
   { id: 'decision-jungle', n: 3, name: 'Decision Jungle', blurb: 'Help Milo the Monkey run his smoothie stand: decide what each customer gets.', hero: 'milo', levels: decisionJungle, P: PD, signs: DSIGNS, art: next => <JungleMapArt sunset full={road(PD)} done={road(PD.slice(0, next + 1))} /> },
+  { id: 'function-factory', n: 4, name: 'Function Factory', blurb: 'Help Fix the Fox build toys with functions: one def, many toys.', hero: 'fix', levels: functionFactory, P: PF, signs: FSIGNS, art: next => <JungleMapArt factory full={road(PF)} done={road(PF.slice(0, next + 1))} /> },
 ];
 const ALL = PLAY.flatMap(w => w.levels);
 /** On a local preview, every built world is open so it can be tried without finishing the one before. */
@@ -93,8 +98,8 @@ function IslandArt({ next }: { next: number }) {
 }
 
 /** The world's hero waiting on the map at the next stop. */
-function MapHero({ hero }: { hero: 'byte' | 'gigi' | 'milo' }) {
-  return hero === 'gigi' ? <GigiFace className="adv-map-byte adv-map-gigi" /> : hero === 'milo' ? <MiloFace className="adv-map-byte adv-map-gigi" /> : <ByteFace className="adv-map-byte" />;
+function MapHero({ hero }: { hero: 'byte' | 'gigi' | 'milo' | 'fix' }) {
+  return hero === 'gigi' ? <GigiFace className="adv-map-byte adv-map-gigi" /> : hero === 'milo' ? <MiloFace className="adv-map-byte adv-map-gigi" /> : hero === 'fix' ? <FixFace className="adv-map-byte adv-map-gigi" /> : <ByteFace className="adv-map-byte" />;
 }
 
 function load(): AdventureSave {
@@ -127,7 +132,8 @@ export default function AdventureApp() {
         onExit: () => goWorld(world), onNext: () => levels[index + 1] ? go(levels[index + 1].id) : goWorld(world),
       };
       if (!('view' in level)) return <LevelScreen key={level.id} level={level} {...shared} />;
-      return level.view === 'side' ? <JungleLevelScreen key={level.id} level={level} {...shared} /> : <StandLevelScreen key={level.id} level={level} {...shared} />;
+      if (level.view === 'side') return <JungleLevelScreen key={level.id} level={level} {...shared} />;
+      return level.view === 'stand' ? <StandLevelScreen key={level.id} level={level} {...shared} /> : <FactoryLevelScreen key={level.id} level={level} {...shared} />;
     }
   }
 

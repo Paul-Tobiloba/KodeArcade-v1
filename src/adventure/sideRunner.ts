@@ -89,8 +89,8 @@ export function runSide(level: SideLevel, source: string): SideResult {
     x = next; collect(x, leaves);
     events.push({ type: 'climb', line, from, to: spot(x), leaves, end: 'ok' });
   };
-  const act = (line: number, a: 'jump' | 'climb' | 'pick' | 'drop' | 'plank' | 'serve') => {
-    if (a === 'serve') return fail(`Line ${line}: serve isn't used in the jungle.`, line);
+  const act = (line: number, a: 'jump' | 'climb' | 'pick' | 'drop' | 'plank' | 'serve' | 'pack') => {
+    if (a === 'serve' || a === 'pack') return fail(`Line ${line}: ${a} isn't used in the jungle.`, line);
     if (a === 'jump') return jump(line);
     if (a === 'climb') return climb(line);
     if (a === 'pick') {
