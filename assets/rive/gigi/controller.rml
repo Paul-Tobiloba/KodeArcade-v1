@@ -1,0 +1,93 @@
+<Rive version="1" kind="fragment">
+  <ScriptAsset name="Performance" file="Performance.luau" id="800:1" codeFileId="0:416"/>
+  <ViewModel name="GigiController" id="700:1" defaultInstanceId="700:2">
+    <ViewModelPropertyBoolean name="isMoving" id="700:10"/>
+    <ViewModelPropertyBoolean name="isTurning" id="700:11"/>
+    <ViewModelPropertyBoolean name="reducedMotion" id="700:12"/>
+    <ViewModelPropertyBoolean name="isPaused" id="700:13"/>
+    <ViewModelPropertyBoolean name="checkResult" id="700:14"/>
+    <ViewModelPropertyBoolean name="actionOk" id="700:15"/>
+    <ViewModelPropertyNumber name="moveDirection" id="700:16"/>
+    <ViewModelPropertyNumber name="playbackRate" id="700:17"/>
+    <ViewModelPropertyNumber name="actionProgress" id="700:18"/>
+    <ViewModelPropertyNumber name="expression" id="700:19"/>
+    <ViewModelPropertyTrigger name="reset" id="700:20"/>
+    <ViewModelPropertyTrigger name="cheer" id="700:21"/>
+    <ViewModelPropertyTrigger name="tryAgain" id="700:22"/>
+    <ViewModelPropertyTrigger name="hintWink" id="700:23"/>
+    <ViewModelPropertyTrigger name="hop" id="700:24"/>
+    <ViewModelPropertyTrigger name="jump" id="700:25"/>
+    <ViewModelPropertyTrigger name="climb" id="700:26"/>
+    <ViewModelPropertyTrigger name="collect" id="700:27"/>
+    <ViewModelPropertyTrigger name="bump" id="700:28"/>
+    <ViewModelPropertyTrigger name="splash" id="700:29"/>
+    <ViewModelPropertyTrigger name="edge" id="700:30"/>
+    <ViewModelPropertyTrigger name="pick" id="700:31"/>
+    <ViewModelPropertyTrigger name="drop" id="700:32"/>
+    <ViewModelPropertyTrigger name="plank" id="700:33"/>
+    <ViewModelPropertyTrigger name="greet" id="700:34"/>
+    <ViewModelPropertyTrigger name="check" id="700:35"/>
+    <ViewModelPropertyTrigger name="add" id="700:36"/>
+    <ViewModelPropertyTrigger name="serve" id="700:37"/>
+    <ViewModelPropertyTrigger name="call" id="700:38"/>
+    <ViewModelPropertyTrigger name="place" id="700:39"/>
+    <ViewModelPropertyTrigger name="paint" id="700:40"/>
+    <ViewModelPropertyTrigger name="pack" id="700:41"/>
+    <ViewModelPropertyTrigger name="dig" id="700:42"/>
+    <ViewModelPropertyTrigger name="say" id="700:43"/>
+    <ViewModelPropertyTrigger name="nextRound" id="700:44"/>
+    <ViewModelPropertyTrigger name="flap" id="700:45"/>
+    <ViewModelPropertyTrigger name="caught" id="700:46"/>
+    <ViewModelPropertyTrigger name="missed" id="700:47"/>
+    <ViewModelPropertyTrigger name="walkIn" id="700:48"/>
+    <ViewModelPropertyTrigger name="wait" id="700:49"/>
+    <ViewModelPropertyTrigger name="happy" id="700:50"/>
+    <ViewModelPropertyTrigger name="sad" id="700:51"/>
+    <ViewModelPropertyTrigger name="leave" id="700:52"/>
+    <ViewModelInstance name="Default" id="700:2" exports="true">
+      <ViewModelInstanceBoolean viewModelPropertyId="700:10" propertyValue="false" id="0:229"/>
+      <ViewModelInstanceBoolean viewModelPropertyId="700:11" propertyValue="false" id="0:230"/>
+      <ViewModelInstanceBoolean viewModelPropertyId="700:12" propertyValue="false" id="0:231"/>
+      <ViewModelInstanceBoolean viewModelPropertyId="700:13" propertyValue="false" id="0:232"/>
+      <ViewModelInstanceBoolean viewModelPropertyId="700:14" propertyValue="true" id="0:233"/>
+      <ViewModelInstanceBoolean viewModelPropertyId="700:15" propertyValue="true" id="0:234"/>
+      <ViewModelInstanceNumber viewModelPropertyId="700:16" propertyValue="1" id="0:235"/>
+      <ViewModelInstanceNumber viewModelPropertyId="700:17" propertyValue="1" id="0:236"/>
+      <ViewModelInstanceNumber viewModelPropertyId="700:18" propertyValue="-1" id="0:237"/>
+      <ViewModelInstanceNumber viewModelPropertyId="700:19" propertyValue="0" id="0:238"/>
+      <ViewModelInstanceTrigger viewModelPropertyId="700:20" id="0:239"/>
+      <ViewModelInstanceTrigger viewModelPropertyId="700:21" id="0:240"/>
+      <ViewModelInstanceTrigger viewModelPropertyId="700:22" id="0:241"/>
+      <ViewModelInstanceTrigger viewModelPropertyId="700:23" id="0:242"/>
+      <ViewModelInstanceTrigger viewModelPropertyId="700:24" id="0:243"/>
+      <ViewModelInstanceTrigger viewModelPropertyId="700:25" id="0:244"/>
+      <ViewModelInstanceTrigger viewModelPropertyId="700:26" id="0:245"/>
+      <ViewModelInstanceTrigger viewModelPropertyId="700:27" id="0:246"/>
+      <ViewModelInstanceTrigger viewModelPropertyId="700:28" id="0:247"/>
+      <ViewModelInstanceTrigger viewModelPropertyId="700:29" id="0:248"/>
+      <ViewModelInstanceTrigger viewModelPropertyId="700:30" id="0:249"/>
+      <ViewModelInstanceTrigger viewModelPropertyId="700:31" id="0:250"/>
+      <ViewModelInstanceTrigger viewModelPropertyId="700:32" id="0:251"/>
+      <ViewModelInstanceTrigger viewModelPropertyId="700:33" id="0:252"/>
+      <ViewModelInstanceTrigger viewModelPropertyId="700:34" id="0:253"/>
+      <ViewModelInstanceTrigger viewModelPropertyId="700:35" id="0:254"/>
+      <ViewModelInstanceTrigger viewModelPropertyId="700:36" id="0:255"/>
+      <ViewModelInstanceTrigger viewModelPropertyId="700:37" id="0:256"/>
+      <ViewModelInstanceTrigger viewModelPropertyId="700:38" id="0:257"/>
+      <ViewModelInstanceTrigger viewModelPropertyId="700:39" id="0:258"/>
+      <ViewModelInstanceTrigger viewModelPropertyId="700:40" id="0:259"/>
+      <ViewModelInstanceTrigger viewModelPropertyId="700:41" id="0:260"/>
+      <ViewModelInstanceTrigger viewModelPropertyId="700:42" id="0:261"/>
+      <ViewModelInstanceTrigger viewModelPropertyId="700:43" id="0:262"/>
+      <ViewModelInstanceTrigger viewModelPropertyId="700:44" id="0:263"/>
+      <ViewModelInstanceTrigger viewModelPropertyId="700:45" id="0:264"/>
+      <ViewModelInstanceTrigger viewModelPropertyId="700:46" id="0:265"/>
+      <ViewModelInstanceTrigger viewModelPropertyId="700:47" id="0:266"/>
+      <ViewModelInstanceTrigger viewModelPropertyId="700:48" id="0:267"/>
+      <ViewModelInstanceTrigger viewModelPropertyId="700:49" id="0:268"/>
+      <ViewModelInstanceTrigger viewModelPropertyId="700:50" id="0:269"/>
+      <ViewModelInstanceTrigger viewModelPropertyId="700:51" id="0:270"/>
+      <ViewModelInstanceTrigger viewModelPropertyId="700:52" id="0:271"/>
+    </ViewModelInstance>
+  </ViewModel>
+</Rive>

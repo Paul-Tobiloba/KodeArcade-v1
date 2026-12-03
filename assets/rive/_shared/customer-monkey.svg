@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="-115 -185 230 210">
+  <title>Milo the Monkey front view</title>
+  <g id="shadow"><ellipse cy="5" rx="45" ry="9" fill="#241259" opacity=".12"/></g>
+  <g id="actor-root" stroke="#241259" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round">
+    <g id="tail" transform="translate(25 -25)"><path d="M0 0C69 32 80-57 41-52C17-48 25-17 41-24" fill="none" stroke="#241259" stroke-width="13"/><path d="M0 0C69 32 80-57 41-52C17-48 25-17 41-24" fill="none" stroke="#a96b3e" stroke-width="6"/></g>
+    <g id="left-foot"><ellipse cx="-17" cy="-5" rx="17" ry="9" fill="#edc69c"/></g>
+    <g id="right-foot"><ellipse cx="17" cy="-5" rx="17" ry="9" fill="#edc69c"/></g>
+    <ellipse cy="-46" rx="31" ry="39" fill="#a96b3e"/>
+    <ellipse cy="-42" rx="20" ry="26" fill="#edc69c" stroke="none"/>
+    <g id="left-arm" transform="translate(-28 -65)"><path d="M0 0q-15 17-10 42" fill="none" stroke="#241259" stroke-width="16"/><path d="M0 0q-15 17-10 42" fill="none" stroke="#a96b3e" stroke-width="9"/><circle cx="-10" cy="42" r="8" fill="#edc69c"/></g>
+    <g id="right-arm" transform="translate(28 -65)"><path d="M0 0q15 17 10 42" fill="none" stroke="#241259" stroke-width="16"/><path d="M0 0q15 17 10 42" fill="none" stroke="#a96b3e" stroke-width="9"/><circle cx="10" cy="42" r="8" fill="#edc69c"/></g>
+    <g id="head" transform="translate(0 -109)">
+      <circle cx="-37" cy="-1" r="15" fill="#a96b3e"/><circle cx="37" cy="-1" r="15" fill="#a96b3e"/>
+      <circle cx="-37" cy="-1" r="8" fill="#edc69c" stroke="none"/><circle cx="37" cy="-1" r="8" fill="#edc69c" stroke="none"/>
+      <circle r="36" fill="#a96b3e"/>
+      <path d="M0-17C-23-34-36-8-24 13Q0 42 24 13C36-8 23-34 0-17z" fill="#edc69c" stroke="none"/>
+      <g id="left-eye" transform="translate(-13 -5)"><ellipse rx="4" ry="6" fill="#241259" stroke="none"/></g>
+      <g id="right-eye" transform="translate(13 -5)"><ellipse rx="4" ry="6" fill="#241259" stroke="none"/></g>
+      <g id="eyes-happy" fill="none"><path d="M-19-3q6-9 12 0M7-3q6-9 12 0"/></g>
+      <ellipse cy="8" rx="5" ry="3" fill="#794528" stroke="none"/>
+      <g id="mouth"><path d="M-10 17q10 7 20 0" fill="none" stroke-width="2.5"/></g><g id="mouth-sad"><path d="M-8 20q8-6 16 0" fill="none" stroke-width="2.5"/></g>
+    </g>
+    <path d="M-25-83q25 14 50 0l-2 15q-23 12-46 0z" fill="#6d4aff"/>
+    <path d="M11-72l15 23-18 3-7-22z" fill="#6d4aff"/>
+  </g>
+</svg>

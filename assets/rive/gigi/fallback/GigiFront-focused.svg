@@ -1,0 +1,28 @@
+<?xml version='1.0' encoding='utf-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="-115 -195 230 220">
+  <title>GigiFront focused</title>
+  <g id="shadow"><ellipse cy="5" rx="48" ry="9" fill="#241259" opacity=".12" /></g>
+  <g id="actor-root" stroke="#241259" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round">
+    <g id="tail" transform="translate(24 -28)"><path d="M0 0C70 28 86-54 46-51C19-49 29-18 46-26C52-29 53-36 48-38C61-34 50-13 34-13C18-13 14-3 0 0z" fill="#69c653" /></g>
+    <rect x="-43" y="-88" width="45" height="54" rx="16" fill="#6d4aff" />
+    <g id="left-foot"><ellipse cx="-19" cy="-5" rx="17" ry="8" fill="#69c653" /></g>
+    <g id="right-foot"><ellipse cx="19" cy="-5" rx="17" ry="8" fill="#69c653" /></g>
+    <ellipse cy="-47" rx="32" ry="39" fill="#69c653" />
+    <ellipse cy="-43" rx="20" ry="27" fill="#c9ef8b" stroke="none" />
+    <g id="left-arm" transform="translate(-30 -63)"><path d="M0 0q-15 10-13 33l7 1 3-7 2 8 7-1-1-13z" fill="#69c653" /></g>
+    <g id="right-arm" transform="translate(30 -63)"><path d="M0 0q15 10 13 33l-7 1-3-7-2 8-7-1 1-13z" fill="#69c653" /></g>
+    <g id="head" transform="translate(0 -109)">
+      <circle cx="-24" cy="-13" r="18" fill="#69c653" /><circle cx="24" cy="-13" r="18" fill="#69c653" />
+      <ellipse rx="41" ry="29" fill="#69c653" />
+      <ellipse cy="8" rx="28" ry="15" fill="#c9ef8b" stroke="none" />
+      <g id="left-eye" transform="translate(-21 -12) scale(1 0.65)"><circle r="11" fill="#fff4df" stroke="none" /><ellipse rx="4" ry="7" fill="#241259" stroke="none" /></g>
+      <g id="right-eye" transform="translate(21 -12) scale(1 0.65)"><circle r="11" fill="#fff4df" stroke="none" /><ellipse rx="4" ry="7" fill="#241259" stroke="none" /></g>
+      <g id="eyes-happy" fill="none" visibility="hidden"><path d="M-29 -10q8-10 16 0M13 -10q8-10 16 0" /></g>
+      <circle cx="-8" cy="6" r="1.5" fill="#241259" stroke="none" /><circle cx="8" cy="6" r="1.5" fill="#241259" stroke="none" />
+      <g id="mouth"><path d="M-12 15q12 9 24 0" fill="none" stroke-width="2.5" /></g>
+      <g id="mouth-sad" visibility="hidden"><path d="M-10 19q10-7 20 0" fill="none" stroke-width="2.5" /></g>
+    </g>
+    <path d="M-23 -80l-7 41M23 -80l7 41" stroke="#6d4aff" stroke-width="6" />
+    <circle cx="-8" cy="-60" r="3" fill="#4b9d44" stroke="none" /><circle cx="12" cy="-51" r="4" fill="#4b9d44" stroke="none" />
+  </g>
+</svg>

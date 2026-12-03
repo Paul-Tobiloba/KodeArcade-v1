@@ -1,0 +1,3 @@
+<?xml version='1.0' encoding='utf-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" width="160" height="160" viewBox="-80 -80 160 160"><title>Wheel</title><g id="Wheel" stroke="#241259" stroke-width="3"><g id="prop-root"><g id="rotor"><circle r="30" fill="#241259" /><circle r="20" fill="#9aa4b8" /><circle r="8" fill="#e9e4ff" /><path d="M0-20V20M-20 0H20" stroke="#e9e4ff" stroke-width="4" /></g></g></g>
+  </svg>

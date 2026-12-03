@@ -7,6 +7,12 @@ related_targets: ["src/App.tsx","src/ActivityGuide.tsx","src/BlockEditor.tsx","s
 
 # Playable 2D learning worlds — 9 October 2026
 
+## Board text removed at owner direction — 29 October 2026
+
+A classroom screenshot showed the Grade 6 board-text helper covering the lesson and stage. Its fixed paragraph had no height limit or dedicated dismissal. An initial local dismissal fix passed three browser checks, but the owner then clarified that children do not need or understand the text panel. That supersedes the dismissal approach: the visible Board summary, panel, dismissal component/listeners and associated styles are removed. The visual game board, optional Rows & columns, Play, Reset and Clue remain. The existing board's accessible name retains start/destination/task details; a screen-reader-only description linked with aria-describedby retains the direction convention and blocked-tile coordinates. No lesson, code, reward, saved-data or account behavior changes.
+
+The removal regression passed 3/3 in Chromium on desktop, emulated phone and tablet (1.1 minutes). It checks absence of the visible text helper, preserved accessible description and 10×10 board, coordinate toggle, non-overlapping Play/Reset/Clue controls, challenge change, Play and scoped axe checks. All three removal captures were inspected. This is local shared-component coverage, not reproduction of the child's exact device/session or a private signed-in production test. The removal is not yet deployed.
+
 Scope: the learning platform only. Owner approved the Byte tile-world sample and confirmed purple navigation, the shared Blockly/Text workspace and mascot worlds. Landing pages, curriculum objectives, account/backend scope and saved progress remain unchanged. Main/V1 is not overwritten; work stays on `codex/new-visual-direction`.
 
 ## Direction contract

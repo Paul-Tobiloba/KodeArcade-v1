@@ -1,0 +1,103 @@
+{
+  "exportedUTC": "2026-12-03T12:36:29.777715+00:00",
+  "source": "web-editor",
+  "includesRiveSplash": true,
+  "runtimeFiles": [
+    {
+      "file": "byte.riv",
+      "url": "/rive/adventure/byte.riv",
+      "bytes": 43249,
+      "sha256": "2d7a83f58866c093a36ed0411c91b341797a26ac41849d3db07ffaf713a84ff3",
+      "artboards": [
+        "ByteFront",
+        "ByteSide",
+        "ByteTopDown"
+      ]
+    },
+    {
+      "file": "dash.riv",
+      "url": "/rive/adventure/dash.riv",
+      "bytes": 41727,
+      "sha256": "1be3465375dad761785145778ab85543664b74492dc1e9039aa7e37e25f2ca73",
+      "artboards": [
+        "DashFront",
+        "DashTopDown"
+      ]
+    },
+    {
+      "file": "gigi.riv",
+      "url": "/rive/adventure/gigi.riv",
+      "bytes": 42455,
+      "sha256": "f8e43a8b371d73d3e220ff4e1e12304db7e9ca79506538bad3d61cef8affee81",
+      "artboards": [
+        "GigiFront",
+        "GigiSide"
+      ]
+    },
+    {
+      "file": "milo.riv",
+      "url": "/rive/adventure/milo.riv",
+      "bytes": 40167,
+      "sha256": "acecb6c0a792a7f175f71eb5f1a946cde0ff058997a2b56aa31b2efe7a12207c",
+      "artboards": [
+        "MiloFront"
+      ]
+    },
+    {
+      "file": "fix.riv",
+      "url": "/rive/adventure/fix.riv",
+      "bytes": 42735,
+      "sha256": "c7d575f5d509f6e7ac890b36036c880bdb8365d78e4012a7a60994a8bbf0306e",
+      "artboards": [
+        "FixFront",
+        "FixSide"
+      ]
+    },
+    {
+      "file": "nova.riv",
+      "url": "/rive/adventure/nova.riv",
+      "bytes": 43001,
+      "sha256": "8b97d53dcca5b74f0c4719ef7145404cd39843a2c5d7e29b97d5fdece58642fa",
+      "artboards": [
+        "NovaFront",
+        "NovaSide"
+      ]
+    },
+    {
+      "file": "pip.riv",
+      "url": "/rive/adventure/pip.riv",
+      "bytes": 39650,
+      "sha256": "a85cde28714ffc0005468149adc76155be26f0ce34ea122f2d8f9575e86fedc9",
+      "artboards": [
+        "PipFront"
+      ]
+    },
+    {
+      "file": "customers.riv",
+      "url": "/rive/adventure/customers.riv",
+      "bytes": 51810,
+      "sha256": "682e699ca10a89bb0d89c73b661e0a9b4535d7d72227b8854d8c2c9b0306af20",
+      "artboards": [
+        "CustomerBear",
+        "CustomerDeer",
+        "CustomerElephant",
+        "CustomerMonkey",
+        "CustomerOwl",
+        "CustomerRabbit"
+      ]
+    },
+    {
+      "file": "props.riv",
+      "url": "/rive/adventure/props.riv",
+      "bytes": 20110,
+      "sha256": "3a9cc01380b0490649071d9232f3f59d4b9ad8a018f8ff76d639231bfe51bc60",
+      "artboards": [
+        "Bolt",
+        "ChargingDock"
+      ]
+    }
+  ],
+  "fallbackSVGs": 114,
+  "propSVGs": 52,
+  "productionAppIntegrated": false
+}

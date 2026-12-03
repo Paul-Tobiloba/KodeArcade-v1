@@ -1,0 +1,104 @@
+{
+  "tool": "build-phase",
+  "version": 2,
+  "startedAt": "2026-10-22T16:59:29.815Z",
+  "comp": ".impeccable/mocks/concept-games/rescue-islands.png",
+  "direction": null,
+  "breakpoint": "1672x941",
+  "artifact": "src/ConceptStage.tsx",
+  "phase": "spec",
+  "phases": {
+    "comps": {
+      "status": "skipped",
+      "openedAt": null,
+      "closedAt": null,
+      "attempts": 0,
+      "notes": [
+        {
+          "at": "2026-10-22T16:59:29.814Z",
+          "text": "started with an approved comp; the comp round happened before this state (surface round or manual)"
+        }
+      ],
+      "gate": null,
+      "forced": null
+    },
+    "spec": {
+      "status": "open",
+      "openedAt": "2026-10-22T16:59:29.814Z",
+      "closedAt": null,
+      "attempts": 4,
+      "notes": [
+        {
+          "at": "2026-10-22T17:14:28.343Z",
+          "text": "Owner approved a functional adaptation rather than exact screenshot pixels. Question: May I adapt the approved mockups into reusable game scenes and moving pieces, rather than reproduce every screenshot pixel exactly? Answer: Yes—keep the designs, adapt them for working games. Subsequent verification is code-led against this revised contract; the original pixel-spec gate is retained as historical evidence, not claimed passed."
+        }
+      ],
+      "gate": {
+        "ok": false,
+        "reasons": [
+          "region byte-actor: the comp's artwork runs off its box on the left and right and top; widen the region's span so the box holds the whole shape with a margin (or set \"bleed\": true if the page really crops it there), then re-run comp-spec.mjs --regions",
+          "region bridge-plank: the comp's artwork runs off its box on the right and bottom; widen the region's span so the box holds the whole shape with a margin (or set \"bleed\": true if the page really crops it there), then re-run comp-spec.mjs --regions",
+          "region wood-supply: the comp's artwork runs off its box on the left and right and top and bottom; widen the region's span so the box holds the whole shape with a margin (or set \"bleed\": true if the page really crops it there), then re-run comp-spec.mjs --regions"
+        ],
+        "at": "2026-10-22T17:13:37.481Z"
+      },
+      "forced": null
+    },
+    "plates": {
+      "status": "pending",
+      "openedAt": null,
+      "closedAt": null,
+      "attempts": 0,
+      "notes": [],
+      "gate": null,
+      "forced": null
+    },
+    "hero": {
+      "status": "pending",
+      "openedAt": null,
+      "closedAt": null,
+      "attempts": 0,
+      "notes": [],
+      "gate": null,
+      "forced": null
+    },
+    "sections": {
+      "status": "pending",
+      "openedAt": null,
+      "closedAt": null,
+      "attempts": 0,
+      "notes": [],
+      "gate": null,
+      "forced": null
+    },
+    "motion": {
+      "status": "pending",
+      "openedAt": null,
+      "closedAt": null,
+      "attempts": 0,
+      "notes": [],
+      "gate": null,
+      "forced": null
+    },
+    "responsive": {
+      "status": "pending",
+      "openedAt": null,
+      "closedAt": null,
+      "attempts": 0,
+      "notes": [],
+      "gate": null,
+      "forced": null
+    },
+    "review": {
+      "status": "pending",
+      "openedAt": null,
+      "closedAt": null,
+      "attempts": 0,
+      "notes": [],
+      "gate": null,
+      "forced": null
+    }
+  },
+  "finish": null,
+  "sessionId": "concept-games-2026-10-22"
+}

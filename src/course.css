@@ -280,16 +280,13 @@
 .course-app.challenge-active .board-surround { flex: 1; min-height: 0; padding: 12px; display: grid; place-items: center; container-type: size; }
 .course-app.challenge-active .board { width: min(94cqw,94cqh); max-width: none; flex-shrink: 0; }
 .challenge-active .board-legend,.challenge-active .byte-celebration,.challenge-active .save-note { display: none; }
-.challenge-active .scene .run-controls { padding: 10px 132px 10px 12px; flex-shrink: 0; gap: 8px; }
+.challenge-active .scene .run-controls { padding: 10px 72px 10px 12px; flex-shrink: 0; gap: 8px; }
 .challenge-active .scene .run-button { min-height: 48px; font-size: 1rem; }
 .challenge-active .scene .clear-button { min-height: 48px; min-width: 44px; width: 44px; padding: 10px; font-size: 0; gap: 0; }
-.challenge-active .board-description,.challenge-active .run-log { position: absolute; bottom: 10px; margin: 0; padding: 0; border: 0; font-size: .7rem; }
-.challenge-active .board-description { right: 12px; }
-.challenge-active .run-log { right: 72px; }
-.challenge-active .board-description summary,.challenge-active .run-log summary { width: 52px; height: 48px; min-height: 48px; display: grid; place-items: center; padding: 0; border: 1px solid #dedeee; border-radius: 10px; font-size: 0; background: #fff; }
-.challenge-active .board-description summary::after { content: 'Board'; font-size: .7rem; }
+.challenge-active .run-log { position: absolute; right: 12px; bottom: 10px; margin: 0; padding: 0; border: 0; font-size: .7rem; }
+.challenge-active .run-log summary { width: 52px; height: 48px; min-height: 48px; display: grid; place-items: center; padding: 0; border: 1px solid #dedeee; border-radius: 10px; font-size: 0; background: #fff; }
 .challenge-active .run-log summary::after { content: 'Clue'; font-size: .7rem; }
-.challenge-active .board-description p,.challenge-active .run-log p { position: fixed; z-index: 40; bottom: 82px; left: 22px; width: min(430px,calc(100vw - 44px)); background: white; box-shadow: 0 8px 30px #17132b22; padding: 18px; border: 1px solid #dedeee; border-radius: 12px; line-height: 1.7; }
+.challenge-active .run-log p { position: fixed; z-index: 40; bottom: 82px; left: 22px; width: min(430px,calc(100vw - 44px)); background: white; box-shadow: 0 8px 30px #17132b22; padding: 18px; border: 1px solid #dedeee; border-radius: 12px; line-height: 1.7; }
 .challenge-active .editor-title { flex-shrink: 0; min-height: 48px; padding: 10px 102px 10px 14px; display: flex; align-items: center; }
 .challenge-active .editor-title h2 { font-size: 1rem; }
 .challenge-active .editor-title>span { margin-left: auto; font-size: .65rem; }
@@ -364,8 +361,8 @@
   .course-app.challenge-active .board-surround { padding: 4px; }
   .challenge-active .scene .run-controls { padding-top: 6px; padding-bottom: 6px; }
   .challenge-active .scene .run-button,.challenge-active .scene .clear-button { min-height: 44px; }
-  .challenge-active .board-description,.challenge-active .run-log { bottom: 6px; }
-  .challenge-active .board-description summary,.challenge-active .run-log summary { height: 44px; min-height: 44px; }
+  .challenge-active .run-log { bottom: 6px; }
+  .challenge-active .run-log summary { height: 44px; min-height: 44px; }
   .challenge-active .editor-title { min-height: 40px; padding-top: 8px; padding-bottom: 8px; }
   .challenge-active .editor-title h2 { font-size: .9rem; }
 }

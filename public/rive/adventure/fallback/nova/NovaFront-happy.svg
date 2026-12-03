@@ -1,0 +1,23 @@
+<?xml version='1.0' encoding='utf-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="-120 -200 240 225">
+  <title>NovaFront happy</title>
+  <g id="shadow"><ellipse cy="5" rx="49" ry="9" fill="#241259" opacity=".12" /></g>
+  <g id="actor-root" stroke="#241259" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round">
+    <g id="tail" transform="translate(27 -18)"><path d="M0 0C84 6 109-110 62-131C29-146 8-113 23-90C33-73 59-76 59-94C59-104 47-108 41-100C47-120 78-108 72-79C65-46 29-40 0 0z" fill="#b66137" /><path d="M31-37C76-62 80-104 53-117" fill="none" stroke="#da9256" stroke-width="8" /></g>
+    <g id="left-foot"><ellipse cx="-17" cy="-5" rx="16" ry="8" fill="#b66137" /></g><g id="right-foot"><ellipse cx="17" cy="-5" rx="16" ry="8" fill="#b66137" /></g>
+    <ellipse cy="-47" rx="31" ry="39" fill="#b66137" /><ellipse cy="-42" rx="19" ry="27" fill="#f5d5a6" stroke="none" />
+    <g id="left-arm" transform="translate(-28 -66)"><ellipse cy="18" rx="10" ry="23" fill="#b66137" /></g><g id="right-arm" transform="translate(28 -66)"><ellipse cy="18" rx="10" ry="23" fill="#b66137" /></g>
+    <g id="head" transform="translate(0 -109)">
+      <ellipse cx="-24" cy="-31" rx="13" ry="22" transform="rotate(-15 -24 -31)" fill="#b66137" /><ellipse cx="24" cy="-31" rx="13" ry="22" transform="rotate(15 24 -31)" fill="#b66137" />
+      <ellipse cx="-24" cy="-32" rx="6" ry="12" fill="#f5b09b" stroke="none" /><ellipse cx="24" cy="-32" rx="6" ry="12" fill="#f5b09b" stroke="none" />
+      <ellipse rx="36" ry="32" fill="#b66137" /><ellipse cy="12" rx="25" ry="16" fill="#f5d5a6" stroke="none" />
+      <g id="left-eye" transform="translate(-14 -6)" visibility="hidden"><ellipse rx="4" ry="6" fill="#241259" stroke="none" /></g><g id="right-eye" transform="translate(14 -6)" visibility="hidden"><ellipse rx="4" ry="6" fill="#241259" stroke="none" /></g>
+      <g id="eyes-happy" fill="none" visibility="visible"><path d="M-20-3q6-9 12 0M8-3q6-9 12 0" /></g>
+      <ellipse cy="7" rx="5" ry="3.5" fill="#794528" stroke="none" />
+      <g id="mouth"><path d="M-8 18q8 6 16 0" fill="none" stroke-width="2.5" /></g><g id="mouth-sad" visibility="hidden"><path d="M-8 21q8-6 16 0" fill="none" stroke-width="2.5" /></g>
+    </g>
+    <path d="M-25-80L23-24" fill="none" stroke="#0f9f8f" stroke-width="7" />
+    <rect x="13" y="-44" width="25" height="27" rx="6" fill="#0f9f8f" /><path d="M16-37h19v7H16z" fill="#5fe3d0" stroke-width="2" />
+    <g transform="translate(-16 -43)"><path d="M-8 0Q-8 12 0 15Q8 12 8 0z" fill="#f6c445" /><path d="M-10 0Q0-10 10 0z" fill="#bd8427" /><path d="M0-6v-5" /></g>
+  </g>
+</svg>

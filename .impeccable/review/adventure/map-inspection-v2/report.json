@@ -1,0 +1,2724 @@
+{
+  "tool": "comp-spec inspect-map",
+  "version": 1,
+  "referenceOnly": true,
+  "stateChanged": false,
+  "comp": ".impeccable/mocks/decision/adventure-panorama.png",
+  "compSize": {
+    "width": 1536,
+    "height": 1024
+  },
+  "inputRegionCount": 40,
+  "regions": [
+    {
+      "id": "platform-bar",
+      "kind": "chrome",
+      "note": "Navy platform bar; contains brand navigation star total and settings.",
+      "grid": null,
+      "container": true,
+      "box": {
+        "x": 0,
+        "y": 0,
+        "w": 1,
+        "h": 0.0752
+      },
+      "px": {
+        "x": 0,
+        "y": 0,
+        "w": 1536,
+        "h": 77
+      },
+      "aspect": 19.9481,
+      "palette": [
+        {
+          "hex": "#271557",
+          "coverage": 0.8849
+        },
+        {
+          "hex": "#6738e9",
+          "coverage": 0.0636
+        },
+        {
+          "hex": "#f8f7f8",
+          "coverage": 0.0371
+        },
+        {
+          "hex": "#32177f",
+          "coverage": 0.0094
+        },
+        {
+          "hex": "#564684",
+          "coverage": 0.0051
+        }
+      ],
+      "detail": {
+        "energy": 32.6755
+      },
+      "medium": "semantic",
+      "plate": null,
+      "text": null,
+      "surface": {
+        "flat": false,
+        "rules": false
+      },
+      "number": 1,
+      "cropPath": "region-1.png"
+    },
+    {
+      "id": "brand",
+      "kind": "control",
+      "note": "Existing K-shaped brand mark and KodeArcade wordmark home link.",
+      "grid": null,
+      "box": {
+        "x": 0.0273,
+        "y": 0.0127,
+        "w": 0.166,
+        "h": 0.0469
+      },
+      "px": {
+        "x": 42,
+        "y": 13,
+        "w": 255,
+        "h": 48
+      },
+      "aspect": 5.3125,
+      "palette": [
+        {
+          "hex": "#271659",
+          "coverage": 0.7063
+        },
+        {
+          "hex": "#f7f7f8",
+          "coverage": 0.191
+        },
+        {
+          "hex": "#683df1",
+          "coverage": 0.0465
+        },
+        {
+          "hex": "#09a798",
+          "coverage": 0.0297
+        },
+        {
+          "hex": "#b0a4c5",
+          "coverage": 0.0265
+        }
+      ],
+      "detail": {
+        "energy": 46.7098
+      },
+      "medium": "semantic",
+      "plate": null,
+      "text": null,
+      "surface": {
+        "flat": false,
+        "rules": false
+      },
+      "number": 2,
+      "cropPath": "region-2.png"
+    },
+    {
+      "id": "adventure-nav",
+      "kind": "control",
+      "note": "Violet selected Adventure link with ordinary gamepad icon.",
+      "grid": null,
+      "box": {
+        "x": 0.2467,
+        "y": 0.0117,
+        "w": 0.1276,
+        "h": 0.0479
+      },
+      "px": {
+        "x": 379,
+        "y": 12,
+        "w": 196,
+        "h": 49
+      },
+      "aspect": 4,
+      "palette": [
+        {
+          "hex": "#6738e9",
+          "coverage": 0.716
+        },
+        {
+          "hex": "#f7f7f8",
+          "coverage": 0.1145
+        },
+        {
+          "hex": "#341882",
+          "coverage": 0.1108
+        },
+        {
+          "hex": "#281258",
+          "coverage": 0.0447
+        },
+        {
+          "hex": "#a184ed",
+          "coverage": 0.014
+        }
+      ],
+      "detail": {
+        "energy": 26.0961
+      },
+      "medium": "semantic",
+      "plate": null,
+      "text": null,
+      "surface": {
+        "flat": false,
+        "rules": false
+      },
+      "number": 3,
+      "cropPath": "region-3.png"
+    },
+    {
+      "id": "courses-nav",
+      "kind": "control",
+      "note": "White Courses navigation and book icon.",
+      "grid": null,
+      "box": {
+        "x": 0.3997,
+        "y": 0.0186,
+        "w": 0.0964,
+        "h": 0.0361
+      },
+      "px": {
+        "x": 614,
+        "y": 19,
+        "w": 148,
+        "h": 37
+      },
+      "aspect": 4,
+      "palette": [
+        {
+          "hex": "#271659",
+          "coverage": 0.7819
+        },
+        {
+          "hex": "#f5f4f7",
+          "coverage": 0.1153
+        },
+        {
+          "hex": "#b5b1ce",
+          "coverage": 0.0358
+        },
+        {
+          "hex": "#584781",
+          "coverage": 0.0343
+        },
+        {
+          "hex": "#756697",
+          "coverage": 0.0327
+        }
+      ],
+      "detail": {
+        "energy": 37.5798
+      },
+      "medium": "semantic",
+      "plate": null,
+      "text": null,
+      "surface": {
+        "flat": false,
+        "rules": false
+      },
+      "number": 4,
+      "cropPath": "region-4.png"
+    },
+    {
+      "id": "star-total",
+      "kind": "control",
+      "note": "Outlined star total uses actual earned stars; fifteen in this reference state.",
+      "grid": null,
+      "box": {
+        "x": 0.8652,
+        "y": 0.0088,
+        "w": 0.0684,
+        "h": 0.0537
+      },
+      "px": {
+        "x": 1329,
+        "y": 9,
+        "w": 105,
+        "h": 55
+      },
+      "aspect": 1.9091,
+      "palette": [
+        {
+          "hex": "#261459",
+          "coverage": 0.8826
+        },
+        {
+          "hex": "#594988",
+          "coverage": 0.0418
+        },
+        {
+          "hex": "#f8e472",
+          "coverage": 0.0402
+        },
+        {
+          "hex": "#f6f6f6",
+          "coverage": 0.0225
+        },
+        {
+          "hex": "#7a6a9c",
+          "coverage": 0.0129
+        }
+      ],
+      "detail": {
+        "energy": 15.4455
+      },
+      "medium": "semantic",
+      "plate": null,
+      "text": null,
+      "surface": {
+        "flat": false,
+        "rules": false
+      },
+      "number": 5,
+      "cropPath": "region-5.png"
+    },
+    {
+      "id": "settings",
+      "kind": "control",
+      "note": "Settings icon button on navy bar.",
+      "grid": null,
+      "box": {
+        "x": 0.9479,
+        "y": 0.0088,
+        "w": 0.0391,
+        "h": 0.0537
+      },
+      "px": {
+        "x": 1456,
+        "y": 9,
+        "w": 60,
+        "h": 55
+      },
+      "aspect": 1.0909,
+      "palette": [
+        {
+          "hex": "#271559",
+          "coverage": 0.8307
+        },
+        {
+          "hex": "#f6f6f8",
+          "coverage": 0.0714
+        },
+        {
+          "hex": "#655491",
+          "coverage": 0.0661
+        },
+        {
+          "hex": "#a398bc",
+          "coverage": 0.0238
+        },
+        {
+          "hex": "#d3c8dd",
+          "coverage": 0.0079
+        }
+      ],
+      "detail": {
+        "energy": 14.5642
+      },
+      "medium": "semantic",
+      "plate": null,
+      "text": null,
+      "surface": {
+        "flat": false,
+        "rules": false
+      },
+      "number": 6,
+      "cropPath": "region-6.png"
+    },
+    {
+      "id": "world-strip",
+      "kind": "chrome",
+      "note": "Pale lavender compact title and progress strip.",
+      "grid": null,
+      "container": true,
+      "box": {
+        "x": 0,
+        "y": 0.0752,
+        "w": 1,
+        "h": 0.084
+      },
+      "px": {
+        "x": 0,
+        "y": 77,
+        "w": 1536,
+        "h": 86
+      },
+      "aspect": 17.8605,
+      "palette": [
+        {
+          "hex": "#f8f7f8",
+          "coverage": 0.9079
+        },
+        {
+          "hex": "#24125a",
+          "coverage": 0.0411
+        },
+        {
+          "hex": "#d7d5f4",
+          "coverage": 0.0345
+        },
+        {
+          "hex": "#0aaf9c",
+          "coverage": 0.0092
+        },
+        {
+          "hex": "#584885",
+          "coverage": 0.0073
+        }
+      ],
+      "detail": {
+        "energy": 34.2217
+      },
+      "medium": "semantic",
+      "plate": null,
+      "text": null,
+      "surface": {
+        "flat": false,
+        "rules": false
+      },
+      "number": 7,
+      "cropPath": "region-7.png"
+    },
+    {
+      "id": "all-worlds",
+      "kind": "control",
+      "note": "All worlds outlined navigation button opens future worlds.",
+      "grid": null,
+      "box": {
+        "x": 0.0189,
+        "y": 0.0938,
+        "w": 0.099,
+        "h": 0.0479
+      },
+      "px": {
+        "x": 29,
+        "y": 96,
+        "w": 152,
+        "h": 49
+      },
+      "aspect": 3.102,
+      "palette": [
+        {
+          "hex": "#f1f1f8",
+          "coverage": 0.778
+        },
+        {
+          "hex": "#d3cfef",
+          "coverage": 0.1457
+        },
+        {
+          "hex": "#9c91c1",
+          "coverage": 0.0289
+        },
+        {
+          "hex": "#392974",
+          "coverage": 0.0277
+        },
+        {
+          "hex": "#6f5e9a",
+          "coverage": 0.0197
+        }
+      ],
+      "detail": {
+        "energy": 21.295
+      },
+      "medium": "semantic",
+      "plate": null,
+      "text": null,
+      "surface": {
+        "flat": false,
+        "rules": false
+      },
+      "number": 8,
+      "cropPath": "region-8.png"
+    },
+    {
+      "id": "world-icon",
+      "kind": "control",
+      "note": "Purple location badge containing city icon.",
+      "grid": null,
+      "box": {
+        "x": 0.1543,
+        "y": 0.0918,
+        "w": 0.0326,
+        "h": 0.0537
+      },
+      "px": {
+        "x": 237,
+        "y": 94,
+        "w": 50,
+        "h": 55
+      },
+      "aspect": 0.9091,
+      "palette": [
+        {
+          "hex": "#f7f8f8",
+          "coverage": 0.5728
+        },
+        {
+          "hex": "#6539e8",
+          "coverage": 0.2649
+        },
+        {
+          "hex": "#6776de",
+          "coverage": 0.0662
+        },
+        {
+          "hex": "#6661e2",
+          "coverage": 0.053
+        },
+        {
+          "hex": "#614dde",
+          "coverage": 0.043
+        }
+      ],
+      "detail": {
+        "energy": 12.0283
+      },
+      "medium": "semantic",
+      "plate": null,
+      "text": null,
+      "surface": {
+        "flat": false,
+        "rules": false
+      },
+      "number": 9,
+      "cropPath": "region-9.png"
+    },
+    {
+      "id": "world-title",
+      "kind": "text",
+      "note": "Robot City in bold rounded established display face.",
+      "grid": null,
+      "box": {
+        "x": 0.1947,
+        "y": 0.0957,
+        "w": 0.1582,
+        "h": 0.0469
+      },
+      "px": {
+        "x": 299,
+        "y": 98,
+        "w": 243,
+        "h": 48
+      },
+      "aspect": 5.0625,
+      "palette": [
+        {
+          "hex": "#f7f7f8",
+          "coverage": 0.595
+        },
+        {
+          "hex": "#241158",
+          "coverage": 0.3112
+        },
+        {
+          "hex": "#473477",
+          "coverage": 0.0344
+        },
+        {
+          "hex": "#8d7eaf",
+          "coverage": 0.0313
+        },
+        {
+          "hex": "#bbb3d3",
+          "coverage": 0.0281
+        }
+      ],
+      "detail": {
+        "energy": 51.0535
+      },
+      "medium": "semantic",
+      "plate": null,
+      "text": null,
+      "surface": {
+        "flat": false,
+        "rules": false
+      },
+      "number": 10,
+      "cropPath": "region-10.png"
+    },
+    {
+      "id": "world-subtitle",
+      "kind": "text",
+      "note": "Guide Byte to the charging tower.",
+      "grid": null,
+      "box": {
+        "x": 0.3711,
+        "y": 0.1055,
+        "w": 0.2201,
+        "h": 0.0244
+      },
+      "px": {
+        "x": 570,
+        "y": 108,
+        "w": 338,
+        "h": 25
+      },
+      "aspect": 13.52,
+      "palette": [
+        {
+          "hex": "#f7f6f7",
+          "coverage": 0.798
+        },
+        {
+          "hex": "#3b2c70",
+          "coverage": 0.0693
+        },
+        {
+          "hex": "#c6bcdb",
+          "coverage": 0.0594
+        },
+        {
+          "hex": "#8d84b0",
+          "coverage": 0.0525
+        },
+        {
+          "hex": "#645a92",
+          "coverage": 0.0208
+        }
+      ],
+      "detail": {
+        "energy": 81.318
+      },
+      "medium": "semantic",
+      "plate": null,
+      "text": null,
+      "surface": {
+        "flat": false,
+        "rules": false
+      },
+      "number": 11,
+      "cropPath": "region-11.png"
+    },
+    {
+      "id": "progress-label",
+      "kind": "text",
+      "note": "Three of twelve stops complete in this saved reference state.",
+      "grid": null,
+      "box": {
+        "x": 0.6647,
+        "y": 0.1064,
+        "w": 0.1361,
+        "h": 0.0215
+      },
+      "px": {
+        "x": 1021,
+        "y": 109,
+        "w": 209,
+        "h": 22
+      },
+      "aspect": 9.5,
+      "palette": [
+        {
+          "hex": "#f7f6f7",
+          "coverage": 0.72
+        },
+        {
+          "hex": "#1f105b",
+          "coverage": 0.1582
+        },
+        {
+          "hex": "#594683",
+          "coverage": 0.0473
+        },
+        {
+          "hex": "#8577a6",
+          "coverage": 0.04
+        },
+        {
+          "hex": "#b5a8cb",
+          "coverage": 0.0345
+        }
+      ],
+      "detail": {
+        "energy": 83.1057
+      },
+      "medium": "semantic",
+      "plate": null,
+      "text": null,
+      "surface": {
+        "flat": false,
+        "rules": false
+      },
+      "number": 12,
+      "cropPath": "region-12.png"
+    },
+    {
+      "id": "world-progress",
+      "kind": "control",
+      "note": "Small horizontal teal progress meter on lavender track.",
+      "grid": null,
+      "box": {
+        "x": 0.8105,
+        "y": 0.1055,
+        "w": 0.1712,
+        "h": 0.0234
+      },
+      "px": {
+        "x": 1245,
+        "y": 108,
+        "w": 263,
+        "h": 24
+      },
+      "aspect": 10.9583,
+      "palette": [
+        {
+          "hex": "#d8d8f8",
+          "coverage": 0.5149
+        },
+        {
+          "hex": "#f8f8f8",
+          "coverage": 0.2731
+        },
+        {
+          "hex": "#08ae9b",
+          "coverage": 0.2006
+        },
+        {
+          "hex": "#18a6aa",
+          "coverage": 0.01
+        },
+        {
+          "hex": "#78c8d8",
+          "coverage": 0.0014
+        }
+      ],
+      "detail": {
+        "energy": 14.6214
+      },
+      "medium": "semantic",
+      "plate": null,
+      "text": null,
+      "surface": {
+        "flat": false,
+        "rules": false
+      },
+      "number": 13,
+      "cropPath": "region-13.png"
+    },
+    {
+      "id": "city-panorama",
+      "kind": "plate",
+      "note": "Detailed sunlit dimensional Robot City scenery: purple teal futuristic buildings left, lush cyan waterfall pond middle, winding pale stone route, green circuit park foreground, cyan gold charging tower right. Scenery only: all buttons labels markers and Byte are separate layers.",
+      "grid": null,
+      "bleed": true,
+      "box": {
+        "x": 0,
+        "y": 0.1592,
+        "w": 1,
+        "h": 0.7051
+      },
+      "px": {
+        "x": 0,
+        "y": 163,
+        "w": 1536,
+        "h": 722
+      },
+      "aspect": 2.1274,
+      "palette": [
+        {
+          "hex": "#f3f2f6",
+          "coverage": 0.279
+        },
+        {
+          "hex": "#505c74",
+          "coverage": 0.2279
+        },
+        {
+          "hex": "#3e6223",
+          "coverage": 0.2113
+        },
+        {
+          "hex": "#b0c02c",
+          "coverage": 0.1438
+        },
+        {
+          "hex": "#61679c",
+          "coverage": 0.1379
+        }
+      ],
+      "detail": {
+        "energy": 65.3942
+      },
+      "medium": "raster",
+      "plate": "assets/plates/city-panorama.png",
+      "text": null,
+      "number": 14,
+      "reference": {
+        "policy": "plate-reference-v2",
+        "excludedPixels": 117697,
+        "totalPixels": 1108992,
+        "remainingPixels": 991295,
+        "excludedFraction": 0.10612971058402586,
+        "fullyExcluded": false,
+        "regions": [
+          {
+            "id": "downtown-label",
+            "kind": "control",
+            "cropPx": {
+              "x": 181,
+              "y": 233,
+              "w": 238,
+              "h": 47
+            },
+            "pixels": 11186
+          },
+          {
+            "id": "pond-label",
+            "kind": "control",
+            "cropPx": {
+              "x": 710,
+              "y": 113,
+              "w": 158,
+              "h": 43
+            },
+            "pixels": 6794
+          },
+          {
+            "id": "park-label",
+            "kind": "control",
+            "cropPx": {
+              "x": 667,
+              "y": 557,
+              "w": 189,
+              "h": 48
+            },
+            "pixels": 9072
+          },
+          {
+            "id": "hill-label",
+            "kind": "control",
+            "cropPx": {
+              "x": 1137,
+              "y": 59,
+              "w": 184,
+              "h": 46
+            },
+            "pixels": 8464
+          },
+          {
+            "id": "stop-1",
+            "kind": "control",
+            "cropPx": {
+              "x": 108,
+              "y": 432,
+              "w": 84,
+              "h": 84
+            },
+            "pixels": 7056
+          },
+          {
+            "id": "stop-2",
+            "kind": "control",
+            "cropPx": {
+              "x": 236,
+              "y": 453,
+              "w": 84,
+              "h": 84
+            },
+            "pixels": 7056
+          },
+          {
+            "id": "stop-3",
+            "kind": "control",
+            "cropPx": {
+              "x": 361,
+              "y": 447,
+              "w": 85,
+              "h": 86
+            },
+            "pixels": 7310
+          },
+          {
+            "id": "stop-4",
+            "kind": "control",
+            "cropPx": {
+              "x": 483,
+              "y": 411,
+              "w": 97,
+              "h": 99
+            },
+            "pixels": 9603
+          },
+          {
+            "id": "stop-5",
+            "kind": "control",
+            "cropPx": {
+              "x": 617,
+              "y": 364,
+              "w": 76,
+              "h": 84
+            },
+            "pixels": 6384
+          },
+          {
+            "id": "stop-6",
+            "kind": "control",
+            "cropPx": {
+              "x": 745,
+              "y": 340,
+              "w": 76,
+              "h": 84
+            },
+            "pixels": 6384
+          },
+          {
+            "id": "stop-7",
+            "kind": "control",
+            "cropPx": {
+              "x": 878,
+              "y": 360,
+              "w": 76,
+              "h": 84
+            },
+            "pixels": 6384
+          },
+          {
+            "id": "stop-8",
+            "kind": "control",
+            "cropPx": {
+              "x": 987,
+              "y": 383,
+              "w": 76,
+              "h": 84
+            },
+            "pixels": 6384
+          },
+          {
+            "id": "stop-9",
+            "kind": "control",
+            "cropPx": {
+              "x": 1097,
+              "y": 369,
+              "w": 76,
+              "h": 84
+            },
+            "pixels": 6384
+          },
+          {
+            "id": "stop-10",
+            "kind": "control",
+            "cropPx": {
+              "x": 1182,
+              "y": 308,
+              "w": 76,
+              "h": 84
+            },
+            "pixels": 6384
+          },
+          {
+            "id": "stop-skill",
+            "kind": "control",
+            "cropPx": {
+              "x": 1287,
+              "y": 264,
+              "w": 77,
+              "h": 84
+            },
+            "pixels": 6468
+          },
+          {
+            "id": "stop-project",
+            "kind": "control",
+            "cropPx": {
+              "x": 1397,
+              "y": 244,
+              "w": 76,
+              "h": 84
+            },
+            "pixels": 6384
+          }
+        ],
+        "ignoredContainers": []
+      },
+      "cropPath": "region-14.png",
+      "referencePath": "reference-14.png"
+    },
+    {
+      "id": "downtown-label",
+      "kind": "control",
+      "note": "Neon Downtown white landmark label with city icon.",
+      "grid": null,
+      "box": {
+        "x": 0.1178,
+        "y": 0.3867,
+        "w": 0.1549,
+        "h": 0.0459
+      },
+      "px": {
+        "x": 181,
+        "y": 396,
+        "w": 238,
+        "h": 47
+      },
+      "aspect": 5.0638,
+      "palette": [
+        {
+          "hex": "#f7f7f8",
+          "coverage": 0.7863
+        },
+        {
+          "hex": "#29175f",
+          "coverage": 0.0932
+        },
+        {
+          "hex": "#3a1f8a",
+          "coverage": 0.0466
+        },
+        {
+          "hex": "#7c6aa1",
+          "coverage": 0.0429
+        },
+        {
+          "hex": "#bab0c9",
+          "coverage": 0.0311
+        }
+      ],
+      "detail": {
+        "energy": 56.4049
+      },
+      "medium": "semantic",
+      "plate": null,
+      "text": null,
+      "surface": {
+        "flat": false,
+        "rules": false
+      },
+      "number": 15,
+      "cropPath": "region-15.png"
+    },
+    {
+      "id": "pond-label",
+      "kind": "control",
+      "note": "Bolt Pond white landmark label with droplet icon.",
+      "grid": null,
+      "box": {
+        "x": 0.4622,
+        "y": 0.2695,
+        "w": 0.1029,
+        "h": 0.042
+      },
+      "px": {
+        "x": 710,
+        "y": 276,
+        "w": 158,
+        "h": 43
+      },
+      "aspect": 3.6744,
+      "palette": [
+        {
+          "hex": "#efedf8",
+          "coverage": 0.8208
+        },
+        {
+          "hex": "#210c59",
+          "coverage": 0.0768
+        },
+        {
+          "hex": "#513d7b",
+          "coverage": 0.0384
+        },
+        {
+          "hex": "#33b7f8",
+          "coverage": 0.0336
+        },
+        {
+          "hex": "#224621",
+          "coverage": 0.0304
+        }
+      ],
+      "detail": {
+        "energy": 38.2875
+      },
+      "medium": "semantic",
+      "plate": null,
+      "text": null,
+      "surface": {
+        "flat": false,
+        "rules": false
+      },
+      "number": 16,
+      "cropPath": "region-16.png"
+    },
+    {
+      "id": "park-label",
+      "kind": "control",
+      "note": "Circuit Park white landmark label with tree icon.",
+      "grid": null,
+      "box": {
+        "x": 0.4342,
+        "y": 0.7031,
+        "w": 0.123,
+        "h": 0.0469
+      },
+      "px": {
+        "x": 667,
+        "y": 720,
+        "w": 189,
+        "h": 48
+      },
+      "aspect": 3.9375,
+      "palette": [
+        {
+          "hex": "#f6f6f7",
+          "coverage": 0.7787
+        },
+        {
+          "hex": "#1c0d58",
+          "coverage": 0.0631
+        },
+        {
+          "hex": "#a6b627",
+          "coverage": 0.0619
+        },
+        {
+          "hex": "#6b763b",
+          "coverage": 0.0573
+        },
+        {
+          "hex": "#09a878",
+          "coverage": 0.039
+        }
+      ],
+      "detail": {
+        "energy": 40.7713
+      },
+      "medium": "semantic",
+      "plate": null,
+      "text": null,
+      "surface": {
+        "flat": false,
+        "rules": false
+      },
+      "number": 17,
+      "cropPath": "region-17.png"
+    },
+    {
+      "id": "hill-label",
+      "kind": "control",
+      "note": "Charging Hill white landmark label with bolt icon.",
+      "grid": null,
+      "box": {
+        "x": 0.7402,
+        "y": 0.2168,
+        "w": 0.1198,
+        "h": 0.0449
+      },
+      "px": {
+        "x": 1137,
+        "y": 222,
+        "w": 184,
+        "h": 46
+      },
+      "aspect": 4,
+      "palette": [
+        {
+          "hex": "#f2f0f8",
+          "coverage": 0.748
+        },
+        {
+          "hex": "#1e0e59",
+          "coverage": 0.0805
+        },
+        {
+          "hex": "#5f6472",
+          "coverage": 0.0699
+        },
+        {
+          "hex": "#4e517a",
+          "coverage": 0.0541
+        },
+        {
+          "hex": "#3f643c",
+          "coverage": 0.0475
+        }
+      ],
+      "detail": {
+        "energy": 45.1218
+      },
+      "medium": "semantic",
+      "plate": null,
+      "text": null,
+      "surface": {
+        "flat": false,
+        "rules": false
+      },
+      "number": 18,
+      "cropPath": "region-18.png"
+    },
+    {
+      "id": "stop-1",
+      "kind": "control",
+      "note": "Teal completed level one marker with completion check.",
+      "grid": null,
+      "reviewGroup": "completed-stop",
+      "box": {
+        "x": 0.0703,
+        "y": 0.5811,
+        "w": 0.0547,
+        "h": 0.082
+      },
+      "px": {
+        "x": 108,
+        "y": 595,
+        "w": 84,
+        "h": 84
+      },
+      "aspect": 1,
+      "palette": [
+        {
+          "hex": "#09ac9b",
+          "coverage": 0.474
+        },
+        {
+          "hex": "#f4f3f7",
+          "coverage": 0.2386
+        },
+        {
+          "hex": "#766ca3",
+          "coverage": 0.1315
+        },
+        {
+          "hex": "#b497ce",
+          "coverage": 0.1104
+        },
+        {
+          "hex": "#e5d4f1",
+          "coverage": 0.0455
+        }
+      ],
+      "detail": {
+        "energy": 12.8489
+      },
+      "medium": "semantic",
+      "plate": null,
+      "text": null,
+      "surface": {
+        "flat": false,
+        "rules": false
+      },
+      "number": 19,
+      "cropPath": "region-19.png"
+    },
+    {
+      "id": "stop-2",
+      "kind": "control",
+      "note": "Teal completed level two marker with completion check.",
+      "grid": null,
+      "reviewGroup": "completed-stop",
+      "box": {
+        "x": 0.1536,
+        "y": 0.6016,
+        "w": 0.0547,
+        "h": 0.082
+      },
+      "px": {
+        "x": 236,
+        "y": 616,
+        "w": 84,
+        "h": 84
+      },
+      "aspect": 1,
+      "palette": [
+        {
+          "hex": "#0bad9c",
+          "coverage": 0.4494
+        },
+        {
+          "hex": "#b098d6",
+          "coverage": 0.2231
+        },
+        {
+          "hex": "#f4f6f8",
+          "coverage": 0.2039
+        },
+        {
+          "hex": "#e2d5ef",
+          "coverage": 0.0803
+        },
+        {
+          "hex": "#b9e6e3",
+          "coverage": 0.0433
+        }
+      ],
+      "detail": {
+        "energy": 13.2118
+      },
+      "medium": "semantic",
+      "plate": null,
+      "text": null,
+      "surface": {
+        "flat": false,
+        "rules": false
+      },
+      "number": 20,
+      "cropPath": "region-20.png"
+    },
+    {
+      "id": "stop-3",
+      "kind": "control",
+      "note": "Teal completed level three marker with completion check.",
+      "grid": null,
+      "reviewGroup": "completed-stop",
+      "box": {
+        "x": 0.235,
+        "y": 0.5957,
+        "w": 0.0553,
+        "h": 0.084
+      },
+      "px": {
+        "x": 361,
+        "y": 610,
+        "w": 85,
+        "h": 86
+      },
+      "aspect": 0.9884,
+      "palette": [
+        {
+          "hex": "#0aad9b",
+          "coverage": 0.4872
+        },
+        {
+          "hex": "#f5f5f7",
+          "coverage": 0.2641
+        },
+        {
+          "hex": "#bca6da",
+          "coverage": 0.1141
+        },
+        {
+          "hex": "#dcceea",
+          "coverage": 0.0852
+        },
+        {
+          "hex": "#968bb2",
+          "coverage": 0.0494
+        }
+      ],
+      "detail": {
+        "energy": 13.9014
+      },
+      "medium": "semantic",
+      "plate": null,
+      "text": null,
+      "surface": {
+        "flat": false,
+        "rules": false
+      },
+      "number": 21,
+      "cropPath": "region-21.png"
+    },
+    {
+      "id": "stop-4",
+      "kind": "control",
+      "note": "Larger violet current level four circular button with white number.",
+      "grid": null,
+      "box": {
+        "x": 0.3145,
+        "y": 0.5605,
+        "w": 0.0632,
+        "h": 0.0967
+      },
+      "px": {
+        "x": 483,
+        "y": 574,
+        "w": 97,
+        "h": 99
+      },
+      "aspect": 0.9798,
+      "palette": [
+        {
+          "hex": "#6e3cf5",
+          "coverage": 0.4695
+        },
+        {
+          "hex": "#f8f5f6",
+          "coverage": 0.3001
+        },
+        {
+          "hex": "#8667f4",
+          "coverage": 0.0906
+        },
+        {
+          "hex": "#f2d1ed",
+          "coverage": 0.0743
+        },
+        {
+          "hex": "#bcbc45",
+          "coverage": 0.0654
+        }
+      ],
+      "detail": {
+        "energy": 15.9446
+      },
+      "medium": "semantic",
+      "plate": null,
+      "text": null,
+      "surface": {
+        "flat": false,
+        "rules": false
+      },
+      "number": 22,
+      "cropPath": "region-22.png"
+    },
+    {
+      "id": "stop-5",
+      "kind": "control",
+      "note": "Grey locked level five marker with small lock.",
+      "grid": null,
+      "reviewGroup": "locked-stop",
+      "box": {
+        "x": 0.4017,
+        "y": 0.5146,
+        "w": 0.0495,
+        "h": 0.082
+      },
+      "px": {
+        "x": 617,
+        "y": 527,
+        "w": 76,
+        "h": 84
+      },
+      "aspect": 0.9048,
+      "palette": [
+        {
+          "hex": "#9693aa",
+          "coverage": 0.4531
+        },
+        {
+          "hex": "#f0edf2",
+          "coverage": 0.2708
+        },
+        {
+          "hex": "#266e89",
+          "coverage": 0.0991
+        },
+        {
+          "hex": "#726d95",
+          "coverage": 0.092
+        },
+        {
+          "hex": "#acb243",
+          "coverage": 0.085
+        }
+      ],
+      "detail": {
+        "energy": 12.1399
+      },
+      "medium": "semantic",
+      "plate": null,
+      "text": null,
+      "surface": {
+        "flat": false,
+        "rules": false
+      },
+      "number": 23,
+      "cropPath": "region-23.png"
+    },
+    {
+      "id": "stop-6",
+      "kind": "control",
+      "note": "Grey locked level six marker with small lock.",
+      "grid": null,
+      "reviewGroup": "locked-stop",
+      "box": {
+        "x": 0.485,
+        "y": 0.4912,
+        "w": 0.0495,
+        "h": 0.082
+      },
+      "px": {
+        "x": 745,
+        "y": 503,
+        "w": 76,
+        "h": 84
+      },
+      "aspect": 0.9048,
+      "palette": [
+        {
+          "hex": "#9894ac",
+          "coverage": 0.445
+        },
+        {
+          "hex": "#efeef3",
+          "coverage": 0.2324
+        },
+        {
+          "hex": "#aab630",
+          "coverage": 0.1315
+        },
+        {
+          "hex": "#76708e",
+          "coverage": 0.1171
+        },
+        {
+          "hex": "#d4cadf",
+          "coverage": 0.0739
+        }
+      ],
+      "detail": {
+        "energy": 12.4208
+      },
+      "medium": "semantic",
+      "plate": null,
+      "text": null,
+      "surface": {
+        "flat": false,
+        "rules": false
+      },
+      "number": 24,
+      "cropPath": "region-24.png"
+    },
+    {
+      "id": "stop-7",
+      "kind": "control",
+      "note": "Grey locked level seven marker with small lock.",
+      "grid": null,
+      "reviewGroup": "locked-stop",
+      "box": {
+        "x": 0.5716,
+        "y": 0.5107,
+        "w": 0.0495,
+        "h": 0.082
+      },
+      "px": {
+        "x": 878,
+        "y": 523,
+        "w": 76,
+        "h": 84
+      },
+      "aspect": 0.9048,
+      "palette": [
+        {
+          "hex": "#928fa8",
+          "coverage": 0.5265
+        },
+        {
+          "hex": "#ecebf2",
+          "coverage": 0.2803
+        },
+        {
+          "hex": "#d1c5dd",
+          "coverage": 0.0814
+        },
+        {
+          "hex": "#1a6f86",
+          "coverage": 0.0587
+        },
+        {
+          "hex": "#736d90",
+          "coverage": 0.053
+        }
+      ],
+      "detail": {
+        "energy": 12.4076
+      },
+      "medium": "semantic",
+      "plate": null,
+      "text": null,
+      "surface": {
+        "flat": false,
+        "rules": false
+      },
+      "number": 25,
+      "cropPath": "region-25.png"
+    },
+    {
+      "id": "stop-8",
+      "kind": "control",
+      "note": "Grey locked level eight marker with small lock.",
+      "grid": null,
+      "reviewGroup": "locked-stop",
+      "box": {
+        "x": 0.6426,
+        "y": 0.5332,
+        "w": 0.0495,
+        "h": 0.082
+      },
+      "px": {
+        "x": 987,
+        "y": 546,
+        "w": 76,
+        "h": 84
+      },
+      "aspect": 0.9048,
+      "palette": [
+        {
+          "hex": "#9491aa",
+          "coverage": 0.4727
+        },
+        {
+          "hex": "#eeeef3",
+          "coverage": 0.2448
+        },
+        {
+          "hex": "#786b73",
+          "coverage": 0.1017
+        },
+        {
+          "hex": "#d1c6dc",
+          "coverage": 0.1017
+        },
+        {
+          "hex": "#766f95",
+          "coverage": 0.0791
+        }
+      ],
+      "detail": {
+        "energy": 12.1007
+      },
+      "medium": "semantic",
+      "plate": null,
+      "text": null,
+      "surface": {
+        "flat": false,
+        "rules": false
+      },
+      "number": 26,
+      "cropPath": "region-26.png"
+    },
+    {
+      "id": "stop-9",
+      "kind": "control",
+      "note": "Grey locked level nine marker with small lock.",
+      "grid": null,
+      "reviewGroup": "locked-stop",
+      "box": {
+        "x": 0.7142,
+        "y": 0.5195,
+        "w": 0.0495,
+        "h": 0.082
+      },
+      "px": {
+        "x": 1097,
+        "y": 532,
+        "w": 76,
+        "h": 84
+      },
+      "aspect": 0.9048,
+      "palette": [
+        {
+          "hex": "#938fa7",
+          "coverage": 0.5283
+        },
+        {
+          "hex": "#edecf2",
+          "coverage": 0.2651
+        },
+        {
+          "hex": "#b1b73d",
+          "coverage": 0.0859
+        },
+        {
+          "hex": "#ccc0d3",
+          "coverage": 0.0676
+        },
+        {
+          "hex": "#22aae2",
+          "coverage": 0.053
+        }
+      ],
+      "detail": {
+        "energy": 12.8313
+      },
+      "medium": "semantic",
+      "plate": null,
+      "text": null,
+      "surface": {
+        "flat": false,
+        "rules": false
+      },
+      "number": 27,
+      "cropPath": "region-27.png"
+    },
+    {
+      "id": "stop-10",
+      "kind": "control",
+      "note": "Grey locked level ten marker with small lock.",
+      "grid": null,
+      "reviewGroup": "locked-stop",
+      "box": {
+        "x": 0.7695,
+        "y": 0.46,
+        "w": 0.0495,
+        "h": 0.082
+      },
+      "px": {
+        "x": 1182,
+        "y": 471,
+        "w": 76,
+        "h": 84
+      },
+      "aspect": 0.9048,
+      "palette": [
+        {
+          "hex": "#9491a8",
+          "coverage": 0.3957
+        },
+        {
+          "hex": "#ede9f0",
+          "coverage": 0.3189
+        },
+        {
+          "hex": "#f3d4c8",
+          "coverage": 0.1169
+        },
+        {
+          "hex": "#cbbed8",
+          "coverage": 0.1035
+        },
+        {
+          "hex": "#9ead3d",
+          "coverage": 0.0651
+        }
+      ],
+      "detail": {
+        "energy": 13.4356
+      },
+      "medium": "semantic",
+      "plate": null,
+      "text": null,
+      "surface": {
+        "flat": false,
+        "rules": false
+      },
+      "number": 28,
+      "cropPath": "region-28.png"
+    },
+    {
+      "id": "stop-skill",
+      "kind": "control",
+      "note": "Grey locked skill challenge circle with gold star icon.",
+      "grid": null,
+      "box": {
+        "x": 0.8379,
+        "y": 0.417,
+        "w": 0.0501,
+        "h": 0.082
+      },
+      "px": {
+        "x": 1287,
+        "y": 427,
+        "w": 77,
+        "h": 84
+      },
+      "aspect": 0.9167,
+      "palette": [
+        {
+          "hex": "#757296",
+          "coverage": 0.4456
+        },
+        {
+          "hex": "#eeecf2",
+          "coverage": 0.2238
+        },
+        {
+          "hex": "#c1ca18",
+          "coverage": 0.1695
+        },
+        {
+          "hex": "#f7e458",
+          "coverage": 0.0837
+        },
+        {
+          "hex": "#d2c5d9",
+          "coverage": 0.0774
+        }
+      ],
+      "detail": {
+        "energy": 14.3219
+      },
+      "medium": "semantic",
+      "plate": null,
+      "text": null,
+      "surface": {
+        "flat": false,
+        "rules": false
+      },
+      "flags": [
+        {
+          "id": "painted-pixels",
+          "message": "Looks painted: 60 colours beyond its two main tones and soft shading across 34% of it. Drawn in code, this becomes a flat copy."
+        }
+      ],
+      "number": 29,
+      "cropPath": "region-29.png"
+    },
+    {
+      "id": "stop-project",
+      "kind": "control",
+      "note": "Grey locked Build project circle with violet flag icon.",
+      "grid": null,
+      "box": {
+        "x": 0.9095,
+        "y": 0.3975,
+        "w": 0.0495,
+        "h": 0.082
+      },
+      "px": {
+        "x": 1397,
+        "y": 407,
+        "w": 76,
+        "h": 84
+      },
+      "aspect": 0.9048,
+      "palette": [
+        {
+          "hex": "#dedcf5",
+          "coverage": 0.4826
+        },
+        {
+          "hex": "#c4c45b",
+          "coverage": 0.1595
+        },
+        {
+          "hex": "#f7f4f1",
+          "coverage": 0.1513
+        },
+        {
+          "hex": "#a7a0c1",
+          "coverage": 0.1125
+        },
+        {
+          "hex": "#6f6b94",
+          "coverage": 0.0941
+        }
+      ],
+      "detail": {
+        "energy": 13.5303
+      },
+      "medium": "semantic",
+      "plate": null,
+      "text": null,
+      "surface": {
+        "flat": false,
+        "rules": false
+      },
+      "number": 30,
+      "cropPath": "region-30.png"
+    },
+    {
+      "id": "route-byte",
+      "kind": "plate",
+      "note": "Small full-body purple robot Byte with cyan eyes and antenna at current route stop, isolated with native transparent alpha.",
+      "grid": null,
+      "box": {
+        "x": 0.3073,
+        "y": 0.4658,
+        "w": 0.0736,
+        "h": 0.1152
+      },
+      "px": {
+        "x": 472,
+        "y": 477,
+        "w": 113,
+        "h": 118
+      },
+      "aspect": 0.9576,
+      "palette": [
+        {
+          "hex": "#116c94",
+          "coverage": 0.323
+        },
+        {
+          "hex": "#f5f0f4",
+          "coverage": 0.234
+        },
+        {
+          "hex": "#a288f0",
+          "coverage": 0.1532
+        },
+        {
+          "hex": "#3791bd",
+          "coverage": 0.1491
+        },
+        {
+          "hex": "#f2cef3",
+          "coverage": 0.1408
+        }
+      ],
+      "detail": {
+        "energy": 24.1503
+      },
+      "medium": "raster",
+      "plate": "assets/plates/route-byte.png",
+      "text": null,
+      "number": 31,
+      "reference": {
+        "policy": "plate-reference-v2",
+        "excludedPixels": 2037,
+        "totalPixels": 13334,
+        "remainingPixels": 11297,
+        "excludedFraction": 0.1527673616319184,
+        "fullyExcluded": false,
+        "regions": [
+          {
+            "id": "stop-4",
+            "kind": "control",
+            "cropPx": {
+              "x": 11,
+              "y": 97,
+              "w": 97,
+              "h": 21
+            },
+            "pixels": 2037
+          }
+        ],
+        "ignoredContainers": []
+      },
+      "cropPath": "region-31.png",
+      "referencePath": "reference-31.png"
+    },
+    {
+      "id": "mission-dock",
+      "kind": "chrome",
+      "note": "Shallow white mission action dock spanning the width.",
+      "grid": null,
+      "container": true,
+      "box": {
+        "x": 0,
+        "y": 0.8643,
+        "w": 1,
+        "h": 0.1357
+      },
+      "px": {
+        "x": 0,
+        "y": 885,
+        "w": 1536,
+        "h": 139
+      },
+      "aspect": 11.0504,
+      "palette": [
+        {
+          "hex": "#f7f6f8",
+          "coverage": 0.8256
+        },
+        {
+          "hex": "#6031e1",
+          "coverage": 0.1156
+        },
+        {
+          "hex": "#251259",
+          "coverage": 0.0239
+        },
+        {
+          "hex": "#d9d6f2",
+          "coverage": 0.0181
+        },
+        {
+          "hex": "#111438",
+          "coverage": 0.0168
+        }
+      ],
+      "detail": {
+        "energy": 46.5341
+      },
+      "medium": "semantic",
+      "plate": null,
+      "text": null,
+      "surface": {
+        "flat": false,
+        "rules": false
+      },
+      "flags": [
+        {
+          "id": "painted-pixels",
+          "message": "Looks painted: 73 colours beyond its two main tones and soft shading across 33% of it. Drawn in code, this becomes a flat copy."
+        }
+      ],
+      "number": 32,
+      "cropPath": "region-32.png"
+    },
+    {
+      "id": "dock-byte",
+      "kind": "plate",
+      "note": "Large friendly waving purple robot Byte with cyan eyes and K-shaped chest mark at bottom left, cropped by viewport edge, isolated native transparent alpha.",
+      "grid": null,
+      "bleed": true,
+      "box": {
+        "x": 0,
+        "y": 0.8232,
+        "w": 0.1621,
+        "h": 0.1768
+      },
+      "px": {
+        "x": 0,
+        "y": 843,
+        "w": 249,
+        "h": 181
+      },
+      "aspect": 1.3757,
+      "palette": [
+        {
+          "hex": "#f8f8f8",
+          "coverage": 0.6597
+        },
+        {
+          "hex": "#111639",
+          "coverage": 0.1411
+        },
+        {
+          "hex": "#7a44a4",
+          "coverage": 0.0823
+        },
+        {
+          "hex": "#cfa9f1",
+          "coverage": 0.0606
+        },
+        {
+          "hex": "#33582f",
+          "coverage": 0.0563
+        }
+      ],
+      "detail": {
+        "energy": 26.5836
+      },
+      "medium": "raster",
+      "plate": "assets/plates/dock-byte.png",
+      "text": null,
+      "number": 33,
+      "reference": {
+        "policy": "plate-reference-v2",
+        "excludedPixels": 0,
+        "totalPixels": 45069,
+        "remainingPixels": 45069,
+        "excludedFraction": 0.0,
+        "fullyExcluded": false,
+        "regions": [],
+        "ignoredContainers": [
+          "mission-dock"
+        ]
+      },
+      "cropPath": "region-33.png",
+      "referencePath": "reference-33.png"
+    },
+    {
+      "id": "mission-title",
+      "kind": "text",
+      "note": "Next: Level 4 · Zigzag in rounded bold navy display type; actual next level comes from save.",
+      "grid": null,
+      "box": {
+        "x": 0.2012,
+        "y": 0.8906,
+        "w": 0.2806,
+        "h": 0.0371
+      },
+      "px": {
+        "x": 309,
+        "y": 912,
+        "w": 431,
+        "h": 38
+      },
+      "aspect": 11.3421,
+      "palette": [
+        {
+          "hex": "#f7f7f8",
+          "coverage": 0.7527
+        },
+        {
+          "hex": "#231057",
+          "coverage": 0.198
+        },
+        {
+          "hex": "#a398bb",
+          "coverage": 0.0181
+        },
+        {
+          "hex": "#7a6c9a",
+          "coverage": 0.0159
+        },
+        {
+          "hex": "#53427c",
+          "coverage": 0.0153
+        }
+      ],
+      "detail": {
+        "energy": 83.9046
+      },
+      "medium": "semantic",
+      "plate": null,
+      "text": null,
+      "surface": {
+        "flat": false,
+        "rules": false
+      },
+      "number": 34,
+      "cropPath": "region-34.png"
+    },
+    {
+      "id": "mission-goal",
+      "kind": "text",
+      "note": "Collect both bolts, then reach the dock. Actual next goal stays driven by curriculum.",
+      "grid": null,
+      "box": {
+        "x": 0.2012,
+        "y": 0.9346,
+        "w": 0.2826,
+        "h": 0.0244
+      },
+      "px": {
+        "x": 309,
+        "y": 957,
+        "w": 434,
+        "h": 25
+      },
+      "aspect": 17.36,
+      "palette": [
+        {
+          "hex": "#f7f7f8",
+          "coverage": 0.7747
+        },
+        {
+          "hex": "#24165e",
+          "coverage": 0.0748
+        },
+        {
+          "hex": "#8073a1",
+          "coverage": 0.061
+        },
+        {
+          "hex": "#4a3a7a",
+          "coverage": 0.0455
+        },
+        {
+          "hex": "#c1b7d3",
+          "coverage": 0.044
+        }
+      ],
+      "detail": {
+        "energy": 93.2418
+      },
+      "medium": "semantic",
+      "plate": null,
+      "text": null,
+      "surface": {
+        "flat": false,
+        "rules": false
+      },
+      "number": 35,
+      "cropPath": "region-35.png"
+    },
+    {
+      "id": "mission-objective",
+      "kind": "chrome",
+      "note": "Lavender objective legend frame; independent symbols use actual lesson collectible count.",
+      "grid": null,
+      "container": true,
+      "box": {
+        "x": 0.5085,
+        "y": 0.8916,
+        "w": 0.1738,
+        "h": 0.0752
+      },
+      "px": {
+        "x": 781,
+        "y": 913,
+        "w": 267,
+        "h": 77
+      },
+      "aspect": 3.4675,
+      "palette": [
+        {
+          "hex": "#e8e9f8",
+          "coverage": 0.8986
+        },
+        {
+          "hex": "#f8e80e",
+          "coverage": 0.0445
+        },
+        {
+          "hex": "#f7cc21",
+          "coverage": 0.0225
+        },
+        {
+          "hex": "#61689a",
+          "coverage": 0.0189
+        },
+        {
+          "hex": "#54f3f8",
+          "coverage": 0.0154
+        }
+      ],
+      "detail": {
+        "energy": 20.6333
+      },
+      "medium": "semantic",
+      "plate": null,
+      "text": null,
+      "surface": {
+        "flat": false,
+        "rules": false
+      },
+      "flags": [
+        {
+          "id": "painted-pixels",
+          "message": "Looks painted: 40 colours beyond its two main tones and soft shading across 43% of it. Drawn in code, this becomes a flat copy."
+        }
+      ],
+      "number": 36,
+      "cropPath": "region-36.png"
+    },
+    {
+      "id": "objective-bolts",
+      "kind": "control",
+      "note": "Two ordinary gold bolt pictograms in reference; actual collectible count is dynamic.",
+      "grid": null,
+      "box": {
+        "x": 0.5221,
+        "y": 0.9053,
+        "w": 0.0579,
+        "h": 0.0498
+      },
+      "px": {
+        "x": 802,
+        "y": 927,
+        "w": 89,
+        "h": 51
+      },
+      "aspect": 1.7451,
+      "palette": [
+        {
+          "hex": "#e6e6f7",
+          "coverage": 0.6422
+        },
+        {
+          "hex": "#f8e90f",
+          "coverage": 0.1911
+        },
+        {
+          "hex": "#c2740c",
+          "coverage": 0.1
+        },
+        {
+          "hex": "#f4f5e8",
+          "coverage": 0.0356
+        },
+        {
+          "hex": "#f7d020",
+          "coverage": 0.0311
+        }
+      ],
+      "detail": {
+        "energy": 9.9624
+      },
+      "medium": "semantic",
+      "plate": null,
+      "text": null,
+      "surface": {
+        "flat": false,
+        "rules": false
+      },
+      "number": 37,
+      "cropPath": "region-37.png"
+    },
+    {
+      "id": "objective-arrow",
+      "kind": "control",
+      "note": "Simple right arrow between collectibles and destination.",
+      "grid": null,
+      "box": {
+        "x": 0.5827,
+        "y": 0.9141,
+        "w": 0.0208,
+        "h": 0.0273
+      },
+      "px": {
+        "x": 895,
+        "y": 936,
+        "w": 32,
+        "h": 28
+      },
+      "aspect": 1.1429,
+      "palette": [
+        {
+          "hex": "#e5e4f7",
+          "coverage": 0.8182
+        },
+        {
+          "hex": "#57498f",
+          "coverage": 0.1364
+        },
+        {
+          "hex": "#b3addd",
+          "coverage": 0.0273
+        },
+        {
+          "hex": "#686898",
+          "coverage": 0.0091
+        },
+        {
+          "hex": "#9888c8",
+          "coverage": 0.0091
+        }
+      ],
+      "detail": {
+        "energy": 5.5892
+      },
+      "medium": "semantic",
+      "plate": null,
+      "text": null,
+      "surface": {
+        "flat": false,
+        "rules": false
+      },
+      "number": 38,
+      "cropPath": "region-38.png"
+    },
+    {
+      "id": "objective-dock",
+      "kind": "plate",
+      "note": "Small cyan gold charging dock illustration isolated with transparent alpha; destination symbol independent of collectible count.",
+      "grid": null,
+      "box": {
+        "x": 0.6074,
+        "y": 0.8994,
+        "w": 0.0645,
+        "h": 0.0605
+      },
+      "px": {
+        "x": 933,
+        "y": 921,
+        "w": 99,
+        "h": 62
+      },
+      "aspect": 1.5968,
+      "palette": [
+        {
+          "hex": "#e8e8f8",
+          "coverage": 0.7532
+        },
+        {
+          "hex": "#616b9b",
+          "coverage": 0.0823
+        },
+        {
+          "hex": "#3ceff6",
+          "coverage": 0.0781
+        },
+        {
+          "hex": "#f3c613",
+          "coverage": 0.0443
+        },
+        {
+          "hex": "#cef8f8",
+          "coverage": 0.0422
+        }
+      ],
+      "detail": {
+        "energy": 13.631
+      },
+      "medium": "raster",
+      "clipped": [
+        "left",
+        "right",
+        "top",
+        "bottom"
+      ],
+      "plate": "assets/plates/objective-dock.png",
+      "text": null,
+      "number": 39,
+      "reference": {
+        "policy": "plate-reference-v2",
+        "excludedPixels": 0,
+        "totalPixels": 6138,
+        "remainingPixels": 6138,
+        "excludedFraction": 0.0,
+        "fullyExcluded": false,
+        "regions": [],
+        "ignoredContainers": [
+          "mission-dock",
+          "mission-objective"
+        ]
+      },
+      "cropPath": "region-39.png",
+      "referencePath": "reference-39.png"
+    },
+    {
+      "id": "continue-adventure",
+      "kind": "control",
+      "note": "Primary violet Continue adventure button with play icon.",
+      "grid": null,
+      "box": {
+        "x": 0.7318,
+        "y": 0.8926,
+        "w": 0.25,
+        "h": 0.0742
+      },
+      "px": {
+        "x": 1124,
+        "y": 914,
+        "w": 384,
+        "h": 76
+      },
+      "aspect": 5.0526,
+      "palette": [
+        {
+          "hex": "#6031e2",
+          "coverage": 0.757
+        },
+        {
+          "hex": "#f8f7f8",
+          "coverage": 0.1373
+        },
+        {
+          "hex": "#977fe3",
+          "coverage": 0.0614
+        },
+        {
+          "hex": "#9474f5",
+          "coverage": 0.0275
+        },
+        {
+          "hex": "#714ae2",
+          "coverage": 0.0168
+        }
+      ],
+      "detail": {
+        "energy": 39.1334
+      },
+      "medium": "semantic",
+      "plate": null,
+      "text": null,
+      "surface": {
+        "flat": false,
+        "rules": false
+      },
+      "number": 40,
+      "cropPath": "region-40.png"
+    }
+  ],
+  "issues": [
+    {
+      "severity": "warning",
+      "code": "foreground-mask",
+      "regionId": "city-panorama",
+      "message": "downtown-label, pond-label, park-label, hill-label, stop-1, stop-2, stop-3, stop-4, stop-5, stop-6, stop-7, stop-8, stop-9, stop-10, stop-skill, stop-project exclude 10.6% of this reference. Check that the excluded pixels contain foreground, not artwork between separate text elements. Split overly broad foreground bounds; review grouping must not change geometry."
+    },
+    {
+      "severity": "warning",
+      "code": "foreground-mask",
+      "regionId": "route-byte",
+      "message": "stop-4 exclude 15.3% of this reference. Check that the excluded pixels contain foreground, not artwork between separate text elements. Split overly broad foreground bounds; review grouping must not change geometry."
+    },
+    {
+      "severity": "warning",
+      "code": "measurement-warning",
+      "regionId": null,
+      "message": "region platform-bar: \"container\": true set in the regions file (the region-size refusal is overridden: one undivided element)"
+    },
+    {
+      "severity": "warning",
+      "code": "measurement-warning",
+      "regionId": null,
+      "message": "region world-strip: \"container\": true set in the regions file (the region-size refusal is overridden: one undivided element)"
+    },
+    {
+      "severity": "warning",
+      "code": "measurement-warning",
+      "regionId": null,
+      "message": "region city-panorama: \"bleed\": true set in the regions file (the clipped-artwork refusal is overridden: the page crops it there)"
+    },
+    {
+      "severity": "warning",
+      "code": "measurement-warning",
+      "regionId": null,
+      "message": "region mission-dock: \"container\": true set in the regions file (the region-size refusal is overridden: one undivided element)"
+    },
+    {
+      "severity": "warning",
+      "code": "measurement-warning",
+      "regionId": null,
+      "message": "region dock-byte: \"bleed\": true set in the regions file (the clipped-artwork refusal is overridden: the page crops it there)"
+    },
+    {
+      "severity": "warning",
+      "code": "measurement-warning",
+      "regionId": null,
+      "message": "region mission-objective: \"container\": true set in the regions file (the region-size refusal is overridden: one undivided element)"
+    },
+    {
+      "severity": "warning",
+      "code": "measurement-warning",
+      "regionId": null,
+      "message": "region objective-dock: the artwork runs off the box on the left and right and top and bottom (its ink reaches the edge over 35% of that side). Widen the region so the box holds the whole shape with a margin; a plate placed with object-fit: cover on this box would be cut there."
+    }
+  ],
+  "overlaps": [
+    {
+      "a": "platform-bar",
+      "b": "brand",
+      "pixels": 12240.0,
+      "relationship": "container extent"
+    },
+    {
+      "a": "platform-bar",
+      "b": "adventure-nav",
+      "pixels": 9604.0,
+      "relationship": "container extent"
+    },
+    {
+      "a": "platform-bar",
+      "b": "courses-nav",
+      "pixels": 5476.0,
+      "relationship": "container extent"
+    },
+    {
+      "a": "platform-bar",
+      "b": "star-total",
+      "pixels": 5775.0,
+      "relationship": "container extent"
+    },
+    {
+      "a": "platform-bar",
+      "b": "settings",
+      "pixels": 3300.0,
+      "relationship": "container extent"
+    },
+    {
+      "a": "world-strip",
+      "b": "all-worlds",
+      "pixels": 7448.0,
+      "relationship": "container extent"
+    },
+    {
+      "a": "world-strip",
+      "b": "world-icon",
+      "pixels": 2750.0,
+      "relationship": "container extent"
+    },
+    {
+      "a": "world-strip",
+      "b": "world-title",
+      "pixels": 11664.0,
+      "relationship": "container extent"
+    },
+    {
+      "a": "world-strip",
+      "b": "world-subtitle",
+      "pixels": 8450.0,
+      "relationship": "container extent"
+    },
+    {
+      "a": "world-strip",
+      "b": "progress-label",
+      "pixels": 4598.0,
+      "relationship": "container extent"
+    },
+    {
+      "a": "world-strip",
+      "b": "world-progress",
+      "pixels": 6312.0,
+      "relationship": "container extent"
+    },
+    {
+      "a": "city-panorama",
+      "b": "downtown-label",
+      "pixels": 11186.0,
+      "relationship": "overlapping elements"
+    },
+    {
+      "a": "city-panorama",
+      "b": "pond-label",
+      "pixels": 6794.0,
+      "relationship": "overlapping elements"
+    },
+    {
+      "a": "city-panorama",
+      "b": "park-label",
+      "pixels": 9072.0,
+      "relationship": "overlapping elements"
+    },
+    {
+      "a": "city-panorama",
+      "b": "hill-label",
+      "pixels": 8464.0,
+      "relationship": "overlapping elements"
+    },
+    {
+      "a": "city-panorama",
+      "b": "stop-1",
+      "pixels": 7056.0,
+      "relationship": "overlapping elements"
+    },
+    {
+      "a": "city-panorama",
+      "b": "stop-2",
+      "pixels": 7056.0,
+      "relationship": "overlapping elements"
+    },
+    {
+      "a": "city-panorama",
+      "b": "stop-3",
+      "pixels": 7310.0,
+      "relationship": "overlapping elements"
+    },
+    {
+      "a": "city-panorama",
+      "b": "stop-4",
+      "pixels": 9603.0,
+      "relationship": "overlapping elements"
+    },
+    {
+      "a": "city-panorama",
+      "b": "stop-5",
+      "pixels": 6384.0,
+      "relationship": "overlapping elements"
+    },
+    {
+      "a": "city-panorama",
+      "b": "stop-6",
+      "pixels": 6384.0,
+      "relationship": "overlapping elements"
+    },
+    {
+      "a": "city-panorama",
+      "b": "stop-7",
+      "pixels": 6384.0,
+      "relationship": "overlapping elements"
+    },
+    {
+      "a": "city-panorama",
+      "b": "stop-8",
+      "pixels": 6384.0,
+      "relationship": "overlapping elements"
+    },
+    {
+      "a": "city-panorama",
+      "b": "stop-9",
+      "pixels": 6384.0,
+      "relationship": "overlapping elements"
+    },
+    {
+      "a": "city-panorama",
+      "b": "stop-10",
+      "pixels": 6384.0,
+      "relationship": "overlapping elements"
+    },
+    {
+      "a": "city-panorama",
+      "b": "stop-skill",
+      "pixels": 6468.0,
+      "relationship": "overlapping elements"
+    },
+    {
+      "a": "city-panorama",
+      "b": "stop-project",
+      "pixels": 6384.0,
+      "relationship": "overlapping elements"
+    },
+    {
+      "a": "city-panorama",
+      "b": "route-byte",
+      "pixels": 13334.0,
+      "relationship": "overlapping elements"
+    },
+    {
+      "a": "city-panorama",
+      "b": "dock-byte",
+      "pixels": 10458.0,
+      "relationship": "overlapping elements"
+    },
+    {
+      "a": "stop-4",
+      "b": "route-byte",
+      "pixels": 2037.0,
+      "relationship": "overlapping elements"
+    },
+    {
+      "a": "mission-dock",
+      "b": "dock-byte",
+      "pixels": 34611.0,
+      "relationship": "container extent"
+    },
+    {
+      "a": "mission-dock",
+      "b": "mission-title",
+      "pixels": 16378.0,
+      "relationship": "container extent"
+    },
+    {
+      "a": "mission-dock",
+      "b": "mission-goal",
+      "pixels": 10850.0,
+      "relationship": "container extent"
+    },
+    {
+      "a": "mission-dock",
+      "b": "mission-objective",
+      "pixels": 20559.0,
+      "relationship": "container extent"
+    },
+    {
+      "a": "mission-dock",
+      "b": "objective-bolts",
+      "pixels": 4539.0,
+      "relationship": "container extent"
+    },
+    {
+      "a": "mission-dock",
+      "b": "objective-arrow",
+      "pixels": 896.0,
+      "relationship": "container extent"
+    },
+    {
+      "a": "mission-dock",
+      "b": "objective-dock",
+      "pixels": 6138.0,
+      "relationship": "container extent"
+    },
+    {
+      "a": "mission-dock",
+      "b": "continue-adventure",
+      "pixels": 29184.0,
+      "relationship": "container extent"
+    },
+    {
+      "a": "mission-objective",
+      "b": "objective-bolts",
+      "pixels": 4539.0,
+      "relationship": "container extent"
+    },
+    {
+      "a": "mission-objective",
+      "b": "objective-arrow",
+      "pixels": 896.0,
+      "relationship": "container extent"
+    },
+    {
+      "a": "mission-objective",
+      "b": "objective-dock",
+      "pixels": 6138.0,
+      "relationship": "container extent"
+    }
+  ],
+  "reviewGroups": {
+    "completed-stop": [
+      "stop-1",
+      "stop-2",
+      "stop-3"
+    ],
+    "locked-stop": [
+      "stop-5",
+      "stop-6",
+      "stop-7",
+      "stop-8",
+      "stop-9",
+      "stop-10"
+    ]
+  },
+  "uncoveredInkCells": [],
+  "comparisonSheets": [
+    {
+      "path": "comparison-1.png",
+      "regionIds": [
+        "route-byte",
+        "city-panorama"
+      ]
+    }
+  ]
+}

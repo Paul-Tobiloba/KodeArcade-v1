@@ -1,0 +1,39 @@
+{
+  "file": "props.riv",
+  "editor": "props.rev",
+  "implementation": "Editable native vectors animated by PropPerformance.luau",
+  "artboards": [
+    {
+      "name": "Bolt",
+      "viewModel": "BoltController",
+      "stateMachine": "BoltState",
+      "isCollectible": true
+    },
+    {
+      "name": "ChargingDock",
+      "viewModel": "DockController",
+      "stateMachine": "DockState",
+      "isCollectible": false
+    }
+  ],
+  "properties": {
+    "charge": 0,
+    "progress": 1,
+    "playbackRate": 1,
+    "reducedMotion": false,
+    "isPaused": false,
+    "isActive": false
+  },
+  "triggers": {
+    "collect": 0.32,
+    "complete": 0.5,
+    "activate": "persistent until reset",
+    "reset": "immediate; host resets data properties"
+  },
+  "chargeRange": [
+    0,
+    1
+  ],
+  "includesRiveSplash": true,
+  "productionAppIntegrated": false
+}

@@ -1,0 +1,60 @@
+{
+  "exportedUTC": "2026-12-03T12:36:29.777715+00:00",
+  "source": "web-editor",
+  "files": [
+    {
+      "file": "byte.rev",
+      "fileId": 2770963,
+      "bytes": 33136,
+      "sha256": "6eea52f0232d976213002c45e915486277327be669a0cb7e730d3afebef3bbcc"
+    },
+    {
+      "file": "dash.rev",
+      "fileId": 2770972,
+      "bytes": 29937,
+      "sha256": "90e1e5cb70a4eb69a893826a1e6d47cd0bc7c652e4738418a46066ffbc937a5a"
+    },
+    {
+      "file": "gigi.rev",
+      "fileId": 2770966,
+      "bytes": 31302,
+      "sha256": "b8bba1932bf0d41f9c5e3c85da23f1364e40c968ba09dd73f1801d22dcf3822b"
+    },
+    {
+      "file": "milo.rev",
+      "fileId": 2770969,
+      "bytes": 26876,
+      "sha256": "2e64df93616e55b9a7d51e5024b6300d66e548252fcd7663ed2691990ef6c2d4"
+    },
+    {
+      "file": "fix.rev",
+      "fileId": 2770970,
+      "bytes": 31927,
+      "sha256": "d100c2af4b75bee6bdbcd9cdd0f888a769f2e26148ac3127b5a539fef269e79e"
+    },
+    {
+      "file": "nova.rev",
+      "fileId": 2770974,
+      "bytes": 32162,
+      "sha256": "0b4ff847ea2db3eed5a9f5fe03d3d02ec8f98a95899f8cb634335cdab4803294"
+    },
+    {
+      "file": "pip.rev",
+      "fileId": 2770968,
+      "bytes": 26171,
+      "sha256": "82b5aa3e67f21ccae439cf4fd38df97e163e942bd0c3f803f58331e488e46586"
+    },
+    {
+      "file": "customers.rev",
+      "fileId": 2770971,
+      "bytes": 48923,
+      "sha256": "a4bbfb28a216c995564f94bfecf8563d46807e1af172fcf28cce00777070b764"
+    },
+    {
+      "file": "props.rev",
+      "fileId": 2770973,
+      "bytes": 9902,
+      "sha256": "8bd73516009a6e4aaab0be570570bcfb95439b6d8f835ca6b7a5227fc9bb2ecf"
+    }
+  ]
+}

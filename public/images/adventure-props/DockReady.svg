@@ -1,0 +1,5 @@
+<?xml version='1.0' encoding='utf-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" width="160" height="160" viewBox="-80 -80 160 160"><title>DockReady</title><g id="ChargingDock" stroke="#241259" stroke-width="3" stroke-linejoin="round"><g id="prop-root"><ellipse cy="30" rx="49" ry="13" fill="#d6ccfa" /><rect x="-48" y="-13" width="96" height="43" rx="13" fill="#6d4aff" /><ellipse cy="-13" rx="48" ry="16" fill="#e9e4ff" /><path d="M5-52L-14-25H0L-5-4 19-34H5z" fill="#f6c445" />
+   <g id="charge1"><circle cx="-28" cy="15" r="5" fill="#5fe3d0" /></g><g id="charge2"><circle cx="-14" cy="15" r="5" fill="#5fe3d0" /></g><g id="charge3"><circle cy="15" r="5" fill="#5fe3d0" /></g><g id="charge4"><circle cx="14" cy="15" r="5" fill="#5fe3d0" /></g><g id="charge5"><circle cx="28" cy="15" r="5" fill="#5fe3d0" /></g>
+  </g></g>
+  </svg>

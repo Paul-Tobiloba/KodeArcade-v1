@@ -1,0 +1,46 @@
+{
+  "file": "nova.riv",
+  "editor": "nova.rev",
+  "artboards": [
+    "NovaFront",
+    "NovaSide"
+  ],
+  "stateMachine": "NovaState",
+  "viewModel": "NovaController",
+  "implementation": "Editable vector hierarchy with shared Luau pose performance; state machine supplies data context.",
+  "properties": {
+    "isMoving": false,
+    "isTurning": false,
+    "moveDirection": 1,
+    "reducedMotion": false,
+    "isPaused": false,
+    "playbackRate": 1,
+    "actionProgress": -1,
+    "expression": 0,
+    "checkResult": true,
+    "actionOk": true
+  },
+  "triggersSeconds": {
+    "tryAgain": 0.7,
+    "cheer": 0.95,
+    "hintWink": 0.3,
+    "greet": 0.45,
+    "reset": 0,
+    "dig": 0.75,
+    "say": 0.55,
+    "nextRound": 0.5
+  },
+  "expressions": {
+    "normal": 0,
+    "happy": 1,
+    "focused": 2,
+    "surprised": 3,
+    "sad": 4,
+    "wink": 5
+  },
+  "anchor": "Ground center for top-down; midpoint between feet for front and side; preserve authored SVG viewBox.",
+  "bodyTranslation": "Host app owns world position, heading and jump lift.",
+  "contractScope": "The compiled shared controller exposes additional generic triggers; use only this character subset.",
+  "productionAppIntegrated": false,
+  "includesRiveSplash": true
+}

@@ -1,0 +1,4 @@
+<?xml version='1.0' encoding='utf-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" width="160" height="160" viewBox="-80 -80 160 160"><title>PartsBinToyBody</title><g id="PartsBin" stroke="#241259" stroke-width="3" stroke-linejoin="round"><g id="prop-root"><path d="M-49-33H49L40 35H-40z" fill="#6d4aff" /><path d="M-39-20H39L34-3H-34z" fill="#d6ccfa" /><rect x="-20" y="9" width="40" height="15" rx="4" fill="#fff4df" /></g></g>
+  <g transform="translate(0 -31) scale(.42)"><g id="bin-ToyBody" stroke="#241259" stroke-width="3" stroke-linejoin="round"><g id="bin-prop-root"><rect x="-44" y="-24" width="88" height="49" rx="13" fill="#d6ccfa" /><rect x="-26" y="-15" width="29" height="20" rx="5" fill="#dff1ff" /></g></g>
+  </g></svg>
