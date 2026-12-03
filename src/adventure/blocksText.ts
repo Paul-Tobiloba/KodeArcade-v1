@@ -9,6 +9,7 @@ export type WorkspaceState = { blocks: { languageVersion: 0; blocks: BlockState[
 
 const ACT_BLOCK = { jump: 'adv_jump', climb: 'adv_climb', pick: 'adv_pick', drop: 'adv_drop', plank: 'adv_plank', serve: 'adv_serve', pack: 'adv_pack' } as const;
 const BLOCK_ACT: Record<string, string> = Object.fromEntries(Object.entries(ACT_BLOCK).map(([a, b]) => [b, a]));
+const PICK_PARTS = ['body', 'wheel', 'wing', 'gear', 'light'], PICK_PAINTS = ['red', 'blue', 'yellow', 'green'];
 
 /** Typed code → blocks. Throws the parser's CodeError when the code can't be read, so the caller can say which line to fix. */
 /** `friendly` (Code Explorers) shows `for i in range(n):` as a "repeat n times" block. */
@@ -27,14 +28,18 @@ export function textToBlocks(code: string, names: string[], allowed: Command[], 
       case 'turnTo': return { type: 'adv_turnto', fields: { TARGET: s.target } };
       case 'act': return { type: friendly && s.act === 'serve' ? 'adv_fixit' : ACT_BLOCK[s.act] };
       case 'add': return { type: 'adv_add', fields: { ITEM: s.item } };
-      case 'put': return { type: `adv_${s.verb}`, fields: { VALUE: after(s, s.verb) } };
+      case 'put': {
+        const value = after(s, s.verb);
+        if (friendly && (s.verb === 'place' ? PICK_PARTS : s.verb === 'paint' ? PICK_PAINTS : []).includes(value)) return { type: `adv_${s.verb}_pick`, fields: { VALUE: value } };
+        return { type: `adv_${s.verb}`, fields: { VALUE: value } };
+      }
       case 'set': case 'setattr': return { type: 'adv_set', fields: { NAME: s.k === 'set' ? s.name : `${s.obj}.${s.name}`, OP: s.op ?? '=', VALUE: src[s.line - 1].split('#')[0].trim().replace(/^[A-Za-z_]\w*(?:\.[A-Za-z_]\w*)?\s*(?:\+=|-=|=)\s*/, '') } };
       case 'assert': return { type: 'adv_assert', fields: { VALUE: after(s, 'assert') } };
       case 'append': return { type: 'adv_append', fields: { NAME: s.name, VALUE: /\.append\s*\((.*)\)\s*$/.exec(src[s.line - 1].split('#')[0])?.[1].trim() ?? '' } };
       case 'each': { const b = chain(s.body); return { type: 'adv_each', fields: { VAR: s.name, LIST: /\bin\s+(.+?)\s*:\s*$/.exec(src[s.line - 1].split('#')[0])?.[1].trim() ?? '' }, ...(b ? { inputs: { DO: { block: b } } } : {}) }; }
-      case 'call': return { type: 'adv_call', fields: { CALL: src[s.line - 1].split('#')[0].trim() } };
+      case 'call': return friendly && !s.args.length ? { type: 'adv_build', fields: { NAME: s.name } } : { type: 'adv_call', fields: { CALL: src[s.line - 1].split('#')[0].trim() } };
       case 'return': return { type: 'adv_return', fields: { VALUE: after(s, 'return') } };
-      case 'def': { const b = chain(s.body); return { type: 'adv_def', fields: { NAME: s.name, PARAMS: s.params.join(', ') }, ...(b ? { inputs: { DO: { block: b } } } : {}) }; }
+      case 'def': { const b = chain(s.body); if (friendly && !s.params.length) return { type: 'adv_make', fields: { NAME: s.name }, ...(b ? { inputs: { DO: { block: b } } } : {}) }; return { type: 'adv_def', fields: { NAME: s.name, PARAMS: s.params.join(', ') }, ...(b ? { inputs: { DO: { block: b } } } : {}) }; }
       case 'if': {
         const wrap = (type: string, body: Stmt[], fields?: Record<string, string>): BlockState => { const b = chain(body); return { type, ...(fields ? { fields } : {}), ...(b ? { inputs: { DO: { block: b } } } : {}) }; };
         return [
@@ -110,6 +115,15 @@ export function blocksToText(state: WorkspaceState | { blocks?: { blocks?: Block
           break;
         }
         case 'adv_fixit': emit(`${indent}serve`, cur.id); break;
+        case 'adv_place_pick': emit(`${indent}place ${val('VALUE', 'body')}`, cur.id); break;
+        case 'adv_paint_pick': emit(`${indent}paint ${val('VALUE', 'red')}`, cur.id); break;
+        case 'adv_build': emit(`${indent}${val('NAME', 'car')}()`, cur.id); break;
+        case 'adv_make': {
+          emit(`${indent}def ${val('NAME', 'car')}():`, cur.id);
+          if (cur.inputs?.DO?.block) walk(cur.inputs.DO.block, `${indent}    `);
+          else emit(`${indent}    # add blocks inside your block`);
+          break;
+        }
         case 'adv_repeat': {
           emit(`${indent}for i in range(${val('COUNT', '3')}):`, cur.id);
           if (cur.inputs?.DO?.block) walk(cur.inputs.DO.block, `${indent}    `);
@@ -127,13 +141,14 @@ export function blocksToText(state: WorkspaceState | { blocks?: { blocks?: Block
     }
   };
   // Loose stacks run top to bottom, like reading the workspace.
-  const tops = [...(state.blocks?.blocks ?? [])].sort((a, b) => (a.y ?? 0) - (b.y ?? 0) || (a.x ?? 0) - (b.x ?? 0));
+  // "make a block" stacks always come first, so a block is made before anything builds it.
+  const tops = [...(state.blocks?.blocks ?? [])].sort((a, b) => Number(b.type === 'adv_make') - Number(a.type === 'adv_make') || (a.y ?? 0) - (b.y ?? 0) || (a.x ?? 0) - (b.x ?? 0));
   for (const top of tops) walk(top, '');
   return { code: lines.length ? `${lines.join('\n')}\n` : '', ids };
 }
 
 /** Which blocks the toolbox offers for the commands a level allows. */
-export function toolboxFor(allowed: Command[], names: string[], friendly = false): { kind: 'block'; type: string; fields?: Record<string, string> }[] {
+export function toolboxFor(allowed: Command[], names: string[], friendly = false, machines: string[] = []): { kind: 'block'; type: string; fields?: Record<string, string> }[] {
   const out: { kind: 'block'; type: string; fields?: Record<string, string> }[] = [];
   const has = (c: Command) => allowed.includes(c);
   if (has('step')) out.push({ kind: 'block', type: 'adv_step', fields: { AMOUNT: '10' } });
@@ -144,8 +159,8 @@ export function toolboxFor(allowed: Command[], names: string[], friendly = false
   for (const a of ['jump', 'climb', 'plank', 'pick', 'drop'] as const) if (has(a)) out.push({ kind: 'block', type: ACT_BLOCK[a] });
   if (has('add')) for (const item of names) out.push({ kind: 'block', type: 'adv_add', fields: { ITEM: item } });
   if (has('serve')) out.push({ kind: 'block', type: friendly ? 'adv_fixit' : 'adv_serve' });
-  if (has('place')) for (const part of ['body', 'wheel', 'wing', 'gear', 'light']) out.push({ kind: 'block', type: 'adv_place', fields: { VALUE: part } });
-  if (has('paint')) out.push({ kind: 'block', type: 'adv_paint', fields: { VALUE: 'red' } }, { kind: 'block', type: 'adv_paint', fields: { VALUE: 'color' } });
+  if (has('place')) for (const part of PICK_PARTS) out.push({ kind: 'block', type: friendly ? 'adv_place_pick' : 'adv_place', fields: { VALUE: part } });
+  if (has('paint')) out.push(...(friendly ? [{ kind: 'block' as const, type: 'adv_paint_pick', fields: { VALUE: 'red' } }] : [{ kind: 'block' as const, type: 'adv_paint', fields: { VALUE: 'red' } }, { kind: 'block' as const, type: 'adv_paint', fields: { VALUE: 'color' } }]));
   if (has('pack')) out.push({ kind: 'block', type: 'adv_pack' });
   if (has('dig')) out.push({ kind: 'block', type: 'adv_dig', fields: { VALUE: 'i' } });
   if (has('say')) out.push({ kind: 'block', type: 'adv_say', fields: { VALUE: 'count' } });
@@ -153,13 +168,16 @@ export function toolboxFor(allowed: Command[], names: string[], friendly = false
   if (has('assert')) out.push({ kind: 'block', type: 'adv_assert', fields: { VALUE: 'clamp(12) == 9' } });
   if (has('append')) out.push({ kind: 'block', type: 'adv_set', fields: { NAME: 'found', VALUE: '[]' } }, { kind: 'block', type: 'adv_append', fields: { NAME: 'found', VALUE: 'i' } });
   if (has('for') && has('dig')) out.push({ kind: 'block', type: 'adv_each', fields: { VAR: 'item', LIST: 'holes' } });
-  if (has('def')) out.push({ kind: 'block', type: 'adv_def', fields: { NAME: 'car', PARAMS: 'color' } }, { kind: 'block', type: 'adv_call', fields: { CALL: 'car(red)' } });
+  if (has('def')) {
+    if (friendly) for (const m of machines.length ? machines : ['car']) out.push({ kind: 'block', type: 'adv_make', fields: { NAME: m } }, { kind: 'block', type: 'adv_build', fields: { NAME: m } });
+    else out.push({ kind: 'block', type: 'adv_def', fields: { NAME: 'car', PARAMS: 'color' } }, { kind: 'block', type: 'adv_call', fields: { CALL: 'car(red)' } });
+  }
   if (has('return')) out.push({ kind: 'block', type: 'adv_return', fields: { VALUE: 'n * 2' } });
   if (has('if')) out.push(friendly ? { kind: 'block', type: 'adv_if_is', fields: { COLOR: 'red' } } : { kind: 'block', type: 'adv_if', fields: { COND: 'customer == "monkey"' } });
   if (has('elif')) out.push(friendly ? { kind: 'block', type: 'adv_elif_is', fields: { COLOR: 'blue' } } : { kind: 'block', type: 'adv_elif', fields: { COND: 'customer == "rabbit"' } });
   if (has('else')) out.push({ kind: 'block', type: friendly ? 'adv_otherwise' : 'adv_else' });
   if (has('for')) out.push(friendly ? { kind: 'block', type: 'adv_repeat', fields: { COUNT: '3' } } : { kind: 'block', type: 'adv_for', fields: { VAR: 'i', COUNT: '3' } });
-  // Explorers: the choice blocks are what each Fix-it Shop level is about, so they come first.
-  const choice = (b: { type: string }) => ['adv_if_is', 'adv_elif_is', 'adv_otherwise'].includes(b.type);
+  // Explorers: the choice blocks and your own blocks are what those worlds are about, so they come first.
+  const choice = (b: { type: string }) => ['adv_if_is', 'adv_elif_is', 'adv_otherwise', 'adv_make', 'adv_build'].includes(b.type);
   return friendly ? [...out.filter(choice), ...out.filter(b => !choice(b))] : out;
 }

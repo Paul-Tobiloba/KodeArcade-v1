@@ -22,7 +22,8 @@ export const factoryWords = (level: FactoryLevel) => [...PARTS, ...PAINTS, ...(l
 const uses = (list: Stmt[], c: Command): boolean => list.some(s => (c === 'return' ? s.k === 'return' : c === 'def' ? s.k === 'def' : c === 'for' ? s.k === 'for' : c === 'if' ? s.k === 'if' : false)
   || (s.k === 'for' || s.k === 'def') && uses(s.body, c) || s.k === 'if' && (s.branches.some(b => uses(b.body, c)) || !!s.otherwise && uses(s.otherwise.body, c)));
 
-export function runFactory(level: FactoryLevel, source: string): FactoryResult {
+/** `friendly` (Code Explorers) talks about "your block" instead of functions and defs. */
+export function runFactory(level: FactoryLevel, source: string, friendly = false): FactoryResult {
   const words = factoryWords(level);
   let program: Stmt[];
   try { program = parse(source, [], level.commands, words); }
@@ -132,10 +133,10 @@ export function runFactory(level: FactoryLevel, source: string): FactoryResult {
   let outcome: Pick<FactoryResult, 'status' | 'message' | 'line'>;
   try {
     if (!program.length) fail('Write some code first. Tap a word below to add it.');
-    for (const need of level.requires ?? []) if (!uses(program, need)) fail(need === 'def' ? 'This level is about functions. Build the toys with a def.' : `This level is about ${need}. Use ${need} in your code.`);
+    for (const need of level.requires ?? []) if (!uses(program, need)) fail(need === 'def' ? (friendly ? 'This level is about making your own block. Put the steps inside a make a block block.' : 'This level is about functions. Build the toys with a def.') : `This level is about ${need}. Use ${need} in your code.`);
     exec(program, {});
     const left = level.orders.length - packed;
-    outcome = { status: 'fail', message: `${left} more toy${left === 1 ? '' : 's'} to build. Did you call your function${defs.size > 1 ? 's' : ''} enough times?` };
+    outcome = { status: 'fail', message: `${left} more toy${left === 1 ? '' : 's'} to build. ${friendly ? `Did you use your block${defs.size > 1 ? 's' : ''} enough times?` : `Did you call your function${defs.size > 1 ? 's' : ''} enough times?`}` };
   } catch (error) {
     if (!(error instanceof Stop)) throw error;
     outcome = error.result;

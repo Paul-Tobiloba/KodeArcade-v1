@@ -1,0 +1,9 @@
+name: pip
+exclude:
+  - fallback
+logs:
+  file: build/rive.log
+  problems: build/problems.log
+push:
+  projectId: 2082030
+  fileId: 2770968

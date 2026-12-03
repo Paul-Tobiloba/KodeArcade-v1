@@ -1,0 +1,19 @@
+<?xml version='1.0' encoding='utf-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" width="320" height="256" viewBox="-145 -165 290 190">
+  <title>GigiSide normal</title>
+  <g id="shadow"><ellipse cy="5" rx="65" ry="9" fill="#241259" opacity=".12" /></g>
+  <g id="actor-root" stroke="#241259" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round">
+    <g id="tail" transform="translate(-27 -26)"><path d="M0 0C-84 30-107-45-72-53C-48-59-45-32-62-27C-70-25-74-31-69-36C-84-33-74-12-56-13C-30-17-22-2 0 0z" fill="#69c653" /></g>
+    <rect x="-43" y="-89" width="37" height="48" rx="13" fill="#6d4aff" />
+    <g id="left-foot"><ellipse cx="-19" cy="-5" rx="20" ry="8" fill="#4b9d44" /></g><ellipse cy="-44" rx="35" ry="37" fill="#69c653" /><ellipse cx="12" cy="-42" rx="18" ry="27" fill="#c9ef8b" stroke="none" />
+    <g id="left-arm" transform="translate(8 -61)"><path d="M0 0l19 13 7 16" fill="none" stroke="#4b9d44" stroke-width="12" /></g>
+    <g id="head" transform="translate(18 -100)"><ellipse cx="8" rx="44" ry="28" fill="#69c653" /><circle cx="10" cy="-18" r="19" fill="#69c653" />
+      <g id="left-eye" transform="translate(10 -18)"><circle r="12" fill="#fff4df" stroke="none" /><ellipse cx="3" rx="4" ry="7" fill="#241259" stroke="none" /></g>
+      <g id="eyes-happy" fill="none" visibility="hidden"><path d="M3-16q8-10 16 0" /></g><circle cx="42" cy="-1" r="2" fill="#241259" stroke="none" />
+      <g id="mouth"><path d="M14 15q16 4 29-3" fill="none" stroke-width="2.5" /></g><g id="mouth-sad" visibility="hidden"><path d="M20 16q10-6 20 0" fill="none" stroke-width="2.5" /></g>
+    </g>
+    <g id="right-foot"><ellipse cx="14" cy="-5" rx="21" ry="8" fill="#69c653" /></g>
+    <g id="right-arm" transform="translate(12 -63)"><path d="M0 0l18 17 8 12" fill="none" stroke="#241259" stroke-width="14" /><path d="M0 0l18 17 8 12" fill="none" stroke="#69c653" stroke-width="7" /><path d="M21 29l10 1m-6-5 6 9" /></g>
+    <path d="M-15-79l9 47" stroke="#6d4aff" stroke-width="6" />
+  </g>
+</svg>

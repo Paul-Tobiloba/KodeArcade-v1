@@ -1,0 +1,31 @@
+<?xml version='1.0' encoding='utf-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="-110 -235 220 260">
+  <title>CustomerRabbit wink</title>
+  <g id="shadow"><ellipse cy="5" rx="43" ry="9" fill="#241259" opacity=".12" /></g>
+  <g id="actor-root" stroke="#241259" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round">
+    <g id="tail"><circle cx="35" cy="-28" r="14" fill="#fff4df" /></g>
+    <g id="left-foot"><ellipse cx="-18" cy="-5" rx="16" ry="9" fill="#fff4df" /></g>
+    <g id="right-foot"><ellipse cx="18" cy="-5" rx="16" ry="9" fill="#fff4df" /></g>
+    <ellipse cy="-49" rx="33" ry="43" fill="#f4dfbd" />
+    <ellipse cy="-42" rx="21" ry="28" fill="#fff4df" stroke="none" />
+    <g id="left-arm" transform="translate(-31 -67)"><ellipse cy="19" rx="10" ry="25" fill="#fff4df" /></g>
+    <g id="right-arm" transform="translate(31 -67)"><ellipse cy="19" rx="10" ry="25" fill="#fff4df" /></g>
+    <g id="head" transform="translate(0 -112)">
+      <ellipse cx="-18" cy="-53" rx="12" ry="42" transform="rotate(-8 -18 -53)" fill="#fff4df" />
+      <ellipse cx="18" cy="-53" rx="12" ry="42" transform="rotate(8 18 -53)" fill="#fff4df" />
+      <ellipse cx="-18" cy="-53" rx="5" ry="29" transform="rotate(-8 -18 -53)" fill="#f0afbd" stroke="none" />
+      <ellipse cx="18" cy="-53" rx="5" ry="29" transform="rotate(8 18 -53)" fill="#f0afbd" stroke="none" />
+      <ellipse rx="38" ry="34" fill="#fff4df" />
+      <ellipse cx="-15" cy="9" rx="10" ry="7" fill="#ffe1df" stroke="none" />
+      <ellipse cx="15" cy="9" rx="10" ry="7" fill="#ffe1df" stroke="none" />
+      <g id="left-eye" transform="translate(-14 -5)"><ellipse rx="4" ry="6" fill="#241259" stroke="none" /></g>
+      <g id="right-eye" transform="translate(14 -5) scale(1 0.08)"><ellipse rx="4" ry="6" fill="#241259" stroke="none" /></g>
+      <g id="eyes-happy" fill="none" visibility="hidden"><path d="M-20 -3q6-9 12 0M8 -3q6-9 12 0" /></g>
+      <ellipse cy="7" rx="5" ry="3.5" fill="#e8839c" stroke="none" />
+      <g id="mouth"><path d="M-7 16q7 6 14 0" fill="none" stroke-width="2.5" /></g>
+      <g id="mouth-sad" visibility="hidden"><path d="M-7 18q7-6 14 0" fill="none" stroke-width="2.5" /></g>
+    </g>
+    <path d="M-27 -85q27 15 54 0l-2 16q-25 13-50 0z" fill="#0f9f8f" />
+    <path d="M10 -75l18 23-21 4-3-28z" fill="#0f9f8f" />
+  </g>
+</svg>

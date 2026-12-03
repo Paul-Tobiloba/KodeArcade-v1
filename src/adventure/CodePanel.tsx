@@ -77,13 +77,16 @@ type Props = {
   voice?: 'auto' | 'tap';
   /** Code Explorers: blocks only, with friendly words ("repeat 3 times"); no Typed view. */
   blocksOnly?: boolean;
+  /** Code Explorers: names of the blocks learners make, offered in a menu. */
+  machines?: string[];
 };
 /** Typed code in the words the friendly blocks use, for hints and examples. */
 const friendlyText = (code: string) => code.replace(/for i in range\((.+?)\):/g, 'repeat $1 times:')
   .replace(/^(\s*)if robot == "(.+?)":/gm, '$1if robot is $2:').replace(/^(\s*)elif robot == "(.+?)":/gm, '$1else if robot is $2:')
-  .replace(/^(\s*)serve$/gm, '$1fix it!');
+  .replace(/^(\s*)serve$/gm, '$1fix it!')
+  .replace(/^(\s*)def (\w+)\(\):/gm, '$1make a block called $2:').replace(/^(\s*)(\w+)\(\)$/gm, '$1build $2');
 
-export default function CodePanel({ level, hero, names, facts = [], known, code, onCode, playing, failed, won, message, line, sayRef, onRun, onReset, onHint, onEdited, voice = 'tap', blocksOnly = false }: Props) {
+export default function CodePanel({ level, hero, names, facts = [], known, code, onCode, playing, failed, won, message, line, sayRef, onRun, onReset, onHint, onEdited, voice = 'tap', blocksOnly = false, machines }: Props) {
   const [tip, setTip] = useState<Command | null>(null);
   // Hints come in three steps: a nudge, a clearer clue, then the program's outline with blanks.
   const [hintStep, setHintStep] = useState(0);
@@ -160,7 +163,7 @@ export default function CodePanel({ level, hero, names, facts = [], known, code,
       {switchError && <span className="adv-mode-note" role="alert">{switchError}</span>}
     </div>}
     {showBlocks ? <Suspense fallback={<div className="adv-blocks adv-blocks-loading">Loading blocks…</div>}>
-      <BlockCode code={code} allowed={level.commands} names={names} facts={facts} known={known} readOnly={playing} line={line} onCode={edit} friendly={blocksOnly} flushRef={flush} />
+      <BlockCode code={code} allowed={level.commands} names={names} facts={facts} known={known} readOnly={playing} line={line} onCode={edit} friendly={blocksOnly} machines={machines} flushRef={flush} />
     </Suspense> : <div className="adv-editor" ref={scroller}>
       <div className="adv-gutter" aria-hidden="true">{Array.from({ length: lines }, (_, i) => <div key={i} className={line === i + 1 ? (failed && !playing ? 'err' : 'now') : undefined}>{i + 1}</div>)}</div>
       <div className="adv-editor-body" style={{ minHeight: `calc(${lines} * var(--adv-line) + 24px)` }}>

@@ -1,0 +1,23 @@
+<Rive version="1" kind="fragment">
+ <ScriptAsset file="PropPerformance.luau" name="PropPerformance" id="800:1" codeFileId="0:148"/>
+ <ViewModel name="BoltController" id="900:1" defaultInstanceId="900:2">
+  <ViewModelPropertyNumber name="charge" id="900:10"/><ViewModelPropertyNumber name="progress" id="900:11"/><ViewModelPropertyNumber name="playbackRate" id="900:12"/>
+  <ViewModelPropertyBoolean name="reducedMotion" id="900:13"/><ViewModelPropertyBoolean name="isPaused" id="900:14"/><ViewModelPropertyBoolean name="isActive" id="900:15"/><ViewModelPropertyBoolean name="isCollectible" id="900:16"/>
+  <ViewModelPropertyTrigger name="collect" id="900:20"/><ViewModelPropertyTrigger name="complete" id="900:21"/><ViewModelPropertyTrigger name="activate" id="900:22"/><ViewModelPropertyTrigger name="reset" id="900:23"/>
+  <ViewModelInstance name="Default" id="900:2" exports="true">
+   <ViewModelInstanceNumber viewModelPropertyId="900:10" propertyValue="0" id="0:52"/><ViewModelInstanceNumber viewModelPropertyId="900:11" propertyValue="1" id="0:53"/><ViewModelInstanceNumber viewModelPropertyId="900:12" propertyValue="1" id="0:54"/>
+   <ViewModelInstanceBoolean viewModelPropertyId="900:13" propertyValue="false" id="0:55"/><ViewModelInstanceBoolean viewModelPropertyId="900:14" propertyValue="false" id="0:56"/><ViewModelInstanceBoolean viewModelPropertyId="900:15" propertyValue="false" id="0:57"/><ViewModelInstanceBoolean viewModelPropertyId="900:16" propertyValue="true" id="0:58"/>
+   <ViewModelInstanceTrigger viewModelPropertyId="900:20" id="0:59"/><ViewModelInstanceTrigger viewModelPropertyId="900:21" id="0:60"/><ViewModelInstanceTrigger viewModelPropertyId="900:22" id="0:61"/><ViewModelInstanceTrigger viewModelPropertyId="900:23" id="0:62"/>
+  </ViewModelInstance>
+ </ViewModel>
+ <ViewModel name="DockController" id="901:1" defaultInstanceId="901:2">
+  <ViewModelPropertyNumber name="charge" id="901:10"/><ViewModelPropertyNumber name="progress" id="901:11"/><ViewModelPropertyNumber name="playbackRate" id="901:12"/>
+  <ViewModelPropertyBoolean name="reducedMotion" id="901:13"/><ViewModelPropertyBoolean name="isPaused" id="901:14"/><ViewModelPropertyBoolean name="isActive" id="901:15"/><ViewModelPropertyBoolean name="isCollectible" id="901:16"/>
+  <ViewModelPropertyTrigger name="collect" id="901:20"/><ViewModelPropertyTrigger name="complete" id="901:21"/><ViewModelPropertyTrigger name="activate" id="901:22"/><ViewModelPropertyTrigger name="reset" id="901:23"/>
+  <ViewModelInstance name="Default" id="901:2" exports="true">
+   <ViewModelInstanceNumber viewModelPropertyId="901:10" propertyValue="0" id="0:63"/><ViewModelInstanceNumber viewModelPropertyId="901:11" propertyValue="1" id="0:64"/><ViewModelInstanceNumber viewModelPropertyId="901:12" propertyValue="1" id="0:65"/>
+   <ViewModelInstanceBoolean viewModelPropertyId="901:13" propertyValue="false" id="0:66"/><ViewModelInstanceBoolean viewModelPropertyId="901:14" propertyValue="false" id="0:67"/><ViewModelInstanceBoolean viewModelPropertyId="901:15" propertyValue="false" id="0:68"/><ViewModelInstanceBoolean viewModelPropertyId="901:16" propertyValue="false" id="0:69"/>
+   <ViewModelInstanceTrigger viewModelPropertyId="901:20" id="0:70"/><ViewModelInstanceTrigger viewModelPropertyId="901:21" id="0:71"/><ViewModelInstanceTrigger viewModelPropertyId="901:22" id="0:72"/><ViewModelInstanceTrigger viewModelPropertyId="901:23" id="0:73"/>
+  </ViewModelInstance>
+ </ViewModel>
+</Rive>

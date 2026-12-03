@@ -7,7 +7,7 @@ import FactoryStage, { type FactoryView } from './FactoryStage';
 import { factoryWords, runFactory } from './factoryRunner';
 import type { FactoryLevel, FactoryResult, RunResult } from './types';
 
-type Props = { level: FactoryLevel; levels: { id: string }[]; worldName: string; code: string; soundOn: boolean; onCode: (code: string) => void; onResult: (code: string, result: Pick<RunResult, 'status' | 'stars'>) => void; onHint: () => void; onExit: () => void; onNext: () => void };
+type Props = { level: FactoryLevel; levels: { id: string }[]; worldName: string; code: string; soundOn: boolean; onCode: (code: string) => void; onResult: (code: string, result: Pick<RunResult, 'status' | 'stars'>) => void; onHint: () => void; onExit: () => void; onNext: () => void; explorer?: boolean };
 
 const DURATION = { call: .3, place: .45, paint: .45, pack: 1.1 } as const;
 const reducedMotion = () => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -18,7 +18,8 @@ export function FixFace({ className = 'adv-gigi-face' }: { className?: string })
   return <span className={`${className} adv-sprite-fix`} aria-hidden="true" />;
 }
 
-export default function FactoryLevelScreen({ level, levels, worldName, code, soundOn, onCode, onResult, onHint, onExit, onNext }: Props) {
+export default function FactoryLevelScreen({ level, levels, worldName, code, soundOn, onCode, onResult, onHint, onExit, onNext, explorer = false }: Props) {
+  const unit = explorer ? 'block' : 'line';
   const [view, setView] = useState<FactoryView>(fresh());
   const [line, setLine] = useState<number | null>(null);
   const [result, setResult] = useState<FactoryResult | null>(null);
@@ -45,7 +46,7 @@ export default function FactoryLevelScreen({ level, levels, worldName, code, sou
     if (playing) return reset();
     void sound.unlock();
     reset();
-    const r = runFactory(level, code);
+    const r = runFactory(level, code, explorer);
     if (r.status === 'error') { setResult(r); setLine(r.line ?? null); void sound.play('retry'); onResult(code, r); reveal(sayRef.current); return; }
     setPlaying(true); reveal(stageRef.current);
     let v = fresh(), i = 0, began = performance.now();
@@ -95,12 +96,12 @@ export default function FactoryLevelScreen({ level, levels, worldName, code, sou
             <FixFace className="adv-win-gigi" />
             <RewardStars value={result.stars} reduced={reducedMotion()} />
             <h2>Order complete!</h2>
-            <p>Solved in {result.statements} line{result.statements === 1 ? '' : 's'}. {result.stars === 5 ? 'A perfect machine!' : `Can you do it in ${level.target}?`}</p>
+            <p>Solved in {result.statements} {unit}{result.statements === 1 ? '' : 's'}. {result.stars === 5 ? 'A perfect machine!' : `Can you do it in ${level.target}?`}</p>
             <div className="adv-win-actions"><button className="adv-secondary" onClick={reset}>Try again</button>{index < levels.length - 1 ? <button className="adv-primary" onClick={onNext}>Next level</button> : <button className="adv-primary" onClick={onExit}>Back to map</button>}</div>
           </div>
         </div>}
       </section>
-      <CodePanel level={level} hero="fix" names={[]} facts={words} code={code} onCode={onCode} playing={playing} failed={failed} won={won} message={result ? result.message : null} line={line} sayRef={sayRef}
+      <CodePanel level={level} hero="fix" names={[]} facts={words} machines={level.machines} voice={explorer ? 'auto' : 'tap'} blocksOnly={explorer} code={code} onCode={onCode} playing={playing} failed={failed} won={won} message={result ? result.message : null} line={line} sayRef={sayRef}
         onRun={play} onReset={reset} onHint={onHint} onEdited={() => { if (result) { setResult(null); setLine(null); } }} />
     </main>
   </div>;

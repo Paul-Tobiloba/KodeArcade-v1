@@ -1,0 +1,12 @@
+<?xml version='1.0' encoding='utf-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="-115 -185 230 210">
+ <title>CustomerElephant focused</title><g id="shadow"><ellipse cy="5" rx="47" ry="9" fill="#241259" opacity=".12" /></g>
+ <g id="actor-root" stroke="#241259" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round">
+  <g id="left-foot"><rect x="-33" y="-18" width="27" height="19" rx="7" fill="#9aa4b8" /></g><g id="right-foot"><rect x="6" y="-18" width="27" height="19" rx="7" fill="#9aa4b8" /></g><ellipse cy="-48" rx="36" ry="40" fill="#9aa4b8" /><ellipse cy="-43" rx="22" ry="27" fill="#cfd6e4" stroke="none" />
+  <g id="left-arm" transform="translate(-33 -69)"><ellipse cy="20" rx="12" ry="26" fill="#9aa4b8" /></g><g id="right-arm" transform="translate(33 -69)"><ellipse cy="20" rx="12" ry="26" fill="#9aa4b8" /></g>
+  <g id="head" transform="translate(0 -113)"><ellipse cx="-35" cy="3" rx="25" ry="34" fill="#9aa4b8" /><ellipse cx="35" cy="3" rx="25" ry="34" fill="#9aa4b8" /><ellipse cx="-39" cy="3" rx="15" ry="24" fill="#b8b7d4" stroke="none" /><ellipse cx="39" cy="3" rx="15" ry="24" fill="#b8b7d4" stroke="none" /><ellipse rx="34" ry="37" fill="#9aa4b8" />
+   <g id="left-eye" transform="translate(-15 -7) scale(1 0.65)"><ellipse rx="4" ry="6" fill="#241259" stroke="none" /></g><g id="right-eye" transform="translate(15 -7) scale(1 0.65)"><ellipse rx="4" ry="6" fill="#241259" stroke="none" /></g><g id="eyes-happy" fill="none" visibility="hidden"><path d="M-21-4q6-9 12 0M9-4q6-9 12 0" /></g>
+   <g id="mouth"><path d="M-7 12Q-12 48 6 49Q19 48 18 34" fill="none" stroke="#241259" stroke-width="17" /><path d="M-7 12Q-12 48 6 49Q19 48 18 34" fill="none" stroke="#9aa4b8" stroke-width="10" /></g><g id="mouth-sad" visibility="hidden"><path d="M-7 12Q-10 48 7 53" fill="none" stroke="#241259" stroke-width="17" /><path d="M-7 12Q-10 48 7 53" fill="none" stroke="#9aa4b8" stroke-width="10" /></g>
+  </g>
+ </g>
+</svg>

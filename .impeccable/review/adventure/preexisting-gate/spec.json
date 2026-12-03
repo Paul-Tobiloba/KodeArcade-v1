@@ -1,0 +1,914 @@
+{
+  "tool": "comp-spec",
+  "version": 1,
+  "createdAt": "2026-10-22T17:03:42.724Z",
+  "comp": ".impeccable/mocks/concept-games/rescue-islands.png",
+  "warnings": [
+    "region header: \"container\": true set in the regions file (the region-size refusal is overridden: one undivided element)",
+    "region guide: \"container\": true set in the regions file (the region-size refusal is overridden: one undivided element)",
+    "region editor: \"container\": true set in the regions file (the region-size refusal is overridden: one undivided element)",
+    "region stage-frame: \"container\": true set in the regions file (the region-size refusal is overridden: one undivided element)",
+    "region island-world: \"bleed\": true set in the regions file (the clipped-artwork refusal is overridden: the page crops it there)",
+    "region byte-actor: the artwork runs off the box on the left and right and top (its ink reaches the edge over 35% of that side). Widen the region so the box holds the whole shape with a margin; a plate placed with object-fit: cover on this box would be cut there.",
+    "region bridge-plank: the artwork runs off the box on the right and bottom (its ink reaches the edge over 35% of that side). Widen the region so the box holds the whole shape with a margin; a plate placed with object-fit: cover on this box would be cut there.",
+    "region wood-supply: the artwork runs off the box on the left and right and top and bottom (its ink reaches the edge over 35% of that side). Widen the region so the box holds the whole shape with a margin; a plate placed with object-fit: cover on this box would be cut there."
+  ],
+  "uncoveredInkCells": [],
+  "compSize": {
+    "width": 1672,
+    "height": 941
+  },
+  "aspect": 1.7768,
+  "orientation": "landscape",
+  "palette": [
+    {
+      "hex": "#f7f6f8",
+      "coverage": 0.7759
+    },
+    {
+      "hex": "#281859",
+      "coverage": 0.1065
+    },
+    {
+      "hex": "#0cbff7",
+      "coverage": 0.0436
+    },
+    {
+      "hex": "#5c37de",
+      "coverage": 0.037
+    },
+    {
+      "hex": "#afde20",
+      "coverage": 0.037
+    }
+  ],
+  "bands": [
+    {
+      "y": 0.0278,
+      "strength": 0.2694
+    },
+    {
+      "y": 0.0556,
+      "strength": 0.2926
+    },
+    {
+      "y": 0.0833,
+      "strength": 1
+    },
+    {
+      "y": 0.125,
+      "strength": 0.3642
+    },
+    {
+      "y": 0.1528,
+      "strength": 0.3978
+    },
+    {
+      "y": 0.1944,
+      "strength": 0.6519
+    },
+    {
+      "y": 0.25,
+      "strength": 0.3489
+    },
+    {
+      "y": 0.6806,
+      "strength": 0.2179
+    },
+    {
+      "y": 0.7917,
+      "strength": 0.2351
+    },
+    {
+      "y": 0.8333,
+      "strength": 0.2165
+    },
+    {
+      "y": 0.8611,
+      "strength": 0.6583
+    },
+    {
+      "y": 0.8889,
+      "strength": 0.3843
+    },
+    {
+      "y": 0.9444,
+      "strength": 0.3238
+    }
+  ],
+  "regions": [
+    {
+      "id": "header",
+      "kind": "chrome",
+      "note": "Existing navy platform header; preserve its current live navigation",
+      "grid": null,
+      "container": true,
+      "box": {
+        "x": 0,
+        "y": 0,
+        "w": 1,
+        "h": 0.085
+      },
+      "px": {
+        "x": 0,
+        "y": 0,
+        "w": 1672,
+        "h": 80
+      },
+      "aspect": 20.9,
+      "palette": [
+        {
+          "hex": "#281959",
+          "coverage": 0.948
+        },
+        {
+          "hex": "#f4f3f6",
+          "coverage": 0.0213
+        },
+        {
+          "hex": "#564488",
+          "coverage": 0.019
+        },
+        {
+          "hex": "#683fee",
+          "coverage": 0.0072
+        },
+        {
+          "hex": "#78689d",
+          "coverage": 0.0045
+        }
+      ],
+      "detail": {
+        "energy": 25.5212
+      },
+      "medium": "semantic",
+      "plate": null,
+      "text": null,
+      "surface": {
+        "flat": false,
+        "rules": false
+      }
+    },
+    {
+      "id": "guide",
+      "kind": "chrome",
+      "note": "Existing lesson panel; preserve live teaching and support controls",
+      "grid": null,
+      "container": true,
+      "box": {
+        "x": 0.0084,
+        "y": 0.0988,
+        "w": 0.1902,
+        "h": 0.8682
+      },
+      "px": {
+        "x": 14,
+        "y": 93,
+        "w": 318,
+        "h": 817
+      },
+      "aspect": 0.3892,
+      "palette": [
+        {
+          "hex": "#f8f8f8",
+          "coverage": 0.8957
+        },
+        {
+          "hex": "#5a37dc",
+          "coverage": 0.0608
+        },
+        {
+          "hex": "#cac8e6",
+          "coverage": 0.0246
+        },
+        {
+          "hex": "#5a567c",
+          "coverage": 0.0105
+        },
+        {
+          "hex": "#797488",
+          "coverage": 0.0084
+        }
+      ],
+      "detail": {
+        "energy": 23.4293
+      },
+      "medium": "semantic",
+      "plate": null,
+      "text": null,
+      "surface": {
+        "flat": false,
+        "rules": false
+      }
+    },
+    {
+      "id": "editor",
+      "kind": "chrome",
+      "note": "Existing editor; preserve working Blocks and Text modes",
+      "grid": null,
+      "container": true,
+      "box": {
+        "x": 0.6441,
+        "y": 0.0988,
+        "w": 0.3475,
+        "h": 0.8682
+      },
+      "px": {
+        "x": 1077,
+        "y": 93,
+        "w": 581,
+        "h": 817
+      },
+      "aspect": 0.7111,
+      "palette": [
+        {
+          "hex": "#f8f8f8",
+          "coverage": 0.9799
+        },
+        {
+          "hex": "#cfc8ea",
+          "coverage": 0.0112
+        },
+        {
+          "hex": "#5d37db",
+          "coverage": 0.0089
+        }
+      ],
+      "detail": {
+        "energy": 6.9898
+      },
+      "medium": "semantic",
+      "plate": null,
+      "text": null,
+      "surface": {
+        "flat": false,
+        "rules": false
+      }
+    },
+    {
+      "id": "stage-frame",
+      "kind": "chrome",
+      "note": "White central challenge frame with rounded border",
+      "grid": null,
+      "container": true,
+      "box": {
+        "x": 0.2075,
+        "y": 0.0988,
+        "w": 0.4276,
+        "h": 0.8682
+      },
+      "px": {
+        "x": 347,
+        "y": 93,
+        "w": 715,
+        "h": 817
+      },
+      "aspect": 0.8752,
+      "palette": [
+        {
+          "hex": "#f6f6f8",
+          "coverage": 0.3988
+        },
+        {
+          "hex": "#0ebff6",
+          "coverage": 0.207
+        },
+        {
+          "hex": "#b6e322",
+          "coverage": 0.1547
+        },
+        {
+          "hex": "#79bb17",
+          "coverage": 0.1251
+        },
+        {
+          "hex": "#0899ed",
+          "coverage": 0.1144
+        }
+      ],
+      "detail": {
+        "energy": 39.1365
+      },
+      "medium": "semantic",
+      "plate": null,
+      "text": null,
+      "surface": {
+        "flat": false,
+        "rules": true
+      }
+    },
+    {
+      "id": "game-title",
+      "kind": "text",
+      "note": "Rescue Islands heading",
+      "grid": null,
+      "box": {
+        "x": 0.2476,
+        "y": 0.119,
+        "w": 0.1717,
+        "h": 0.0393
+      },
+      "px": {
+        "x": 414,
+        "y": 112,
+        "w": 287,
+        "h": 37
+      },
+      "aspect": 7.7568,
+      "palette": [
+        {
+          "hex": "#f7f7f8",
+          "coverage": 0.7374
+        },
+        {
+          "hex": "#1a1045",
+          "coverage": 0.1815
+        },
+        {
+          "hex": "#c3c0cf",
+          "coverage": 0.0348
+        },
+        {
+          "hex": "#968eac",
+          "coverage": 0.0251
+        },
+        {
+          "hex": "#574f76",
+          "coverage": 0.0211
+        }
+      ],
+      "detail": {
+        "energy": 62.7198
+      },
+      "medium": "semantic",
+      "plate": null,
+      "text": null,
+      "surface": {
+        "flat": false,
+        "rules": false
+      },
+      "type": {
+        "comp": {
+          "lines": 1,
+          "glyphs": 13,
+          "capHeightPx": 23.8,
+          "inkIsDark": true,
+          "allCaps": false,
+          "advance": 0.6939,
+          "advTall": 0.5467,
+          "advX": 0.6939,
+          "gap": 0.0631,
+          "xRatio": 0.7067,
+          "stemW": 0.2524,
+          "contrast": 1.1455,
+          "serif": 0.8094,
+          "densTall": 0.6867,
+          "densX": 0.7353,
+          "weight": 0.6867
+        },
+        "widthClass": "normal",
+        "weightClass": "black",
+        "chosen": {
+          "family": "Athiti",
+          "weight": 700,
+          "fontSizePx": 38,
+          "source": "index",
+          "fp": {
+            "lines": 1,
+            "glyphs": 13,
+            "capHeightPx": 24.5,
+            "inkIsDark": true,
+            "allCaps": false,
+            "advance": 0.6939,
+            "advTall": 0.5714,
+            "advX": 0.6939,
+            "gap": 0.1224,
+            "xRatio": 0.6939,
+            "stemW": 0.2326,
+            "contrast": 1.1548,
+            "serif": 0.8703,
+            "densTall": 0.6283,
+            "densX": 0.7392,
+            "weight": 0.6283
+          },
+          "stamp": "e305175098c8"
+        }
+      }
+    },
+    {
+      "id": "game-goal",
+      "kind": "text",
+      "note": "Build a 5-plank bridge for Byte.",
+      "grid": null,
+      "box": {
+        "x": 0.2476,
+        "y": 0.1626,
+        "w": 0.1986,
+        "h": 0.0223
+      },
+      "px": {
+        "x": 414,
+        "y": 153,
+        "w": 332,
+        "h": 21
+      },
+      "aspect": 15.8095,
+      "palette": [
+        {
+          "hex": "#f7f7f7",
+          "coverage": 0.847
+        },
+        {
+          "hex": "#3e375a",
+          "coverage": 0.0666
+        },
+        {
+          "hex": "#58648e",
+          "coverage": 0.0312
+        },
+        {
+          "hex": "#b4a6ab",
+          "coverage": 0.0312
+        },
+        {
+          "hex": "#625465",
+          "coverage": 0.0241
+        }
+      ],
+      "detail": {
+        "energy": 86.1187
+      },
+      "medium": "semantic",
+      "plate": null,
+      "text": null,
+      "surface": {
+        "flat": false,
+        "rules": false
+      }
+    },
+    {
+      "id": "bridge-badge",
+      "kind": "control",
+      "note": "Bridge count, 0 / 5 before Play",
+      "grid": null,
+      "box": {
+        "x": 0.4779,
+        "y": 0.119,
+        "w": 0.1465,
+        "h": 0.0627
+      },
+      "px": {
+        "x": 799,
+        "y": 112,
+        "w": 245,
+        "h": 59
+      },
+      "aspect": 4.1525,
+      "palette": [
+        {
+          "hex": "#e8e7f8",
+          "coverage": 0.816
+        },
+        {
+          "hex": "#dfcff7",
+          "coverage": 0.0855
+        },
+        {
+          "hex": "#1e124b",
+          "coverage": 0.0372
+        },
+        {
+          "hex": "#ee9d43",
+          "coverage": 0.0365
+        },
+        {
+          "hex": "#94470c",
+          "coverage": 0.0248
+        }
+      ],
+      "detail": {
+        "energy": 27.2109
+      },
+      "medium": "semantic",
+      "plate": null,
+      "text": null,
+      "surface": {
+        "flat": false,
+        "rules": false
+      }
+    },
+    {
+      "id": "island-world",
+      "kind": "plate",
+      "note": "Painted river with grassy cliffs, squirrel destination and flag; regenerate without Byte, planks, supplies or text",
+      "grid": null,
+      "bleed": true,
+      "box": {
+        "x": 0.2075,
+        "y": 0.2009,
+        "w": 0.4276,
+        "h": 0.6663
+      },
+      "px": {
+        "x": 347,
+        "y": 189,
+        "w": 715,
+        "h": 627
+      },
+      "aspect": 1.1404,
+      "palette": [
+        {
+          "hex": "#0ebef6",
+          "coverage": 0.3009
+        },
+        {
+          "hex": "#b6e322",
+          "coverage": 0.2218
+        },
+        {
+          "hex": "#79ba17",
+          "coverage": 0.1823
+        },
+        {
+          "hex": "#0899ed",
+          "coverage": 0.164
+        },
+        {
+          "hex": "#4fd9f4",
+          "coverage": 0.131
+        }
+      ],
+      "detail": {
+        "energy": 39.2629
+      },
+      "medium": "raster",
+      "plate": "assets/plates/island-world.png",
+      "text": null
+    },
+    {
+      "id": "byte-actor",
+      "kind": "plate",
+      "note": "Full purple Byte robot ready to cross, isolated with native alpha",
+      "grid": null,
+      "box": {
+        "x": 0.2434,
+        "y": 0.4315,
+        "w": 0.0843,
+        "h": 0.2147
+      },
+      "px": {
+        "x": 407,
+        "y": 406,
+        "w": 141,
+        "h": 202
+      },
+      "aspect": 0.698,
+      "palette": [
+        {
+          "hex": "#ccf030",
+          "coverage": 0.3197
+        },
+        {
+          "hex": "#0ecdf8",
+          "coverage": 0.1989
+        },
+        {
+          "hex": "#8628e6",
+          "coverage": 0.1739
+        },
+        {
+          "hex": "#436c97",
+          "coverage": 0.1701
+        },
+        {
+          "hex": "#092e56",
+          "coverage": 0.1374
+        }
+      ],
+      "detail": {
+        "energy": 20.2496
+      },
+      "medium": "raster",
+      "clipped": [
+        "left",
+        "right",
+        "top"
+      ],
+      "plate": "assets/plates/byte-actor.png",
+      "text": null
+    },
+    {
+      "id": "bridge-plank",
+      "kind": "plate",
+      "note": "One diagonal bridge position; regenerate a single solid warm wooden bridge plank with native alpha",
+      "grid": null,
+      "box": {
+        "x": 0.3433,
+        "y": 0.5271,
+        "w": 0.067,
+        "h": 0.0861
+      },
+      "px": {
+        "x": 574,
+        "y": 496,
+        "w": 112,
+        "h": 81
+      },
+      "aspect": 1.3827,
+      "palette": [
+        {
+          "hex": "#7ad7eb",
+          "coverage": 0.4882
+        },
+        {
+          "hex": "#c4e61d",
+          "coverage": 0.1856
+        },
+        {
+          "hex": "#23c3f8",
+          "coverage": 0.1785
+        },
+        {
+          "hex": "#f1f7f5",
+          "coverage": 0.0757
+        },
+        {
+          "hex": "#089af6",
+          "coverage": 0.0721
+        }
+      ],
+      "detail": {
+        "energy": 8.6787
+      },
+      "medium": "raster",
+      "clipped": [
+        "right",
+        "bottom"
+      ],
+      "plate": "assets/plates/bridge-plank.png",
+      "text": null
+    },
+    {
+      "id": "wood-supply",
+      "kind": "plate",
+      "note": "Warm wooden supply bundle with blank sign, no baked number, native alpha",
+      "grid": null,
+      "box": {
+        "x": 0.2219,
+        "y": 0.6716,
+        "w": 0.0891,
+        "h": 0.1328
+      },
+      "px": {
+        "x": 371,
+        "y": 632,
+        "w": 149,
+        "h": 125
+      },
+      "aspect": 1.192,
+      "palette": [
+        {
+          "hex": "#9bd316",
+          "coverage": 0.2989
+        },
+        {
+          "hex": "#f6be7e",
+          "coverage": 0.2394
+        },
+        {
+          "hex": "#74360a",
+          "coverage": 0.1755
+        },
+        {
+          "hex": "#e99d4d",
+          "coverage": 0.1725
+        },
+        {
+          "hex": "#4b1e08",
+          "coverage": 0.1138
+        }
+      ],
+      "detail": {
+        "energy": 22.8565
+      },
+      "medium": "raster",
+      "clipped": [
+        "left",
+        "right",
+        "top",
+        "bottom"
+      ],
+      "plate": "assets/plates/wood-supply.png",
+      "text": null
+    },
+    {
+      "id": "game-message",
+      "kind": "control",
+      "note": "Your code builds the bridge.",
+      "grid": null,
+      "box": {
+        "x": 0.4868,
+        "y": 0.7354,
+        "w": 0.125,
+        "h": 0.0935
+      },
+      "px": {
+        "x": 814,
+        "y": 692,
+        "w": 209,
+        "h": 88
+      },
+      "aspect": 2.375,
+      "palette": [
+        {
+          "hex": "#f8f6d9",
+          "coverage": 0.8495
+        },
+        {
+          "hex": "#0898f0",
+          "coverage": 0.0445
+        },
+        {
+          "hex": "#a66a43",
+          "coverage": 0.0383
+        },
+        {
+          "hex": "#0c0b34",
+          "coverage": 0.0372
+        },
+        {
+          "hex": "#7d3813",
+          "coverage": 0.0304
+        }
+      ],
+      "detail": {
+        "energy": 36.5447
+      },
+      "medium": "semantic",
+      "plate": null,
+      "text": null,
+      "surface": {
+        "flat": true,
+        "rules": false
+      }
+    },
+    {
+      "id": "play",
+      "kind": "control",
+      "note": "Violet Play action",
+      "grid": null,
+      "box": {
+        "x": 0.2177,
+        "y": 0.8852,
+        "w": 0.2374,
+        "h": 0.0638
+      },
+      "px": {
+        "x": 364,
+        "y": 833,
+        "w": 397,
+        "h": 60
+      },
+      "aspect": 6.6167,
+      "palette": [
+        {
+          "hex": "#5e38df",
+          "coverage": 0.9421
+        },
+        {
+          "hex": "#f8f6f8",
+          "coverage": 0.0356
+        },
+        {
+          "hex": "#dad0f8",
+          "coverage": 0.0095
+        },
+        {
+          "hex": "#7e5ee7",
+          "coverage": 0.0095
+        },
+        {
+          "hex": "#967ce8",
+          "coverage": 0.0034
+        }
+      ],
+      "detail": {
+        "energy": 11.5451
+      },
+      "medium": "semantic",
+      "plate": null,
+      "text": null,
+      "surface": {
+        "flat": false,
+        "rules": false
+      }
+    },
+    {
+      "id": "reset",
+      "kind": "control",
+      "note": "Reset icon action",
+      "grid": null,
+      "box": {
+        "x": 0.4689,
+        "y": 0.8852,
+        "w": 0.0359,
+        "h": 0.0638
+      },
+      "px": {
+        "x": 784,
+        "y": 833,
+        "w": 60,
+        "h": 60
+      },
+      "aspect": 1,
+      "palette": [
+        {
+          "hex": "#f8f8f8",
+          "coverage": 0.8772
+        },
+        {
+          "hex": "#d9d5f2",
+          "coverage": 0.0627
+        },
+        {
+          "hex": "#211454",
+          "coverage": 0.0326
+        },
+        {
+          "hex": "#b5adc8",
+          "coverage": 0.015
+        },
+        {
+          "hex": "#5e5282",
+          "coverage": 0.0125
+        }
+      ],
+      "detail": {
+        "energy": 6.8493
+      },
+      "medium": "semantic",
+      "plate": null,
+      "text": null,
+      "surface": {
+        "flat": false,
+        "rules": false
+      }
+    },
+    {
+      "id": "results",
+      "kind": "control",
+      "note": "Results disclosure action",
+      "grid": null,
+      "box": {
+        "x": 0.5191,
+        "y": 0.8852,
+        "w": 0.0921,
+        "h": 0.0638
+      },
+      "px": {
+        "x": 868,
+        "y": 833,
+        "w": 154,
+        "h": 60
+      },
+      "aspect": 2.5667,
+      "palette": [
+        {
+          "hex": "#f6f6f7",
+          "coverage": 0.9409
+        },
+        {
+          "hex": "#d6cbea",
+          "coverage": 0.0256
+        },
+        {
+          "hex": "#140c35",
+          "coverage": 0.0118
+        },
+        {
+          "hex": "#9ba8d2",
+          "coverage": 0.0108
+        },
+        {
+          "hex": "#4b456b",
+          "coverage": 0.0108
+        }
+      ],
+      "detail": {
+        "energy": 15.3298
+      },
+      "medium": "semantic",
+      "plate": null,
+      "text": null,
+      "surface": {
+        "flat": false,
+        "rules": false
+      }
+    }
+  ],
+  "compSha256": "e39c590b9a0575db22c254d4eab97ac6618ef38cc286a492b6fc72f2d17bfff6",
+  "regionsSource": {
+    "path": ".impeccable/mocks/concept-games/rescue-regions.json",
+    "sha256": "9bed4b21ea3b403ed28846ebfc19a0328992cdf5c41631fd3d9c357b7ee41c03"
+  }
+}

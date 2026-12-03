@@ -1,0 +1,13 @@
+<?xml version='1.0' encoding='utf-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="-105 -185 210 210">
+ <title>CustomerBear happy</title><g id="shadow"><ellipse cy="5" rx="45" ry="9" fill="#241259" opacity=".12" /></g>
+ <g id="actor-root" stroke="#241259" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round">
+  <g id="left-foot"><ellipse cx="-19" cy="-5" rx="17" ry="9" fill="#8a5a36" /></g><g id="right-foot"><ellipse cx="19" cy="-5" rx="17" ry="9" fill="#8a5a36" /></g>
+  <ellipse cy="-46" rx="35" ry="39" fill="#8a5a36" /><ellipse cy="-42" rx="21" ry="26" fill="#d9a878" stroke="none" />
+  <g id="left-arm" transform="translate(-32 -65)"><ellipse cy="18" rx="11" ry="25" fill="#8a5a36" /></g><g id="right-arm" transform="translate(32 -65)"><ellipse cy="18" rx="11" ry="25" fill="#8a5a36" /></g>
+  <g id="head" transform="translate(0 -109)"><circle cx="-28" cy="-26" r="14" fill="#8a5a36" /><circle cx="28" cy="-26" r="14" fill="#8a5a36" /><circle cx="-28" cy="-26" r="7" fill="#d9a878" stroke="none" /><circle cx="28" cy="-26" r="7" fill="#d9a878" stroke="none" /><circle r="36" fill="#8a5a36" /><ellipse cy="12" rx="23" ry="17" fill="#d9a878" stroke="none" />
+   <g id="left-eye" transform="translate(-14 -7)" visibility="hidden"><ellipse rx="4" ry="6" fill="#241259" stroke="none" /></g><g id="right-eye" transform="translate(14 -7)" visibility="hidden"><ellipse rx="4" ry="6" fill="#241259" stroke="none" /></g><g id="eyes-happy" fill="none" visibility="visible"><path d="M-20-4q6-9 12 0M8-4q6-9 12 0" /></g>
+   <ellipse cy="7" rx="6" ry="4" fill="#241259" stroke="none" /><g id="mouth"><path d="M-9 19q9 6 18 0" fill="none" stroke-width="2.5" /></g><g id="mouth-sad" visibility="hidden"><path d="M-9 22q9-6 18 0" fill="none" stroke-width="2.5" /></g>
+  </g>
+ </g>
+</svg>

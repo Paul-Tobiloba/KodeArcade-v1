@@ -1,0 +1,148 @@
+<Rive version="1" kind="fragment">
+    <Artboard x="520" width="160" height="160" name="ByteTopDown" id="0:15" defaultStateMachineId="602:2" styleId="602:1" viewModelId="700:1" viewModelInstanceId="700:2">
+        <LayoutComponentStyle name="Actor style" id="602:1"/>
+        <ScriptedDrawable scriptAssetId="800:1" name="Performance" id="0:377"/>
+        <StateMachine name="ByteState" id="602:2"><StateMachineLayer name="Performance clock" id="0:378"><AnyState x="0" y="-100" id="0:379"/><ExitState x="200" y="-100" id="0:380"/><EntryState x="-200" y="0" id="0:381"><StateTransition stateToId="602:3" id="0:382"/></EntryState><AnimationState x="0" y="0" animationId="602:4" id="602:3"/></StateMachineLayer></StateMachine>
+        <LinearAnimation duration="1" name="rest" id="602:4"/>
+        <Node x="80" y="80" name="ViewBox" id="0:383">
+            <Node name="actor-root" id="0:384">
+                <Node name="antenna" id="0:385">
+                    <Node name="antenna-light" id="0:386">
+                        <Shape x="0" y="-46" name="circle" id="0:387">
+                            <Ellipse originX="0.5" originY="0.5" width="13" height="13" name="Path" id="0:388"/>
+                            <Fill name="Fill" id="0:389">
+                                <SolidColor colorValue="FFF26B5E" name="Color" id="0:390"/>
+                            </Fill>
+                            <Stroke thickness="3" name="Stroke" id="0:391">
+                                <SolidColor colorValue="FF241259" name="Color" id="0:392"/>
+                            </Stroke>
+                        </Shape>
+                    </Node>
+                    <Shape x="0" y="-37" name="path" id="0:393">
+                        <PointsPath name="Path" id="0:394">
+                            <StraightVertex x="0" y="5" id="0:395"/>
+                            <StraightVertex x="0" y="-5" id="0:396"/>
+                        </PointsPath>
+                        <Fill name="Fill" id="0:397">
+                            <SolidColor colorValue="FF000000" name="Color" id="0:398"/>
+                        </Fill>
+                        <Stroke thickness="4" cap="round" name="Stroke" id="0:399">
+                            <SolidColor colorValue="FF241259" name="Color" id="0:400"/>
+                        </Stroke>
+                    </Shape>
+                </Node>
+                <Node name="right-arm" id="0:401">
+                    <Shape x="38" y="0" name="circle" id="0:402">
+                        <Ellipse originX="0.5" originY="0.5" width="10" height="10" name="Path" id="0:403"/>
+                        <Fill name="Fill" id="0:404">
+                            <SolidColor colorValue="FF6D4AFF" name="Color" id="0:405"/>
+                        </Fill>
+                        <Stroke thickness="2.5" name="Stroke" id="0:406">
+                            <SolidColor colorValue="FF241259" name="Color" id="0:407"/>
+                        </Stroke>
+                    </Shape>
+                </Node>
+                <Node name="left-arm" id="0:408">
+                    <Shape x="-38" y="0" name="circle" id="0:409">
+                        <Ellipse originX="0.5" originY="0.5" width="10" height="10" name="Path" id="0:410"/>
+                        <Fill name="Fill" id="0:411">
+                            <SolidColor colorValue="FF6D4AFF" name="Color" id="0:412"/>
+                        </Fill>
+                        <Stroke thickness="2.5" name="Stroke" id="0:413">
+                            <SolidColor colorValue="FF241259" name="Color" id="0:414"/>
+                        </Stroke>
+                    </Shape>
+                </Node>
+                <Node name="head" id="0:415">
+                    <Node name="chest-light" id="0:416">
+                        <Shape x="0" y="6" name="circle" id="0:417">
+                            <Ellipse originX="0.5" originY="0.5" width="16" height="16" name="Path" id="0:418"/>
+                            <Fill name="Fill" id="0:419">
+                                <SolidColor colorValue="FFF6C445" name="Color" id="0:420"/>
+                            </Fill>
+                            <Stroke thickness="2.5" name="Stroke" id="0:421">
+                                <SolidColor colorValue="FFA16908" name="Color" id="0:422"/>
+                            </Stroke>
+                        </Shape>
+                    </Node>
+                    <Node x="9" y="-15" name="right-eye" id="0:423">
+                        <Shape name="ellipse" id="0:424">
+                            <Ellipse originX="0.5" originY="0.5" width="8" height="6" name="Path" id="0:425"/>
+                            <Fill name="Fill" id="0:426">
+                                <SolidColor colorValue="FF5FE3D0" name="Color" id="0:427"/>
+                            </Fill>
+                        </Shape>
+                    </Node>
+                    <Node x="-9" y="-15" name="left-eye" id="0:428">
+                        <Shape name="ellipse" id="0:429">
+                            <Ellipse originX="0.5" originY="0.5" width="8" height="6" name="Path" id="0:430"/>
+                            <Fill name="Fill" id="0:431">
+                                <SolidColor colorValue="FF5FE3D0" name="Color" id="0:432"/>
+                            </Fill>
+                        </Shape>
+                    </Node>
+                    <Node name="visor" id="0:433">
+                        <Shape x="0" y="-17.0718" name="path" id="0:434">
+                            <PointsPath isClosed="true" name="Path" id="0:435">
+                                <CubicDetachedVertex x="-22" y="3.0718" outRotation="-1.00873" outDistance="8.93246" id="0:436"/>
+                                <CubicMirroredVertex x="-1.1365e-06" y="-9.0718" rotation="0" distance="8.93246" id="0:437"/>
+                                <CubicDetachedVertex x="22" y="3.0718" inRotation="-2.13287" inDistance="8.93246" id="0:438"/>
+                                <CubicDetachedVertex x="16" y="9.0718" outRotation="-2.04668" outDistance="6.73863" id="0:439"/>
+                                <CubicMirroredVertex x="0" y="-0.681992" rotation="3.14159" distance="6.73863" id="0:440"/>
+                                <CubicDetachedVertex x="-16" y="9.0718" inRotation="-1.09491" inDistance="6.73863" id="0:441"/>
+                            </PointsPath>
+                            <Fill name="Fill" id="0:442">
+                                <SolidColor colorValue="FF241259" name="Color" id="0:443"/>
+                            </Fill>
+                        </Shape>
+                    </Node>
+                    <Shape x="4" y="4" name="circle" id="0:444">
+                        <Ellipse originX="0.5" originY="0.5" width="44" height="44" name="Path" id="0:445"/>
+                        <Fill name="Fill" id="0:446">
+                            <SolidColor colorValue="FFEEEAFF" name="Color" id="0:447"/>
+                        </Fill>
+                    </Shape>
+                    <Shape x="0" y="0" name="circle" id="0:448">
+                        <Ellipse originX="0.5" originY="0.5" width="64" height="64" name="Path" id="0:449"/>
+                        <Fill name="Fill" id="0:450">
+                            <SolidColor colorValue="FFFFFFFF" name="Color" id="0:451"/>
+                        </Fill>
+                        <Stroke thickness="4" name="Stroke" id="0:452">
+                            <SolidColor colorValue="FF241259" name="Color" id="0:453"/>
+                        </Stroke>
+                    </Shape>
+                </Node>
+                <Node name="right-foot" id="0:454">
+                    <Shape x="34" y="4" name="rect" id="0:455">
+                        <Rectangle originX="0.5" originY="0.5" width="16" height="36" cornerRadiusTL="7" name="Path" id="0:456"/>
+                        <Fill name="Fill" id="0:457">
+                            <SolidColor colorValue="FF6D4AFF" name="Color" id="0:458"/>
+                        </Fill>
+                        <Stroke thickness="3" name="Stroke" id="0:459">
+                            <SolidColor colorValue="FF241259" name="Color" id="0:460"/>
+                        </Stroke>
+                    </Shape>
+                </Node>
+                <Node name="left-foot" id="0:461">
+                    <Shape x="-34" y="4" name="rect" id="0:462">
+                        <Rectangle originX="0.5" originY="0.5" width="16" height="36" cornerRadiusTL="7" name="Path" id="0:463"/>
+                        <Fill name="Fill" id="0:464">
+                            <SolidColor colorValue="FF6D4AFF" name="Color" id="0:465"/>
+                        </Fill>
+                        <Stroke thickness="3" name="Stroke" id="0:466">
+                            <SolidColor colorValue="FF241259" name="Color" id="0:467"/>
+                        </Stroke>
+                    </Shape>
+                </Node>
+            </Node>
+            <Node opacity="0.12" name="ground-shadow" id="0:468">
+                <Shape x="4" y="6" name="ellipse" id="0:469">
+                    <Ellipse originX="0.5" originY="0.5" width="80" height="80" name="Path" id="0:470"/>
+                    <Fill name="Fill" id="0:471">
+                        <SolidColor colorValue="FF241259" name="Color" id="0:472"/>
+                    </Fill>
+                </Shape>
+            </Node>
+        </Node>
+    </Artboard>
+</Rive>

@@ -1,0 +1,19 @@
+<Rive version="1" kind="fragment">
+    <ComponentAsset artboardId="0:13" name="ByteTopDown" id="5:1"/>
+    <!-- Preview background is separate from the transparent game artboard. -->
+    <Artboard x="240" width="480" height="480" name="MotionPreview" id="5:10" styleId="5:11" defaultStateMachineId="5:12" viewModelId="4:1" viewModelInstanceId="4:2">
+        <LayoutComponentStyle name="Preview Style" id="5:11"/>
+        <Fill name="Preview Background"><SolidColor colorValue="FFEEEBF8" name="Lavender"/></Fill>
+        <NestedArtboard artboardId="0:13" x="80" y="80" scaleX="2" scaleY="2" name="Byte">
+            <NestedStateMachine animationId="3:1" name="ByteState"/>
+        </NestedArtboard>
+        <StateMachine name="PreviewState" id="5:12">
+            <StateMachineLayer name="Data context" id="5:13">
+                <AnyState x="0" y="-120"/><ExitState x="220" y="-120"/>
+                <EntryState x="-220" y="0"><StateTransition stateToId="5:15"/></EntryState>
+                <AnimationState x="0" y="0" animationId="5:14" id="5:15"/>
+            </StateMachineLayer>
+        </StateMachine>
+        <LinearAnimation name="preview-ready" id="5:14" duration="1"/>
+    </Artboard>
+</Rive>

@@ -1,0 +1,12 @@
+<?xml version='1.0' encoding='utf-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="-105 -185 210 210">
+ <title>CustomerOwl sad</title><g id="shadow"><ellipse cy="5" rx="39" ry="8" fill="#241259" opacity=".12" /></g>
+ <g id="actor-root" stroke="#241259" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round">
+  <g id="left-foot"><path d="M-15-14v10m0-3-9 7m9-7 9 7" fill="none" stroke="#bd8427" stroke-width="5" /></g><g id="right-foot"><path d="M15-14v10m0-3-9 7m9-7 9 7" fill="none" stroke="#bd8427" stroke-width="5" /></g><ellipse cy="-51" rx="37" ry="45" fill="#8a6ac4" /><ellipse cy="-46" rx="23" ry="31" fill="#e8dcff" stroke="none" />
+  <g id="left-arm" transform="translate(-30 -77)"><ellipse cx="-5" cy="24" rx="13" ry="31" transform="rotate(15 -5 24)" fill="#6a4e9d" /></g><g id="right-arm" transform="translate(30 -77)"><ellipse cx="5" cy="24" rx="13" ry="31" transform="rotate(-15 5 24)" fill="#6a4e9d" /></g>
+  <g id="head" transform="translate(0 -117)"><path d="M-33-5L-31-45-11-30Q0-36 11-30L31-45 33-5Q40 32 0 32Q-40 32-33-5z" fill="#8a6ac4" /><circle cx="-16" cy="-1" r="18" fill="#e8dcff" stroke="none" /><circle cx="16" cy="-1" r="18" fill="#e8dcff" stroke="none" />
+   <g id="left-eye" transform="translate(-16 -3) scale(1 0.7)"><ellipse rx="5" ry="8" fill="#241259" stroke="none" /></g><g id="right-eye" transform="translate(16 -3) scale(1 0.7)"><ellipse rx="5" ry="8" fill="#241259" stroke="none" /></g><g id="eyes-happy" fill="none" visibility="hidden"><path d="M-23 0q7-10 14 0M9 0q7-10 14 0" /></g>
+   <g id="mouth" visibility="hidden"><path d="M-6 14L0 25 6 14z" fill="#f6c445" /></g><g id="mouth-sad" visibility="visible"><path d="M-6 18L0 25 6 18z" fill="#f6c445" /></g>
+  </g>
+ </g>
+</svg>

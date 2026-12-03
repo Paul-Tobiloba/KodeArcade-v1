@@ -1,0 +1,4 @@
+<?xml version='1.0' encoding='utf-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" width="160" height="160" viewBox="-80 -80 160 160"><title>PartsBinWing</title><g id="PartsBin" stroke="#241259" stroke-width="3" stroke-linejoin="round"><g id="prop-root"><path d="M-49-33H49L40 35H-40z" fill="#6d4aff" /><path d="M-39-20H39L34-3H-34z" fill="#d6ccfa" /><rect x="-20" y="9" width="40" height="15" rx="4" fill="#fff4df" /></g></g>
+  <g transform="translate(0 -31) scale(.42)"><g id="bin-Wing" stroke="#241259" stroke-width="3" stroke-linejoin="round"><g id="bin-prop-root"><path d="M-47 20L-45-3 33-29 48-8 3 4-5 18z" fill="#d6ccfa" /><path d="M-30 4L29-16" stroke="#6d4aff" /></g></g>
+  </g></svg>

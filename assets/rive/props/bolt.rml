@@ -1,0 +1,37 @@
+<Rive version="1" kind="fragment">
+    <Artboard width="160" height="160" name="Bolt" id="0:13" defaultStateMachineId="600:2" styleId="600:1" viewModelId="900:1" viewModelInstanceId="900:2">
+        <LayoutComponentStyle name="Prop style" id="600:1"/><ScriptedDrawable scriptAssetId="800:1" name="Performance" id="0:24"/>
+        <StateMachine name="BoltState" id="600:2"><StateMachineLayer name="Performance clock" id="0:25"><AnyState x="0" y="-100" id="0:26"/><ExitState x="200" y="-100" id="0:27"/><EntryState x="-200" y="0" id="0:28"><StateTransition stateToId="600:3" id="0:29"/></EntryState><AnimationState x="0" y="0" animationId="600:4" id="600:3"/></StateMachineLayer></StateMachine><LinearAnimation duration="1" name="rest" id="600:4"/>
+        <Node x="80" y="80" name="ViewBox" id="0:30">
+            <Node name="Bolt" id="0:31">
+                <Node name="prop-root" id="0:32">
+                    <Shape x="1" y="1" name="path" id="0:33">
+                        <PointsPath isClosed="true" name="Path" id="0:34">
+                            <StraightVertex x="4" y="-22" id="0:35"/>
+                            <StraightVertex x="-16" y="2" id="0:36"/>
+                            <StraightVertex x="-3" y="2" id="0:37"/>
+                            <StraightVertex x="-7" y="22" id="0:38"/>
+                            <StraightVertex x="16" y="-6" id="0:39"/>
+                            <StraightVertex x="3" y="-6" id="0:40"/>
+                        </PointsPath>
+                        <Fill name="Fill" id="0:41">
+                            <SolidColor colorValue="FFF6C445" name="Color" id="0:42"/>
+                        </Fill>
+                        <Stroke thickness="3" join="round" name="Stroke" id="0:43">
+                            <SolidColor colorValue="FF241259" name="Color" id="0:44"/>
+                        </Stroke>
+                    </Shape>
+                    <Shape x="0" y="0" name="circle" id="0:45">
+                        <Ellipse originX="0.5" originY="0.5" width="48" height="48" name="Path" id="0:46"/>
+                        <Fill name="Fill" id="0:47">
+                            <SolidColor colorValue="FFFFF4DF" name="Color" id="0:48"/>
+                        </Fill>
+                        <Stroke thickness="3" join="round" name="Stroke" id="0:49">
+                            <SolidColor colorValue="FF241259" name="Color" id="0:50"/>
+                        </Stroke>
+                    </Shape>
+                </Node>
+            </Node>
+        </Node>
+    </Artboard>
+</Rive>

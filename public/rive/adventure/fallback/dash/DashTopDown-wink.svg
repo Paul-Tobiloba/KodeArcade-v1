@@ -1,0 +1,20 @@
+<?xml version='1.0' encoding='utf-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="-100 -130 200 200">
+  <title>DashTopDown wink</title>
+  <g id="shadow"><ellipse cy="6" rx="39" ry="45" fill="#241259" opacity=".12" /></g>
+  <g id="actor-root" stroke="#241259" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round">
+    <g id="tail"><circle cy="42" r="13" fill="#fff4df" /></g>
+    <g id="left-foot"><ellipse cx="-31" cy="25" rx="10" ry="18" fill="#f4dfbd" /></g><g id="right-foot"><ellipse cx="31" cy="25" rx="10" ry="18" fill="#f4dfbd" /></g>
+    <ellipse cy="12" rx="31" ry="38" fill="#f4dfbd" />
+    <g id="left-arm" transform="translate(-29 0)"><ellipse cy="6" rx="9" ry="16" fill="#fff4df" /></g><g id="right-arm" transform="translate(29 0)"><ellipse cy="6" rx="9" ry="16" fill="#fff4df" /></g>
+    <path d="M-30-14q30 15 60 0v12q-30 15-60 0z" fill="#0f9f8f" />
+    <g id="head" transform="translate(0 -24)">
+      <ellipse cx="-16" cy="-42" rx="11" ry="36" transform="rotate(-12 -16 -42)" fill="#fff4df" /><ellipse cx="16" cy="-42" rx="11" ry="36" transform="rotate(12 16 -42)" fill="#fff4df" />
+      <ellipse cx="-16" cy="-44" rx="4" ry="24" transform="rotate(-12 -16 -44)" fill="#f0afbd" stroke="none" /><ellipse cx="16" cy="-44" rx="4" ry="24" transform="rotate(12 16 -44)" fill="#f0afbd" stroke="none" />
+      <ellipse rx="35" ry="28" fill="#fff4df" />
+      <g id="left-eye" transform="translate(-12 -13)"><ellipse rx="3" ry="4" fill="#241259" stroke="none" /></g><g id="right-eye" transform="translate(12 -13) scale(1 0.08)"><ellipse rx="3" ry="4" fill="#241259" stroke="none" /></g>
+      <g id="eyes-happy" fill="none" visibility="hidden"><path d="M-17-12q5-7 10 0M7-12q5-7 10 0" stroke-width="2.5" /></g>
+      <ellipse cy="-23" rx="4" ry="2.5" fill="#e8839c" stroke="none" />
+    </g>
+  </g>
+</svg>

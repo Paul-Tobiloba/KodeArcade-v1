@@ -1,0 +1,22 @@
+<?xml version='1.0' encoding='utf-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="-110 -195 220 225">
+  <title>PipFront normal</title>
+  <g id="shadow"><ellipse cy="7" rx="40" ry="8" fill="#241259" opacity=".12" /></g>
+  <g id="actor-root" stroke="#241259" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round">
+    <g id="tail" transform="translate(0 -36)"><path d="M-18 0L-8 49 0 32 8 49 20 0z" fill="#0f9f8f" /><path d="M-8 14L0 40 8 14" fill="#5fe3d0" /></g>
+    <ellipse cy="-61" rx="35" ry="47" fill="#0f9f8f" /><ellipse cy="-55" rx="22" ry="31" fill="#5fe3d0" stroke="none" />
+    <g id="left-arm" transform="translate(-30 -83)"><path d="M0 0Q-28 18-12 55Q5 45 9 18z" fill="#08796e" /><path d="M-10 28l6 16" fill="none" stroke="#5fe3d0" stroke-width="3" /></g>
+    <g id="right-arm" transform="translate(30 -83)"><path d="M0 0Q28 18 12 55Q-5 45-9 18z" fill="#08796e" /><path d="M10 28l-6 16" fill="none" stroke="#5fe3d0" stroke-width="3" /></g>
+    <g id="head" transform="translate(0 -123)">
+      <path d="M-10-27L-4-48 6-36 17-45 19-23" fill="#f26b5e" />
+      <circle r="35" fill="#f26b5e" />
+      <ellipse cx="-14" cy="-1" rx="12" ry="15" fill="#fff4df" stroke="none" /><ellipse cx="14" cy="-1" rx="12" ry="15" fill="#fff4df" stroke="none" />
+      <g id="left-eye" transform="translate(-14 -3)"><ellipse rx="4" ry="7" fill="#241259" stroke="none" /></g><g id="right-eye" transform="translate(14 -3)"><ellipse rx="4" ry="7" fill="#241259" stroke="none" /></g>
+      <g id="eyes-happy" fill="none" visibility="hidden"><path d="M-20 0q6-9 12 0M8 0q6-9 12 0" /></g>
+      <g id="mouth"><path d="M-10 9Q0-1 10 9L0 29z" fill="#f6c445" /></g>
+      <g id="mouth-sad" visibility="hidden"><path d="M-10 14Q0 4 10 14L0 25z" fill="#f6c445" /></g>
+    </g>
+    <g id="left-foot"><path d="M-15-18v14m0-3-9 7m9-7 1 8m-1-8 9 5" fill="none" stroke="#a16908" stroke-width="5" /></g>
+    <g id="right-foot"><path d="M15-18v14m0-3-9 7m9-7 1 8m-1-8 9 5" fill="none" stroke="#a16908" stroke-width="5" /></g>
+  </g>
+</svg>

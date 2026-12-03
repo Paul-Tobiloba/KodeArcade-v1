@@ -1,0 +1,18 @@
+<Rive version="1" kind="fragment">
+    <ViewModel name="ByteController" id="4:1" defaultInstanceId="4:2">
+        <ViewModelPropertyBoolean name="isMoving" id="4:10"/>
+        <ViewModelPropertyBoolean name="reducedMotion" id="4:11"/>
+        <ViewModelPropertyTrigger name="collect" id="4:12"/>
+        <ViewModelPropertyTrigger name="bump" id="4:13"/>
+        <ViewModelPropertyTrigger name="cheer" id="4:14"/>
+        <ViewModelPropertyTrigger name="reset" id="4:15"/>
+        <ViewModelInstance name="Default" id="4:2" exports="true">
+            <ViewModelInstanceBoolean viewModelPropertyId="4:10" propertyValue="false"/>
+            <ViewModelInstanceBoolean viewModelPropertyId="4:11" propertyValue="false"/>
+            <ViewModelInstanceTrigger viewModelPropertyId="4:12"/>
+            <ViewModelInstanceTrigger viewModelPropertyId="4:13"/>
+            <ViewModelInstanceTrigger viewModelPropertyId="4:14"/>
+            <ViewModelInstanceTrigger viewModelPropertyId="4:15"/>
+        </ViewModelInstance>
+    </ViewModel>
+</Rive>

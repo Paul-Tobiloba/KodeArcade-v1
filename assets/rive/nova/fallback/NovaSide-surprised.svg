@@ -1,0 +1,17 @@
+<?xml version='1.0' encoding='utf-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" width="320" height="256" viewBox="-145 -205 290 230">
+  <title>NovaSide surprised</title>
+  <g id="shadow"><ellipse cy="5" rx="66" ry="9" fill="#241259" opacity=".12" /></g>
+  <g id="actor-root" stroke="#241259" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round">
+    <g id="tail" transform="translate(-21 -20)"><path d="M0 0C-90 9-120-111-69-139C-35-157-10-124-23-98C-33-78-60-79-61-99C-62-110-47-115-41-105C-46-127-82-114-75-82C-68-49-28-40 0 0z" fill="#b66137" /><path d="M-34-39C-82-69-86-111-57-126" fill="none" stroke="#da9256" stroke-width="8" /></g>
+    <g id="left-foot"><ellipse cx="-17" cy="-5" rx="19" ry="8" fill="#b66137" /></g><ellipse cy="-47" rx="31" ry="39" fill="#b66137" /><ellipse cx="13" cy="-43" rx="17" ry="26" fill="#f5d5a6" stroke="none" />
+    <g id="left-arm" transform="translate(11 -66)"><ellipse cy="18" rx="9" ry="23" fill="#954c31" /></g>
+    <g id="head" transform="translate(14 -111)"><ellipse cx="-14" cy="-31" rx="12" ry="23" fill="#b66137" /><ellipse cx="-14" cy="-33" rx="5" ry="12" fill="#f5b09b" stroke="none" />
+      <path d="M-31-8Q-28-35 1-33Q27-33 33-9L47 5 29 25 1 29-27 15z" fill="#b66137" /><ellipse cx="19" cy="13" rx="25" ry="15" fill="#f5d5a6" stroke="none" />
+      <g id="left-eye" transform="translate(13 -7) scale(1.1 1.35)"><ellipse rx="4" ry="6" fill="#241259" stroke="none" /></g><g id="eyes-happy" fill="none" visibility="hidden"><path d="M6-4q7-9 14 0" /></g>
+      <ellipse cx="42" cy="6" rx="5" ry="3" fill="#794528" stroke="none" /><g id="mouth"><path d="M18 21q9 4 18-1" fill="none" stroke-width="2.5" /></g><g id="mouth-sad" visibility="hidden"><path d="M18 22q9-5 18-1" fill="none" stroke-width="2.5" /></g>
+    </g>
+    <path d="M-21-81L25-27" fill="none" stroke="#0f9f8f" stroke-width="7" /><rect x="7" y="-44" width="27" height="28" rx="6" fill="#0f9f8f" /><path d="M10-36h21v7H10z" fill="#5fe3d0" stroke-width="2" />
+    <g id="right-foot"><ellipse cx="15" cy="-5" rx="20" ry="8" fill="#b66137" /></g><g id="right-arm" transform="translate(18 -66)"><ellipse cy="18" rx="10" ry="24" fill="#b66137" /></g>
+  </g>
+</svg>

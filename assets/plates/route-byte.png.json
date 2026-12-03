@@ -1,0 +1,14 @@
+{
+  "prompt": "Use the provided crop as the approved visual reference and recreate it as a clean production asset at the target aspect ratio. This is a designed illustration plate. Output the same drawing, same style, same line weight and shading. Preserve silhouette, composition, perspective, palette (#f6f6f8, #271558, #4f5c74), lighting, material, and texture exactly. Remove every piece of UI text, label, caption, button, and interface chrome that is not part of the artwork itself. Remove interface borders, card corners, and layout backgrounds; retain only shadows that belong to the referenced object itself. Do not add objects, change the concept, or restyle. Preserve the reference's placement, scale, and clear margins exactly; do not enlarge the subject to fill the frame. Remove the page ground and interior gaps to genuine transparent alpha. Keep white paint and other solid foreground colors opaque, preserve fine edges, and retain partial alpha only for genuinely translucent material or soft shadows in the reference. No chroma background, baked-in checkerboard, or matte. Output a transparent PNG cutout. Region: Small full-body purple robot Byte with cyan eyes and antenna at current route stop, isolated with native transparent alpha.\n\nUse case: background-extraction. Asset: clean full-body game mascot sprite at 1024x1024 pixels with real transparent alpha. The small crop is an identity and pose reference: recreate Byte at crisp production quality with the same compact friendly toy robot silhouette, rounded rectangular glossy lavender/violet head, dark navy-black inset faceplate, two bright rounded vertical cyan eyes, purple ear joints, a single short purple ball-tipped antenna, small lavender torso, purple mechanical arms, two short segmented legs and rounded feet. Give him a tiny teal/violet/yellow K-shaped chest emblem. Three-quarter front view facing slightly toward the viewer's right, cheerful neutral standing pose, both arms lightly extended down/out. Full body from antenna tip to soles must be visible with about 5% transparent margin on each edge. Reconstruct the feet hidden by the route marker in the source; exclude that marker and its rectangular mask. Remove the yellow excitement rays entirely. No scenery, road, water, plants, labels, podium, circle, ground plane, drop shadow, other objects, or checkerboard. Soft sunny dimensional 3D casual-game lighting from upper left, polished toy metal with gentle lavender highlights. Preserve opaque pale highlights and cyan eyes. Transparent gaps between arms, torso and legs; no matte fringe.",
+  "source": "built-in image_gen",
+  "region": "route-byte",
+  "reference": ".impeccable/build/adventure-asset-production/route-byte-reference.png",
+  "spec": ".impeccable/build/spec.json",
+  "transparent_background": true,
+  "native_output": true,
+  "dimensions": {
+    "width": 1254,
+    "height": 1254
+  },
+  "densityRequirement": "Exceeds 1.5x region size."
+}

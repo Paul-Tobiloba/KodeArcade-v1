@@ -1,0 +1,4 @@
+<?xml version='1.0' encoding='utf-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" width="160" height="160" viewBox="-80 -80 160 160"><title>PartsBinGear</title><g id="PartsBin" stroke="#241259" stroke-width="3" stroke-linejoin="round"><g id="prop-root"><path d="M-49-33H49L40 35H-40z" fill="#6d4aff" /><path d="M-39-20H39L34-3H-34z" fill="#d6ccfa" /><rect x="-20" y="9" width="40" height="15" rx="4" fill="#fff4df" /></g></g>
+  <g transform="translate(0 -31) scale(.42)"><g id="bin-Gear" stroke="#241259" stroke-width="3" stroke-linejoin="round"><g id="bin-prop-root"><g id="bin-rotor"><path d="M-9-38H9L12-28 22-23 31-27 40-12 31-4 31 7 40 15 31 29 20 25 10 31 7 41H-10L-13 31-23 25-34 29-42 14-33 6-33-5-42-13-33-28-22-24-12-29z" fill="#9aa4b8" /><circle r="16" fill="#eeebf8" /></g></g></g>
+  </g></svg>

@@ -131,6 +131,8 @@ export type FactoryLevel = Omit<Level, 'start' | 'things' | 'water' | 'bridges' 
   requires?: Command[];
   /** Extra words that stand for themselves in code, like big and small. */
   words?: string[];
+  /** Code Explorers: the names of the blocks learners make, picked from a menu instead of typed. */
+  machines?: string[];
 };
 export type Toy = { parts: Part[]; color: Paint | null };
 export type FactoryEvent =

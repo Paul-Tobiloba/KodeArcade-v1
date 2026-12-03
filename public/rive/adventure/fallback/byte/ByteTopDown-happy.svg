@@ -1,0 +1,26 @@
+<?xml version='1.0' encoding='utf-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="-80 -80 160 160">
+  <title>ByteTopDown happy</title>
+  <desc>Adapted from the supplied KodeArcade Byte model sheet. Faces up. Ground center is 0 0. Each moving part is a separate named group.</desc>
+  <g id="ground-shadow" opacity="0.12">
+    <ellipse cx="4" cy="6" rx="40" ry="40" fill="#241259" />
+  </g>
+  <g id="actor-root">
+    <g id="left-foot"><rect x="-42" y="-14" width="16" height="36" rx="7" fill="#6d4aff" stroke="#241259" stroke-width="3" /></g>
+    <g id="right-foot"><rect x="26" y="-14" width="16" height="36" rx="7" fill="#6d4aff" stroke="#241259" stroke-width="3" /></g>
+    <g id="head">
+      <circle r="32" fill="#ffffff" stroke="#241259" stroke-width="4" />
+      <circle cx="4" cy="4" r="22" fill="#eeeaff" />
+      <g id="visor"><path d="M-22 -14a26 26 0 0144 0l-6 6a18 18 0 00-32 0z" fill="#241259" /></g>
+      <g id="left-eye" transform="translate(-9 -15) scale(1 0.45)"><ellipse rx="4" ry="3" fill="#5fe3d0" /></g>
+      <g id="right-eye" transform="translate(9 -15) scale(1 0.45)"><ellipse rx="4" ry="3" fill="#5fe3d0" /></g>
+      <g id="chest-light"><circle cy="6" r="8" fill="#f6c445" stroke="#a16908" stroke-width="2.5" /></g>
+    </g>
+    <g id="left-arm"><circle cx="-38" r="5" fill="#6d4aff" stroke="#241259" stroke-width="2.5" /></g>
+    <g id="right-arm"><circle cx="38" r="5" fill="#6d4aff" stroke="#241259" stroke-width="2.5" /></g>
+    <g id="antenna">
+      <path d="M0 -32v-10" stroke="#241259" stroke-width="4" stroke-linecap="round" />
+      <g id="antenna-light"><circle cy="-46" r="6.5" fill="#f26b5e" stroke="#241259" stroke-width="3" /></g>
+    </g>
+  </g>
+</svg>
