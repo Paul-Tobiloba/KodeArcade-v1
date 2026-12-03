@@ -205,3 +205,23 @@ describe('Code Explorers: Robot City Blocks', () => {
     });
   }
 });
+
+import { loopingJungleBlocks } from './levels/loopingJungleBlocks';
+describe('Code Explorers: Looping Jungle (blocks)', () => {
+  it('has 8 stops ending in a challenge, adding commands and never taking one away', () => {
+    expect(loopingJungleBlocks.map(l => l.stop)).toEqual([1, 2, 3, 4, 5, 6, 7, 8]);
+    expect(loopingJungleBlocks[7].kind).toBe('skill');
+    for (let i = 1; i < loopingJungleBlocks.length; i++) for (const c of loopingJungleBlocks[i - 1].commands) expect(loopingJungleBlocks[i].commands).toContain(c);
+  });
+  for (const l of loopingJungleBlocks) {
+    it(`${l.id} ${l.title}: the solution wins with 5 stars and survives friendly blocks`, () => {
+      const r = runSide(l, l.solution);
+      expect(r.message).toBe('Gigi reached the golden leaf!');
+      expect(r.stars).toBe(5);
+      const state = toBlocks(l.solution, [], l.commands, [], new Map(), true);
+      expect(JSON.stringify(state)).not.toContain('adv_for');
+      expect(toText(state).code.trim()).toBe(l.solution.trim());
+      expect(runSide(l, l.starter).status).not.toBe('win');
+    });
+  }
+});

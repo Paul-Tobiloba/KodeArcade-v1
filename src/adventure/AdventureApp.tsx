@@ -13,6 +13,7 @@ import { loopingJungleJr } from './levels/loopingJungleJr';
 import { bugWorkshop } from './levels/bugWorkshop';
 import { bananaGrove } from './levels/bananaGrove';
 import { robotCityBlocks } from './levels/robotCityBlocks';
+import { loopingJungleBlocks } from './levels/loopingJungleBlocks';
 import { littleRobotCity } from './levels/littleRobotCity';
 import { treasureGrove } from './levels/treasureGrove';
 import { functionFactory } from './levels/functionFactory';
@@ -65,6 +66,7 @@ const PLAY: PlayWorld[] = [
   { id: 'bug-workshop', track: 'little', n: 4, name: 'Bug Workshop', blurb: 'Help Fix the Fox find and fix the mistakes in each plan.', hero: 'fix', levels: bugWorkshop, P: PBW, signs: FSIGNS, art: next => <JungleMapArt factory full={road(PBW)} done={road(PBW.slice(0, next + 1))} /> },
   { id: 'banana-grove', track: 'little', n: 5, name: 'Banana Grove', blurb: 'Help Milo the Monkey choose: grab the yellow bananas, leave the green ones.', hero: 'milo', levels: bananaGrove, P: PBG, signs: BSIGNS, art: next => <JungleMapArt sunset full={road(PBG)} done={road(PBG.slice(0, next + 1))} /> },
   { id: 'robot-city-blocks', track: 'explorers', n: 1, name: 'Robot City Blocks', blurb: 'Snap blocks together to steer Byte to the bolts and the charging tower.', hero: 'byte', levels: robotCityBlocks, P: PL, signs: SIGNS, art: next => <IslandArt next={next} pts={PL} /> },
+  { id: 'looping-jungle-blocks', track: 'explorers', n: 2, name: 'Looping Jungle', blurb: 'Snap repeat blocks together to help Gigi the Gecko through the jungle.', hero: 'gigi', levels: loopingJungleBlocks, P: PJJ, signs: JSIGNS, art: next => <JungleMapArt full={road(PJJ)} done={road(PJJ.slice(0, next + 1))} /> },
   { id: 'robot-city', track: 'creators', n: 1, name: 'Robot City', blurb: 'Guide Byte across the island to the charging tower.', hero: 'byte', levels: robotCity, P, signs: SIGNS, art: next => <IslandArt next={next} /> },
   { id: 'looping-jungle', track: 'creators', n: 2, name: 'Looping Jungle', blurb: 'Help Gigi the Gecko loop through the jungle to the golden leaf at the Sun Temple.', hero: 'gigi', levels: loopingJungle, P: PJ, signs: JSIGNS, art: next => <JungleMapArt full={road(PJ)} done={road(PJ.slice(0, next + 1))} /> },
   { id: 'decision-jungle', track: 'creators', n: 3, name: 'Decision Jungle', blurb: 'Help Milo the Monkey run his smoothie stand: decide what each customer gets.', hero: 'milo', levels: decisionJungle, P: PD, signs: DSIGNS, art: next => <JungleMapArt sunset full={road(PD)} done={road(PD.slice(0, next + 1))} /> },
@@ -92,7 +94,7 @@ const WORLDS: { track: TrackId; name: string; idea: string; open: boolean; sky: 
   { track: 'little', name: 'Bug Workshop', idea: 'find and fix', open: true, sky: '#c9d3f2', ground: '#7b86b8', front: '#4f5a8e', sun: '#f26b5e' },
   { track: 'little', name: 'Banana Grove', idea: 'simple choices', open: true, sky: '#fff0b0', ground: '#d9c441', front: '#9b8a1c', sun: '#fff' },
   { track: 'explorers', name: 'Robot City Blocks', idea: 'move · turn blocks', open: true, sky: '#2a1f78', ground: '#9de3cc', front: '#4cc79f', sun: '#f6c445' },
-  { track: 'explorers', name: 'Looping Jungle', idea: 'repeat blocks', open: false, sky: '#bfe8a6', ground: '#4f9e4a', front: '#2d6e34', sun: '#ffe28c' },
+  { track: 'explorers', name: 'Looping Jungle', idea: 'repeat blocks', open: true, sky: '#bfe8a6', ground: '#4f9e4a', front: '#2d6e34', sun: '#ffe28c' },
   { track: 'explorers', name: 'Byte\'s Fix-it Shop', idea: 'if · else blocks', open: false, sky: '#f9b68a', ground: '#e57a4f', front: '#b8502c', sun: '#fff3c4' },
   { track: 'explorers', name: 'Function Factory', idea: 'make a block', open: false, sky: '#c9d3f2', ground: '#7b86b8', front: '#4f5a8e', sun: '#f26b5e' },
   { track: 'creators', name: 'Robot City', idea: 'step · turn · turnTo · distanceTo', open: true, sky: '#2a1f78', ground: '#9de3cc', front: '#4cc79f', sun: '#f6c445' },
@@ -182,7 +184,7 @@ export default function AdventureApp() {
         onExit: () => goWorld(world), onNext: () => levels[index + 1] ? go(levels[index + 1].id) : goWorld(world),
       };
       if (!('view' in level)) return <LevelScreen key={level.id} level={level} explorer={world.track === 'explorers'} {...shared} />;
-      if (level.view === 'side') return <JungleLevelScreen key={level.id} level={level} {...shared} />;
+      if (level.view === 'side') return <JungleLevelScreen key={level.id} level={level} explorer={world.track === 'explorers'} {...shared} />;
       if (level.view === 'grove') return <GroveLevelScreen key={level.id} level={level} {...shared} />;
       if (level.view === 'arcade') return <ArcadeLevelScreen key={level.id} level={level} {...shared} />;
       if (level.view === 'tiles') return <KidLevelScreen key={level.id} engine={level.theme === 'jungle' ? jungleTileEngine : tileEngine} level={level} {...shared} />;

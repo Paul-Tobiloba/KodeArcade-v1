@@ -8,7 +8,7 @@ import SideStage, { type GigiPose, type SideScene } from './SideStage';
 import { runSide } from './sideRunner';
 import type { RunResult, SideEvent, SideLevel, SideResult } from './types';
 
-type Props = { level: SideLevel; levels: { id: string }[]; worldName: string; code: string; soundOn: boolean; onCode: (code: string) => void; onResult: (code: string, result: Pick<RunResult, 'status' | 'stars'>) => void; onHint: () => void; onExit: () => void; onNext: () => void };
+type Props = { level: SideLevel; levels: { id: string }[]; worldName: string; code: string; soundOn: boolean; onCode: (code: string) => void; onResult: (code: string, result: Pick<RunResult, 'status' | 'stars'>) => void; onHint: () => void; onExit: () => void; onNext: () => void; explorer?: boolean };
 
 const WALK_SPEED = 3.2; // columns per second at 1x
 const DURATION = { jump: .65, climb: .8, pick: .5, drop: .5, plank: .55 } as const;
@@ -27,7 +27,8 @@ function apply(scene: SideScene, e: SideEvent, level: SideLevel): SideScene {
 }
 const heightAt = (scene: SideScene, level: SideLevel, c: number) => level.cols[c]?.h || scene.planks.get(c) || 0;
 
-export default function JungleLevelScreen({ level, levels, worldName, code, soundOn, onCode, onResult, onHint, onExit, onNext }: Props) {
+export default function JungleLevelScreen({ level, levels, worldName, code, soundOn, onCode, onResult, onHint, onExit, onNext, explorer = false }: Props) {
+  const unit = explorer ? 'block' : 'line';
   const [pose, setPose] = useState<GigiPose>(startPose(level));
   const [scene, setScene] = useState<SideScene>(freshScene(level));
   const [line, setLine] = useState<number | null>(null);
@@ -122,13 +123,13 @@ export default function JungleLevelScreen({ level, levels, worldName, code, soun
             <GigiFace className="adv-win-gigi" />
             <RewardStars value={result.stars} reduced={reducedMotion()} />
             <h2>Golden leaf found!</h2>
-            <p>Solved in {result.statements} line{result.statements === 1 ? '' : 's'}. {result.stars === 5 ? 'A perfect route!' : `Can you do it in ${level.target}?`}</p>
+            <p>Solved in {result.statements} {unit}{result.statements === 1 ? '' : 's'}. {result.stars === 5 ? 'A perfect route!' : `Can you do it in ${level.target}?`}</p>
             <div className="adv-win-actions"><button className="adv-secondary" onClick={reset}>Try again</button>{index < levels.length - 1 ? <button className="adv-primary" onClick={onNext}>Next level</button> : <button className="adv-primary" onClick={onExit}>Back to map</button>}</div>
           </div>
         </div>}
       </section>
       <CodePanel level={level} hero="gigi" names={[]} code={code} onCode={onCode} playing={playing} failed={failed} won={won} message={result ? result.message : null} line={line} sayRef={sayRef}
-        onRun={play} onReset={reset} onHint={onHint} onEdited={() => { if (result) { setResult(null); setLine(null); } }} />
+        voice={explorer ? 'auto' : 'tap'} blocksOnly={explorer} onRun={play} onReset={reset} onHint={onHint} onEdited={() => { if (result) { setResult(null); setLine(null); } }} />
     </main>
   </div>;
 }

@@ -237,7 +237,7 @@
 .adv-mode button[aria-pressed='true'] { background: #241259; border-color: #241259; color: #fff; }
 .adv-mode button:disabled { opacity: .5; cursor: default; }
 .adv-mode-note { flex-basis: 100%; font-size: 13px; color: #8c2a20; }
-.adv-blocks { position: relative; flex: 1; min-height: 260px; margin: 10px 14px 0; border-radius: 14px; border: 2px solid #d6def0; overflow: hidden; background: #fff; }
+.adv-blocks { position: relative; flex: 1; min-height: 260px; margin: 10px 14px 0; border-radius: 14px; border: 2px solid #d6def0; overflow: hidden; background: #fff; isolation: isolate; }
 .adv-blocks-loading { display: grid; place-items: center; color: #6b7390; font-weight: 600; }
 
 /* ---------- Gigi and the side-view jungle ---------- */

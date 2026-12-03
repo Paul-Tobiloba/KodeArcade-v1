@@ -517,6 +517,43 @@ export const GUIDES: Record<string, Guide> = {
     hint2: 'Repeat 2 times: the stair. Then `turnTo dock` and `step 25`.',
   },
 
+  /* ---------- Code Explorers · Looping Jungle (Gigi) ---------- */
+  'le-01': {
+    steps: ['Drag a `walk` block into the white space. Gigi walks up to the log.', 'Snap a `jump` block under it to hop the log.', 'Snap one more `walk` block under that, then press Run.'],
+    example: { code: 'walk 1\njump', says: 'Gigi walks one column, then hops over the log.' },
+    hint2: '`walk 1`, `jump`, `walk 1`.',
+  },
+  'le-02': {
+    steps: ['Drag a `repeat` block into the white space.', 'Put `walk 1` and `jump` inside it.', 'Set the number to how many logs there are, then Run.'],
+    example: { code: 'for i in range(3):\n    walk 1\n    jump', says: 'Walk and jump, three times over.' },
+    hint2: 'Repeat 3 times: `walk 1`, `jump`.',
+  },
+  'le-03': {
+    steps: ['Count the gaps in the river.', 'Put one `jump` block inside a repeat block.', 'Set the repeat number to the number of gaps.'],
+    hint2: 'Repeat 4 times: `jump`.',
+  },
+  'le-04': {
+    steps: ['Inside a repeat: `plank`, then `walk 1`.', 'Repeat until the bridge reaches the far bank.', 'After the repeat, walk on to the golden leaf.'],
+    example: { code: 'plank\nwalk 1', says: 'Lay a plank, then step onto it.' },
+    hint2: 'Repeat 4 times: `plank`, `walk 1`. Then `walk 2`.',
+  },
+  'le-05': {
+    steps: ['Each cliff is: `walk 1`, then `climb`.', 'Put those two blocks inside a repeat block.', 'Set it to the number of cliffs.'],
+    hint2: 'Repeat 3 times: `walk 1`, `climb`.',
+  },
+  'le-06': {
+    steps: ['Repeat `pick` 3 times to fill Gigi\'s backpack.', 'After the repeat, walk to the basket and `drop`.', 'Then walk on to the golden leaf.'],
+    hint2: 'Repeat 3 times: `pick`. Then `walk 4`, `drop`, `walk 2`.',
+  },
+  'le-07': {
+    steps: ['Look for the part of the path that repeats.', 'One part is: jump the gap, jump the log, walk 1.', 'Put those three blocks inside a repeat block.'],
+    hint2: 'Repeat 3 times: `jump`, `jump`, `walk 1`.',
+  },
+  'le-08': {
+    steps: ['First repeat: build the bridge with `plank` and `walk 1`.', 'Second repeat, under the first: `walk 1` and `jump` for each log.', 'Count the gaps and the logs to set each number.'],
+    hint2: 'Repeat 3 times: `plank`, `walk 1`. Then repeat 3 times: `walk 1`, `jump`.',
+  },
+
   /* ---------- Game Lab (Pip) ---------- */
   'gl-01': {
     steps: ['The arcade runs `on_key(key)` every time a key is pressed.', 'Inside it, check `if key == "space":`.', 'Only then add 1: `game.score += 1`.'],
