@@ -254,3 +254,37 @@ describe("Code Explorers: Byte's Fix-it Shop", () => {
     expect(runShop(fixitShop[0], 'if robot == "red":\n    add oil').message).toBe('Byte never fixed the red robot. Every robot needs a fix it! block.');
   });
 });
+
+import { functionFactoryBlocks } from './levels/functionFactoryBlocks';
+import { factoryWords, runFactory as runFactoryFriendly } from './factoryRunner';
+describe('Code Explorers: Function Factory (blocks)', () => {
+  it('has 8 stops ending in a challenge, adding commands and never taking one away', () => {
+    expect(functionFactoryBlocks.map(l => l.stop)).toEqual([1, 2, 3, 4, 5, 6, 7, 8]);
+    expect(functionFactoryBlocks[7].kind).toBe('skill');
+    for (let i = 1; i < functionFactoryBlocks.length; i++) for (const c of functionFactoryBlocks[i - 1].commands) expect(functionFactoryBlocks[i].commands).toContain(c);
+  });
+  for (const l of functionFactoryBlocks) {
+    it(`${l.id} ${l.title}: the solution wins with 5 stars and survives friendly blocks`, () => {
+      const r = runFactoryFriendly(l, l.solution, true);
+      expect(r.message).toBe('Every toy is built and packed!');
+      expect(r.stars).toBe(5);
+      const state = toBlocks(l.solution, [], l.commands, factoryWords(l), new Map(), true);
+      const json = JSON.stringify(state);
+      for (const typed of ['"adv_def"', '"adv_call"', '"adv_place"', '"adv_paint"', '"adv_for"']) expect(json).not.toContain(typed);
+      expect(toText(state).code.trim()).toBe(l.solution.trim());
+      expect(runFactoryFriendly(l, l.starter, true).status).not.toBe('win');
+      for (const m of l.machines ?? []) expect(l.solution).toContain(`def ${m}():`);
+    });
+  }
+  it('runs make-a-block stacks first, wherever they sit on the page', () => {
+    const state = toBlocks(functionFactoryBlocks[0].solution, [], functionFactoryBlocks[0].commands, factoryWords(functionFactoryBlocks[0]), new Map(), true);
+    const [make, calls] = state.blocks.blocks;
+    const moved = { blocks: { languageVersion: 0 as const, blocks: [{ ...calls, y: 0 }, { ...make, y: 500 }] } };
+    expect(toText(moved).code.trim()).toBe(functionFactoryBlocks[0].solution.trim());
+  });
+  it('talks about your block, not functions', () => {
+    const l = functionFactoryBlocks[0];
+    expect(runFactoryFriendly(l, 'place body\nplace wheel\nplace wheel\npaint red\npack', true).message).toBe('This level is about making your own block. Put the steps inside a make a block block.');
+    expect(runFactoryFriendly(l, `${l.solution.split('\ncar()')[0]}\ncar()`, true).message).toBe('2 more toys to build. Did you use your block enough times?');
+  });
+});

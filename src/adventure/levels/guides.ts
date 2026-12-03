@@ -591,6 +591,41 @@ export const GUIDES: Record<string, Guide> = {
     hint2: 'Red: `add oil`. Blue: repeat 3 times `add battery`. Else: `add gear`. Then `fix it!`.',
   },
 
+  /* ---------- Code Explorers · Function Factory (Fix) ---------- */
+  'fb-01': {
+    steps: ['Drag a `make a block called car` block into the white space.', 'Snap the car steps inside it: `place body`, `place wheel`, `place wheel`, `paint red`, `pack`.', 'Under it, on its own, put `build car` three times. Then press Run.'],
+    example: { code: 'def car():\n    place body\ncar()', says: 'The make block holds the steps. build car does them.' },
+    hint2: 'Inside the car block: body, wheel, wheel, paint red, pack. Then `build car`, `build car`, `build car`.',
+  },
+  'fb-02': {
+    steps: ['Make the car block, just like last time.', 'Drag a `repeat` block into the space and set it to 5.', 'Put `build car` inside the repeat, then Run.'],
+    hint2: 'Make the car block. Then repeat 5 times: `build car`.',
+  },
+  'fb-03': {
+    steps: ['Make a car block: body, two wheels, paint red, pack.', 'Make a plane block: body, two wings, paint blue, pack.', 'Then build car, build plane, build car, build plane.'],
+    hint2: 'Two make blocks. Then `build car`, `build plane`, `build car`, `build plane`.',
+  },
+  'fb-04': {
+    steps: ['Press Run and look at the first plane Fix packs.', 'Compare it with the plane on the order board.', 'Add the missing part inside the plane block, then Run again.'],
+    hint2: 'The plane block has only one wing. Snap one more `place wing` under the first one.',
+  },
+  'fb-05': {
+    steps: ['Make a robot block.', 'Inside: body, gear, light, wheel, wheel, paint green, pack.', 'Then repeat 4 times: `build robot`.'],
+    hint2: 'Seven steps in the robot block, then repeat 4 times: `build robot`.',
+  },
+  'fb-06': {
+    steps: ['Make a car block and a plane block.', 'Drag in a repeat block and set it to 3.', 'Put `build car` and `build plane` inside it.'],
+    hint2: 'Repeat 3 times: `build car`, `build plane`.',
+  },
+  'fb-07': {
+    steps: ['Make a car block and a plane block.', 'First repeat: 3 times `build car`.', 'Second repeat, under the first: 4 times `build plane`.'],
+    hint2: 'Repeat 3 times: `build car`. Then repeat 4 times: `build plane`.',
+  },
+  'fb-08': {
+    steps: ['Make three blocks: robot, car and plane.', 'Repeat 2 times: `build robot`.', 'Then repeat 2 times: `build car`, `build plane`.'],
+    hint2: 'Robot: body, gear, light, two wheels, paint green, pack. Then the two repeats.',
+  },
+
   /* ---------- Game Lab (Pip) ---------- */
   'gl-01': {
     steps: ['The arcade runs `on_key(key)` every time a key is pressed.', 'Inside it, check `if key == "space":`.', 'Only then add 1: `game.score += 1`.'],
