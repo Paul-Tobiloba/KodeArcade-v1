@@ -79,7 +79,9 @@ type Props = {
   blocksOnly?: boolean;
 };
 /** Typed code in the words the friendly blocks use, for hints and examples. */
-const friendlyText = (code: string) => code.replace(/for i in range\((.+?)\):/g, 'repeat $1 times:');
+const friendlyText = (code: string) => code.replace(/for i in range\((.+?)\):/g, 'repeat $1 times:')
+  .replace(/^(\s*)if robot == "(.+?)":/gm, '$1if robot is $2:').replace(/^(\s*)elif robot == "(.+?)":/gm, '$1else if robot is $2:')
+  .replace(/^(\s*)serve$/gm, '$1fix it!');
 
 export default function CodePanel({ level, hero, names, facts = [], known, code, onCode, playing, failed, won, message, line, sayRef, onRun, onReset, onHint, onEdited, voice = 'tap', blocksOnly = false }: Props) {
   const [tip, setTip] = useState<Command | null>(null);

@@ -1,44 +1,86 @@
-// Runs a program at Milo's smoothie stand (Decision Jungle). The code runs once for each
+// Runs a program at Milo's smoothie stand (Decision Jungle) or Byte's Fix-it Shop (Code Explorers). The code runs once for each
 // customer, with `customer` (the animal, as text) and `size` (1 to 3) to check. Each run
 // must `serve` exactly once, and the smoothie must match the chalkboard. Pure and deterministic.
 import { CodeError, parse, statementCount, type Expr, type Stmt } from './language';
 import { starsFor } from './runner';
-import type { Fruit, StandEvent, StandLevel, StandResult } from './types';
+import type { Command, Fruit, RobotColor, ShopLevel, StandEvent, StandLevel, StandResult, Tool } from './types';
 
 export const FRUITS: Fruit[] = ['banana', 'carrot', 'mango', 'berry', 'coconut'];
 export const STAND = { maxStatements: 400 } as const;
 type Value = number | string | boolean;
-const list = (fruit: Fruit[]) => {
-  if (!fruit.length) return 'a plain smoothie';
-  const counts = new Map<Fruit, number>();
-  for (const f of fruit) counts.set(f, (counts.get(f) ?? 0) + 1);
-  const parts = [...counts].map(([f, n]) => n > 1 ? `${n} ${f === 'berry' ? 'berries' : `${f}s`}` : f);
+export const TOOLS: Tool[] = ['oil', 'bolt', 'gear', 'battery', 'spring'];
+const PLURAL: Record<string, string> = { berry: 'berries', battery: 'batteries', oil: 'cans of oil' };
+const listOf = (none: string) => (items: string[]) => {
+  if (!items.length) return none;
+  const counts = new Map<string, number>();
+  for (const f of items) counts.set(f, (counts.get(f) ?? 0) + 1);
+  const parts = [...counts].map(([f, n]) => n > 1 ? `${n} ${PLURAL[f] ?? `${f}s`}` : f);
   return parts.length > 1 ? `${parts.slice(0, -1).join(', ')} and ${parts.at(-1)}` : parts[0];
 };
-const same = (a: Fruit[], b: Fruit[]) => a.length === b.length && [...a].sort().join() === [...b].sort().join();
+const same = (a: string[], b: string[]) => a.length === b.length && [...a].sort().join() === [...b].sort().join();
+
+/** What changes between Milo's stand and Byte's shop: who is in the queue and how it is said. */
+type Queue<C, I extends string> = {
+  commands: Command[]; target: number; items: I[]; facts: string[];
+  people: C[]; factsOf: (c: C) => Record<string, Value>; order: (c: C) => I[];
+  words: {
+    who: (c: C) => string; list: (items: I[]) => string; full: string; twice: (c: C) => string; never: (c: C) => string; win: string;
+    wanted: (c: C, want: I[], got: I[]) => string;
+  };
+};
 
 export function runStand(level: StandLevel, source: string): StandResult {
+  const list = listOf('a plain smoothie');
+  return runQueue<StandLevel['customers'][number], Fruit>(source, {
+    commands: level.commands, target: level.target, items: FRUITS, facts: level.facts,
+    people: level.customers, factsOf: c => ({ customer: c.animal, size: c.size }), order: level.order,
+    words: {
+      who: c => c.animal, list, full: 'the cup is full! A smoothie holds at most 8 fruit.',
+      twice: c => `Milo already served the ${c.animal}. Use serve once for each customer.`,
+      never: c => `Milo never served the ${c.animal}. Every customer needs a serve.`,
+      win: 'Every customer got the right smoothie!',
+      wanted: (c, want, got) => `The ${c.animal}${level.facts.includes('size') ? ` (size ${c.size})` : ''} wanted ${list(want)}, but got ${list(got)}.`,
+    },
+  });
+}
+
+export function runShop(level: ShopLevel, source: string): StandResult<Tool> {
+  const list = listOf('nothing');
+  return runQueue<RobotColor, Tool>(source, {
+    commands: level.commands, target: level.target, items: TOOLS, facts: ['robot'],
+    people: level.robots, factsOf: r => ({ robot: r }), order: level.order,
+    words: {
+      who: r => `${r} robot`, list, full: 'the tray is full! A robot can take at most 8 parts.',
+      twice: r => `Byte already fixed the ${r} robot. Use one fix it! block for each robot.`,
+      never: r => `Byte never fixed the ${r} robot. Every robot needs a fix it! block.`,
+      win: 'Every robot is fixed and happy!',
+      wanted: (r, want, got) => `The ${r} robot needed ${list(want)}, but got ${list(got)}.`,
+    },
+  });
+}
+
+function runQueue<C, I extends string>(source: string, q: Queue<C, I>): StandResult<I> {
   let program: Stmt[];
-  try { program = parse(source, FRUITS, level.commands, level.facts); }
+  try { program = parse(source, q.items, q.commands, q.facts); }
   catch (error) {
     if (error instanceof CodeError) return { events: [], status: 'error', message: `Line ${error.line}: ${error.message}`, line: error.line, collected: [], statements: 0, stars: 0 };
     throw error;
   }
   const statements = statementCount(program);
-  const events: StandEvent[] = [];
+  const events: StandEvent<I>[] = [];
   let executed = 0;
 
-  class Stop extends Error { constructor(public result: Pick<StandResult, 'status' | 'message' | 'line'>) { super(result.message); } }
+  class Stop extends Error { constructor(public result: Pick<StandResult<I>, 'status' | 'message' | 'line'>) { super(result.message); } }
   const fail = (message: string, line?: number): never => { throw new Stop({ status: 'fail', message, line }); };
 
-  let outcome: Pick<StandResult, 'status' | 'message' | 'line'>;
+  let outcome: Pick<StandResult<I>, 'status' | 'message' | 'line'>;
   try {
     if (!program.length) fail('Write some code first. Tap a word below to add it.');
-    level.customers.forEach((c, i) => {
+    q.people.forEach((c, i) => {
       events.push({ type: 'arrive', i });
-      const cup: Fruit[] = [];
+      const cup: I[] = [];
       let served = false;
-      const facts: Record<string, Value> = { customer: c.animal, size: c.size };
+      const facts = q.factsOf(c);
       const value = (e: Expr, vars: Record<string, Value>, line: number): Value => {
         switch (e.k) {
           case 'num': return e.v;
@@ -67,13 +109,13 @@ export function runStand(level: StandLevel, source: string): StandResult {
       const exec = (list_: Stmt[], vars: Record<string, Value>) => {
         for (const s of list_) {
           if (++executed > STAND.maxStatements) fail('Your program ran for too long. Is a loop repeating too many times?', s.line);
-          if (s.k === 'add') { cup.push(s.item as Fruit); events.push({ type: 'add', line: s.line, i, item: s.item as Fruit }); if (cup.length > 8) fail(`Line ${s.line}: the cup is full! A smoothie holds at most 8 fruit.`, s.line); }
+          if (s.k === 'add') { cup.push(s.item as I); events.push({ type: 'add', line: s.line, i, item: s.item as I }); if (cup.length > 8) fail(`Line ${s.line}: ${q.words.full}`, s.line); }
           else if (s.k === 'act' && s.act === 'serve') {
-            if (served) fail(`Line ${s.line}: Milo already served the ${c.animal}. Use serve once for each customer.`, s.line);
+            if (served) fail(`Line ${s.line}: ${q.words.twice(c)}`, s.line);
             served = true;
-            const want = level.order(c), ok = same(cup, want);
+            const want = q.order(c), ok = same(cup, want);
             events.push({ type: 'serve', line: s.line, i, ok, got: [...cup] });
-            if (!ok) fail(`The ${c.animal}${level.facts.includes('size') ? ` (size ${c.size})` : ''} wanted ${list(want)}, but got ${list(cup)}.`, s.line);
+            if (!ok) fail(q.words.wanted(c, want, cup), s.line);
           } else if (s.k === 'if') {
             let ran = false;
             for (const b of s.branches) {
@@ -90,12 +132,12 @@ export function runStand(level: StandLevel, source: string): StandResult {
         }
       };
       exec(program, facts);
-      if (!served) fail(`Milo never served the ${c.animal}. Every customer needs a serve.`);
+      if (!served) fail(q.words.never(c));
     });
-    outcome = { status: 'win', message: 'Every customer got the right smoothie!' };
+    outcome = { status: 'win', message: q.words.win };
   } catch (error) {
     if (!(error instanceof Stop)) throw error;
     outcome = error.result;
   }
-  return { ...outcome, events, collected: [], statements, stars: outcome.status === 'win' ? starsFor({ target: level.target }, statements) : 0 };
+  return { ...outcome, events, collected: [], statements, stars: outcome.status === 'win' ? starsFor({ target: q.target }, statements) : 0 };
 }

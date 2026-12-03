@@ -25,7 +25,7 @@ export function textToBlocks(code: string, names: string[], allowed: Command[], 
       case 'turn': return { type: 'adv_turn', fields: { DIR: s.dir } };
       case 'turnBy': return { type: 'adv_turn_by', fields: { AMOUNT: after(s, 'turn') } };
       case 'turnTo': return { type: 'adv_turnto', fields: { TARGET: s.target } };
-      case 'act': return { type: ACT_BLOCK[s.act] };
+      case 'act': return { type: friendly && s.act === 'serve' ? 'adv_fixit' : ACT_BLOCK[s.act] };
       case 'add': return { type: 'adv_add', fields: { ITEM: s.item } };
       case 'put': return { type: `adv_${s.verb}`, fields: { VALUE: after(s, s.verb) } };
       case 'set': case 'setattr': return { type: 'adv_set', fields: { NAME: s.k === 'set' ? s.name : `${s.obj}.${s.name}`, OP: s.op ?? '=', VALUE: src[s.line - 1].split('#')[0].trim().replace(/^[A-Za-z_]\w*(?:\.[A-Za-z_]\w*)?\s*(?:\+=|-=|=)\s*/, '') } };
@@ -38,8 +38,11 @@ export function textToBlocks(code: string, names: string[], allowed: Command[], 
       case 'if': {
         const wrap = (type: string, body: Stmt[], fields?: Record<string, string>): BlockState => { const b = chain(body); return { type, ...(fields ? { fields } : {}), ...(b ? { inputs: { DO: { block: b } } } : {}) }; };
         return [
-          ...s.branches.map((br, i) => wrap(i ? 'adv_elif' : 'adv_if', br.body, { COND: condAt(br.line, i ? 'elif' : 'if') })),
-          ...(s.otherwise ? [wrap('adv_else', s.otherwise.body)] : []),
+          ...s.branches.map((br, i) => {
+            const cond = condAt(br.line, i ? 'elif' : 'if'), color = friendly ? /^robot\s*==\s*"(\w+)"$/.exec(cond)?.[1] : undefined;
+            return color ? wrap(i ? 'adv_elif_is' : 'adv_if_is', br.body, { COLOR: color }) : wrap(i ? 'adv_elif' : 'adv_if', br.body, { COND: cond });
+          }),
+          ...(s.otherwise ? [wrap(friendly ? 'adv_otherwise' : 'adv_else', s.otherwise.body)] : []),
         ];
       }
       case 'for': {
@@ -100,6 +103,13 @@ export function blocksToText(state: WorkspaceState | { blocks?: { blocks?: Block
           else emit(`${indent}    # add blocks inside`);
           break;
         }
+        case 'adv_if_is': case 'adv_elif_is': case 'adv_otherwise': {
+          emit(`${indent}${cur.type === 'adv_otherwise' ? 'else' : `${cur.type === 'adv_if_is' ? 'if' : 'elif'} robot == "${val('COLOR', 'red')}"`}:`, cur.id);
+          if (cur.inputs?.DO?.block) walk(cur.inputs.DO.block, `${indent}    `);
+          else emit(`${indent}    # add blocks inside`);
+          break;
+        }
+        case 'adv_fixit': emit(`${indent}serve`, cur.id); break;
         case 'adv_repeat': {
           emit(`${indent}for i in range(${val('COUNT', '3')}):`, cur.id);
           if (cur.inputs?.DO?.block) walk(cur.inputs.DO.block, `${indent}    `);
@@ -133,7 +143,7 @@ export function toolboxFor(allowed: Command[], names: string[], friendly = false
   if (has('walk')) out.push({ kind: 'block', type: 'adv_walk', fields: { AMOUNT: '1' } });
   for (const a of ['jump', 'climb', 'plank', 'pick', 'drop'] as const) if (has(a)) out.push({ kind: 'block', type: ACT_BLOCK[a] });
   if (has('add')) for (const item of names) out.push({ kind: 'block', type: 'adv_add', fields: { ITEM: item } });
-  if (has('serve')) out.push({ kind: 'block', type: 'adv_serve' });
+  if (has('serve')) out.push({ kind: 'block', type: friendly ? 'adv_fixit' : 'adv_serve' });
   if (has('place')) for (const part of ['body', 'wheel', 'wing', 'gear', 'light']) out.push({ kind: 'block', type: 'adv_place', fields: { VALUE: part } });
   if (has('paint')) out.push({ kind: 'block', type: 'adv_paint', fields: { VALUE: 'red' } }, { kind: 'block', type: 'adv_paint', fields: { VALUE: 'color' } });
   if (has('pack')) out.push({ kind: 'block', type: 'adv_pack' });
@@ -145,9 +155,11 @@ export function toolboxFor(allowed: Command[], names: string[], friendly = false
   if (has('for') && has('dig')) out.push({ kind: 'block', type: 'adv_each', fields: { VAR: 'item', LIST: 'holes' } });
   if (has('def')) out.push({ kind: 'block', type: 'adv_def', fields: { NAME: 'car', PARAMS: 'color' } }, { kind: 'block', type: 'adv_call', fields: { CALL: 'car(red)' } });
   if (has('return')) out.push({ kind: 'block', type: 'adv_return', fields: { VALUE: 'n * 2' } });
-  if (has('if')) out.push({ kind: 'block', type: 'adv_if', fields: { COND: 'customer == "monkey"' } });
-  if (has('elif')) out.push({ kind: 'block', type: 'adv_elif', fields: { COND: 'customer == "rabbit"' } });
-  if (has('else')) out.push({ kind: 'block', type: 'adv_else' });
+  if (has('if')) out.push(friendly ? { kind: 'block', type: 'adv_if_is', fields: { COLOR: 'red' } } : { kind: 'block', type: 'adv_if', fields: { COND: 'customer == "monkey"' } });
+  if (has('elif')) out.push(friendly ? { kind: 'block', type: 'adv_elif_is', fields: { COLOR: 'blue' } } : { kind: 'block', type: 'adv_elif', fields: { COND: 'customer == "rabbit"' } });
+  if (has('else')) out.push({ kind: 'block', type: friendly ? 'adv_otherwise' : 'adv_else' });
   if (has('for')) out.push(friendly ? { kind: 'block', type: 'adv_repeat', fields: { COUNT: '3' } } : { kind: 'block', type: 'adv_for', fields: { VAR: 'i', COUNT: '3' } });
-  return out;
+  // Explorers: the choice blocks are what each Fix-it Shop level is about, so they come first.
+  const choice = (b: { type: string }) => ['adv_if_is', 'adv_elif_is', 'adv_otherwise'].includes(b.type);
+  return friendly ? [...out.filter(choice), ...out.filter(b => !choice(b))] : out;
 }

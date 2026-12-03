@@ -97,12 +97,26 @@ export type StandLevel = Omit<Level, 'start' | 'things' | 'water' | 'bridges' | 
   /** Facts the code can check. `size` appears once sizes matter. */
   facts: ('customer' | 'size')[];
 };
-export type StandEvent =
+export type StandEvent<I extends string = Fruit> =
   | { type: 'arrive'; i: number }
   | { type: 'check'; line: number; i: number; result: boolean }
-  | { type: 'add'; line: number; i: number; item: Fruit }
-  | { type: 'serve'; line: number; i: number; ok: boolean; got: Fruit[] };
-export type StandResult = Omit<RunResult, 'events'> & { events: StandEvent[] };
+  | { type: 'add'; line: number; i: number; item: I }
+  | { type: 'serve'; line: number; i: number; ok: boolean; got: I[] };
+export type StandResult<I extends string = Fruit> = Omit<RunResult, 'events'> & { events: StandEvent<I>[] };
+
+/* ---------- Byte's Fix-it Shop (Code Explorers) ----------
+ * Robots line up at Byte's workbench. The code runs once for each robot, with `robot` (its
+ * colour) to check: add the parts the repair list says, then `serve` (the "fix it!" block). */
+export type RobotColor = 'red' | 'blue' | 'green' | 'yellow';
+export type Tool = 'oil' | 'bolt' | 'gear' | 'battery' | 'spring';
+export type ShopLevel = Omit<Level, 'start' | 'things' | 'water' | 'bridges' | 'boltsNeeded'> & {
+  view: 'shop';
+  robots: RobotColor[];
+  /** What each robot needs, in any order. */
+  order: (r: RobotColor) => Tool[];
+  /** The repair list: which robots, and what they get. `note` like '× 3'. */
+  menu: { who: RobotColor | 'others'; gets: Tool[]; note?: string }[];
+};
 
 /* ---------- Workshop worlds (Function Factory) ----------
  * Fix the Fox builds toys on a conveyor belt. Each `pack` sends the toy on the bench to the

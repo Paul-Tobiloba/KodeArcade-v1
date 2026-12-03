@@ -225,3 +225,32 @@ describe('Code Explorers: Looping Jungle (blocks)', () => {
     });
   }
 });
+
+import { fixitShop } from './levels/fixitShop';
+import { runShop } from './standRunner';
+describe("Code Explorers: Byte's Fix-it Shop", () => {
+  it('has 8 stops ending in a challenge, adding commands and never taking one away', () => {
+    expect(fixitShop.map(l => l.stop)).toEqual([1, 2, 3, 4, 5, 6, 7, 8]);
+    expect(fixitShop[7].kind).toBe('skill');
+    for (let i = 1; i < fixitShop.length; i++) for (const c of fixitShop[i - 1].commands) expect(fixitShop[i].commands).toContain(c);
+  });
+  for (const l of fixitShop) {
+    it(`${l.id} ${l.title}: the solution wins with 5 stars and survives friendly blocks`, () => {
+      const r = runShop(l, l.solution);
+      expect(r.message).toBe('Every robot is fixed and happy!');
+      expect(r.stars).toBe(5);
+      const state = toBlocks(l.solution, ['oil', 'bolt', 'gear', 'battery', 'spring'], l.commands, ['robot'], new Map(), true);
+      const json = JSON.stringify(state);
+      for (const typed of ['"adv_if"', '"adv_elif"', '"adv_else"', '"adv_serve"', '"adv_for"']) expect(json).not.toContain(typed);
+      expect(toText(state).code.trim()).toBe(l.solution.trim());
+      expect(runShop(l, l.starter).status).not.toBe('win');
+    });
+  }
+  it('says which robot got the wrong parts, in plain words', () => {
+    const r = runShop(fixitShop[0], 'add oil\nserve');
+    expect(r.status).toBe('fail');
+    expect(r.message).toBe('The blue robot needed nothing, but got oil.');
+    expect(runShop(fixitShop[7], 'if robot == "red":\n    add oil\nelse:\n    add gear\nserve').message).toBe('The blue robot needed 3 batteries, but got gear.');
+    expect(runShop(fixitShop[0], 'if robot == "red":\n    add oil').message).toBe('Byte never fixed the red robot. Every robot needs a fix it! block.');
+  });
+});

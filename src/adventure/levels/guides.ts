@@ -554,6 +554,43 @@ export const GUIDES: Record<string, Guide> = {
     hint2: 'Repeat 3 times: `plank`, `walk 1`. Then repeat 3 times: `walk 1`, `jump`.',
   },
 
+  /* ---------- Code Explorers · Byte's Fix-it Shop ---------- */
+  'fs-01': {
+    steps: ['Drag an `if robot is` block into the white space. Leave it on red.', 'Put an `add oil` block inside it.', 'Snap a `fix it!` block under the if block, not inside it. Then press Run.'],
+    example: { code: 'if robot == "red":\n    add oil', says: 'Only red robots get oil. The other robots skip it.' },
+    hint2: '`if robot is red`: `add oil`. Then `fix it!` under the if block.',
+  },
+  'fs-02': {
+    steps: ['Make the red check, just like last time.', 'Snap a second `if robot is` block under it. Change its colour to blue.', 'Put `add battery` inside the blue check, then `fix it!` at the bottom.'],
+    hint2: '`if robot is red`: `add oil`. `if robot is blue`: `add battery`. Then `fix it!`.',
+  },
+  'fs-03': {
+    steps: ['Make the red check with `add oil` inside.', 'Snap an `else` block right under it. Put `add gear` inside.', 'Snap `fix it!` at the bottom.'],
+    example: { code: 'if robot == "red":\n    add oil\nelse:\n    add gear', says: 'Red robots get oil. Every other robot gets a gear.' },
+    hint2: '`if robot is red`: `add oil`. `else`: `add gear`. Then `fix it!`.',
+  },
+  'fs-04': {
+    steps: ['Start with the red check.', 'Snap an `else if robot is` block under it, set to blue.', 'Snap an `else` block under that for every other robot, then `fix it!`.'],
+    hint2: '`if robot is red`: `add oil`. `else if robot is blue`: `add battery`. `else`: `add gear`. Then `fix it!`.',
+  },
+  'fs-05': {
+    steps: ['Press Run and watch which robot gets the wrong part.', 'Compare each colour in the blocks with the repair list.', 'Change the wrong colour with its menu, then Run again.'],
+    hint2: 'Batteries are for blue robots, but the else if block checks for green. Change green to blue.',
+  },
+  'fs-06': {
+    steps: ['Make the checks: red, else if blue, else.', 'Stack two `add` blocks inside the red check and two inside the blue check.', 'Put one `add gear` inside else, then `fix it!` at the bottom.'],
+    hint2: 'Red: `add oil`, `add bolt`. Blue: `add battery`, `add spring`. Else: `add gear`.',
+  },
+  'fs-07': {
+    steps: ['Make an `if robot is yellow` check and an `else` block.', 'Inside the yellow check, put a `repeat` block set to 3, with `add bolt` inside.', 'Put `add oil` inside else, then `fix it!` at the bottom.'],
+    example: { code: 'for i in range(3):\n    add bolt', says: 'Three bolts with just two blocks.' },
+    hint2: '`if robot is yellow`: repeat 3 times `add bolt`. `else`: `add oil`. Then `fix it!`.',
+  },
+  'fs-08': {
+    steps: ['Read the repair list: red, blue, and every other robot.', 'Make the checks: if red, else if blue, else.', 'Blue robots need 3 batteries: use a repeat block. Then `fix it!`.'],
+    hint2: 'Red: `add oil`. Blue: repeat 3 times `add battery`. Else: `add gear`. Then `fix it!`.',
+  },
+
   /* ---------- Game Lab (Pip) ---------- */
   'gl-01': {
     steps: ['The arcade runs `on_key(key)` every time a key is pressed.', 'Inside it, check `if key == "space":`.', 'Only then add 1: `game.score += 1`.'],

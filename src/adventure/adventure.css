@@ -267,6 +267,10 @@
 /* ---------- Milo's smoothie stand (Decision Jungle) ---------- */
 .adv-sprite-milo { display: block; background: url('/images/worlds/milo.png') 50% 98.85% / 307.2% 204.8% no-repeat; }
 .adv-stage-stand { background: #e6f7d8; }
+.adv-stage-shop { background: #ffe6cc; }
+.adv-smoke { animation: adv-puff 1.6s ease-in-out infinite; }
+@keyframes adv-puff { 0%, 100% { transform: translateY(0); opacity: .7; } 50% { transform: translateY(-6px); opacity: .35; } }
+@media (prefers-reduced-motion: reduce) { .adv-smoke { animation: none; } }
 .adv-hl-s { color: #b0451f; }
 .adv-hl-v { color: #0f7f74; font-weight: 800; }
 .adv-milo { transform-box: fill-box; transform-origin: 50% 100%; animation: adv-breathe 2.2s ease-in-out infinite; }

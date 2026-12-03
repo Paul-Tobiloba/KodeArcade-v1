@@ -8,7 +8,7 @@ const SHEET = '/images/worlds/milo.png';
 const W = 960, H = 640, FLOOR = 600, COUNTER = 452;
 export const BASKET_X: Record<Fruit, number> = { banana: 120, carrot: 196, mango: 272, berry: 348, coconut: 424 };
 const BLENDER_X = 650;
-export type StandView = { at: number; walking: number; cup: Fruit[]; flying: { item: Fruit; f: number } | null; blending: boolean; served: { i: number; ok: boolean } | null; milo: 'idle' | 'think' | 'work' | 'happy' | 'sad' };
+export type StandView<I extends string = Fruit> = { at: number; walking: number; cup: I[]; flying: { item: I; f: number } | null; blending: boolean; served: { i: number; ok: boolean } | null; milo: 'idle' | 'think' | 'work' | 'happy' | 'sad' };
 
 /* ---------- Fruit ---------- */
 export function FruitIcon({ f, x = 0, y = 0, s = 1 }: { f: Fruit; x?: number; y?: number; s?: number }) {
