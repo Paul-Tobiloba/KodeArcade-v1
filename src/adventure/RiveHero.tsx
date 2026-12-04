@@ -7,16 +7,17 @@ import { ByteFace } from './ByteArt';
 import ReefFish, { FINN } from './ReefFish';
 import LunaCard from './LunaCat';
 import LuckyHen from './LuckyHen';
+import BunnyCard from './BunnyCard';
 import { prefersStill, riveAllowed, useIntroCleared } from './rive';
 
 export type CastHero = 'byte' | 'dash' | 'gigi' | 'milo' | 'fix' | 'nova' | 'pip';
 /** Heroes that can appear on maps and mission panels: the cast, plus Finn from the aquarium file. */
-export type AnyHero = CastHero | 'finn' | 'luna' | 'lucky';
+export type AnyHero = CastHero | 'finn' | 'luna' | 'lucky' | 'bunny';
 export type HeroMood = 'normal' | 'happy' | 'focused' | 'surprised' | 'sad' | 'wink';
 /** One-shot moves every hero supports. Customers also have walkIn, happy, sad and leave. */
 export type HeroCue = 'greet' | 'hintWink' | 'tryAgain' | 'cheer' | 'walkIn' | 'happy' | 'sad' | 'leave';
 /** The cast file version, so a re-exported file is fetched again. */
-export const CAST_REVISION = '20261204-materials';
+export const CAST_REVISION = '20261204-materials-names';
 
 const EXPRESSION: Record<HeroMood, number> = { normal: 0, happy: 1, focused: 2, surprised: 3, sad: 4, wink: 5 };
 const cap = (s: string) => s[0].toUpperCase() + s.slice(1);
@@ -53,6 +54,7 @@ function Player({ file, artboard, stateMachine, mood, cue, onReady }: { file: st
  */
 type HeroProps<H> = { hero: H; mood?: HeroMood; cue?: { name: HeroCue; key: number }; className?: string };
 export default function RiveHero({ hero, mood = 'normal', cue, className = 'adv-gigi-face' }: HeroProps<AnyHero>) {
+  if (hero === 'bunny') return <BunnyCard className={className} mood={mood === 'happy' || mood === 'sad' ? mood : 'normal'} />;
   if (hero === 'lucky') return <LuckyHen className={className} />;
   if (hero === 'luna') return <LunaCard glow={cue?.name === 'cheer' ? cue.key : 0} className={className} />;
   if (hero === 'finn') return <ReefFish palette={FINN} mood={mood === 'happy' ? 'full' : mood === 'sad' ? 'sad' : 'calm'} eat={cue?.name === 'cheer' ? cue.key : 0} className={className} />;

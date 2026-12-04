@@ -139,3 +139,33 @@ describe('Little Coders: Banana Grove (simple choices)', () => {
     expect(runGrid(bananaGrove[3], ['R', 'R', 'G', 'R', 'R']).message).toMatch(/^The bananas changed!/);
   });
 });
+
+import { numberGarden } from './levels/numberGarden';
+import { starsFor } from './runner';
+describe('Little Coders: Number Garden (counting, more and fewer)', () => {
+  it('has 8 stops ending in a challenge, all on the number stones 0 to 10', () => {
+    expect(numberGarden.map(l => l.stop)).toEqual([1, 2, 3, 4, 5, 6, 7, 8]);
+    expect(numberGarden[7].kind).toBe('skill');
+    expect(numberGarden.every(l => l.theme === 'garden' && l.heights.length === 11)).toBe(true);
+  });
+  for (const l of numberGarden) {
+    it(`${l.id} ${l.title}: the solution fits the bar and wins with 5 stars`, () => {
+      expect(tileCount(l.solution)).toBe(l.target);
+      const flat = flatten(l.solution).arrows;
+      const r = runTiles(l, flat);
+      expect(r.status).toBe('win');
+      expect(starsFor({ target: l.target }, tileCount(l.solution))).toBe(5);
+      expect(r.message).toBe(`Hooray! Bunny is home at ${l.dock}!`);
+      for (const a of flat) expect(l.arrows).toContain(a);
+      if (l.loops) expect(flat.length).toBeGreaterThan(l.target);
+    });
+  }
+  it('talks in numbers: more, fewer and the ends of the line', () => {
+    const l = numberGarden[0];
+    expect(runTiles(l, ['R', 'R']).message).toBe('Bunny stopped on 2. The burrow is on 3: that is 1 more.');
+    expect(runTiles(numberGarden[2], ['L', 'L']).message).toBe('Bunny stopped on 4. The burrow is on 2: that is 2 fewer.');
+    expect(runTiles(numberGarden[1], ['L']).message).toBe('Oops! There is no number before 0.');
+    expect(runTiles(numberGarden[6], ['R']).message).toBe('Oops! The stones stop at 10.');
+    expect(runTiles(numberGarden[3], ['R', 'R', 'R']).message).toBe('Bunny still needs 3 more carrots. Add more arrows.');
+  });
+});

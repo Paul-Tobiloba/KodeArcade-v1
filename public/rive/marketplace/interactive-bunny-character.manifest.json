@@ -1,0 +1,94 @@
+{
+  "name": "Interactive Bunny Character",
+  "slug": "interactive-bunny-character",
+  "runtimeFile": "interactive-bunny-character.riv",
+  "runtimeURL": "/rive/marketplace/interactive-bunny-character.riv",
+  "runtimeBytes": 1575408,
+  "runtimeSHA256": "3a45e4d6b7eba41fd0d184bf14290beb07266dd8c558df5406545ee31fb581fd",
+  "artboards": [
+    "Artboard",
+    "Book",
+    "BTM 01",
+    "BTM 2",
+    "BTM 3",
+    "BTM 4"
+  ],
+  "stateMachines": [
+    "State Machine 1"
+  ],
+  "animations": [
+    "01 Wave 1",
+    "01 Wave 2",
+    "Down",
+    "Hover",
+    "Idle Loop",
+    "Kedip",
+    "Pose 1 loop",
+    "Timeline 1",
+    "WALK",
+    "X",
+    "Y",
+    "idle",
+    "idle to Pose 1"
+  ],
+  "viewModels": [
+    "View Model 1"
+  ],
+  "inspectionProblems": [
+    {
+      "severity": "warning",
+      "kind": "component-without-asset",
+      "file": "",
+      "line": 3885,
+      "message": "artboard \"BTM 2\" is marked isComponent but no <ComponentAsset> lists it, so it will not appear as a component in the editor"
+    },
+    {
+      "severity": "warning",
+      "kind": "component-without-asset",
+      "file": "",
+      "line": 4016,
+      "message": "artboard \"BTM 3\" is marked isComponent but no <ComponentAsset> lists it, so it will not appear as a component in the editor"
+    },
+    {
+      "severity": "warning",
+      "kind": "component-without-asset",
+      "file": "",
+      "line": 4124,
+      "message": "artboard \"BTM 4\" is marked isComponent but no <ComponentAsset> lists it, so it will not appear as a component in the editor"
+    },
+    {
+      "severity": "warning",
+      "kind": "listener-converter-on-write",
+      "file": "scene.rml",
+      "line": 3800,
+      "message": "the converter sits on the write context; the runtime applies it there but the editor reads a listener's converter from the read context (the one fromDataBindId names), so move it"
+    },
+    {
+      "severity": "warning",
+      "kind": "listener-converter-on-write",
+      "file": "scene.rml",
+      "line": 3932,
+      "message": "the converter sits on the write context; the runtime applies it there but the editor reads a listener's converter from the read context (the one fromDataBindId names), so move it"
+    },
+    {
+      "severity": "warning",
+      "kind": "listener-converter-on-write",
+      "file": "scene.rml",
+      "line": 4040,
+      "message": "the converter sits on the write context; the runtime applies it there but the editor reads a listener's converter from the read context (the one fromDataBindId names), so move it"
+    },
+    {
+      "severity": "warning",
+      "kind": "listener-converter-on-write",
+      "file": "scene.rml",
+      "line": 4152,
+      "message": "the converter sits on the write context; the runtime applies it there but the editor reads a listener's converter from the read context (the one fromDataBindId names), so move it"
+    }
+  ],
+  "source": "saved Rive editor copy",
+  "originalMarketplaceListing": null,
+  "originalCreator": null,
+  "attributionTerms": "Not recorded in the exported editor metadata",
+  "includesRiveSplash": true,
+  "productionAppIntegrated": false
+}

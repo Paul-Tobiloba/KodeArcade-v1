@@ -265,7 +265,8 @@ export type TileLevel = Omit<Level, 'start' | 'things' | 'water' | 'bridges' | '
   solution: Step[];
   /** Offer the Repeat box. */
   loops?: boolean;
-  theme?: 'city' | 'jungle';
+  /** city: Byte and bolts. jungle: Gigi and leaves. garden: Bunny on numbered stones, carrots, the burrow. */
+  theme?: 'city' | 'jungle' | 'garden';
   /** Debugging levels: the plan starts filled in with a mistake; tap a tile, then an arrow, to swap it. */
   fix?: boolean;
   /** A plan to start from, saved as text like "R U R" (empty for most levels; buggy in Bug Workshop). */

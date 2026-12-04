@@ -8,7 +8,8 @@ export const ARROW_WORDS: Record<Arrow, string> = { R: 'step right', L: 'step le
 
 export function runTiles(level: TileLevel, program: Arrow[]): TileResult {
   const events: TileEvent[] = [], got: number[] = [];
-  const jungle = level.theme === 'jungle', hero = jungle ? 'Gigi' : 'Byte', thing = jungle ? 'leaf' : 'bolt', things = jungle ? 'leaves' : 'bolts';
+  const jungle = level.theme === 'jungle', garden = level.theme === 'garden';
+  const hero = garden ? 'Bunny' : jungle ? 'Gigi' : 'Byte', thing = garden ? 'carrot' : jungle ? 'leaf' : 'bolt', things = garden ? 'carrots' : jungle ? 'leaves' : 'bolts';
   let x = level.start;
   const done = () => x === level.dock && got.length === level.bolts.length;
   const finish = (status: 'win' | 'fail', message: string, line?: number): TileResult =>
@@ -16,7 +17,7 @@ export function runTiles(level: TileLevel, program: Arrow[]): TileResult {
   if (!program.length) return finish('fail', `Tap the arrows to make a plan for ${hero} first.`);
   for (let i = 0; i < program.length; i++) {
     const a = program[i], dir = a === 'R' || a === 'UR' ? 1 : -1, to = x + dir, jump = a === 'UR' || a === 'UL';
-    if (to < 0 || to >= level.heights.length) { events.push({ i, arrow: a, from: x, to: x, ok: false, got: [], why: 'edge' }); return finish('fail', 'Oops! There are no more tiles that way.', i + 1); }
+    if (to < 0 || to >= level.heights.length) { events.push({ i, arrow: a, from: x, to: x, ok: false, got: [], why: 'edge' }); return finish('fail', garden ? (to < 0 ? 'Oops! There is no number before 0.' : `Oops! The stones stop at ${level.heights.length - 1}.`) : 'Oops! There are no more tiles that way.', i + 1); }
     const up = level.heights[to] - level.heights[x];
     if ((!jump && up > 0) || up > 1) {
       events.push({ i, arrow: a, from: x, to: x, ok: false, got: [], why: 'high' });
@@ -26,8 +27,9 @@ export function runTiles(level: TileLevel, program: Arrow[]): TileResult {
     const now = level.bolts.includes(x) && !got.includes(x) ? [x] : [];
     got.push(...now);
     events.push({ i, arrow: a, from: to - dir, to, ok: true, got: now });
-    if (done()) return finish('win', jungle ? 'Hooray! Gigi found the golden leaf!' : 'Hooray! Byte is charged!');
+    if (done()) return finish('win', garden ? `Hooray! Bunny is home at ${level.dock}!` : jungle ? 'Hooray! Gigi found the golden leaf!' : 'Hooray! Byte is charged!');
   }
   const left = level.bolts.length - got.length;
+  if (garden && left === 0) return finish('fail', x === level.dock ? 'Almost!' : `Bunny stopped on ${x}. The burrow is on ${level.dock}: that is ${Math.abs(level.dock - x)} ${level.dock > x ? 'more' : 'fewer'}.`);
   return finish('fail', left > 0 ? `${hero} still needs ${left === 1 ? `one more ${thing}` : `${left} more ${things}`}. Add more arrows.` : `Almost! Now get ${hero} to the ${jungle ? 'golden leaf' : 'charger'}.`);
 }

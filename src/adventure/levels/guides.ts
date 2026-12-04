@@ -732,6 +732,41 @@ export const GUIDES: Record<string, Guide> = {
     hint2: 'Repeat 3 times: [repeat until eggs > 6: lay eggs], carry the basket.',
   },
 
+  /* ---------- Little Coders · Number Garden (Bunny) ---------- */
+  'ng-01': {
+    steps: ['Bunny is on stone 0. The burrow is on 3.', 'Each → hops to the next number: 1, 2, 3.', 'Tap → three times, then tap Play!'],
+    example: { code: '→ →', says: 'Two hops: from 0 to 2.' },
+    hint2: 'Count the hops: 1, 2, 3. Tap → three times.',
+  },
+  'ng-02': {
+    steps: ['Tap the Repeat button.', 'Tap → once. It goes inside the box.', 'Tap + until it says ×5. Then tap Play!'],
+    hint2: 'From 0 to 5 is 5 hops: a Repeat box with → inside, ×5.',
+  },
+  'ng-03': {
+    steps: ['← hops back to one fewer.', 'From 6 to 2: 5, 4, 3, 2. That is 4 hops back.', 'Make a Repeat box with ← inside, ×4.'],
+    hint2: 'A Repeat box with ← inside, set to ×4.',
+  },
+  'ng-04': {
+    steps: ['The carrots are on 2, 4, 6 and 8.', 'Two hops reach the next carrot: → →.', 'Put → → in a Repeat box, ×4.'],
+    hint2: 'Count by 2s: a Repeat box with → → inside, ×4.',
+  },
+  'ng-05': {
+    steps: ['The carrots are on 3, 6 and 9.', 'Three hops reach the next carrot: → → →.', 'Put → → → in a Repeat box, ×3.'],
+    hint2: 'Count by 3s: a Repeat box with → → → inside, ×3.',
+  },
+  'ng-06': {
+    steps: ['First hop more, from 1 up to the carrot on 7.', 'Then hop back fewer, from 7 down to the burrow on 4.', 'Use two Repeat boxes: one with → →, one with ←.'],
+    hint2: 'Repeat → → three times, then repeat ← three times.',
+  },
+  'ng-07': {
+    steps: ['Bunny starts on 10.', 'Two hops back reach the next carrot: ← ←.', 'Put ← ← in a Repeat box, ×4.'],
+    hint2: 'Count back by 2s: a Repeat box with ← ← inside, ×4.',
+  },
+  'ng-08': {
+    steps: ['Hop all the way up to 10. Bunny picks the carrot on 5 on the way.', 'Two hops at a time is quick: a Repeat box with → → inside, ×5, reaches 10.', 'Then hop back from 10 to the burrow on 7: that is 3 fewer.'],
+    hint2: 'Repeat → → ×5 to reach 10. Then repeat ← ×3 to get back to 7.',
+  },
+
   /* ---------- Game Lab (Pip) ---------- */
   'gl-01': {
     steps: ['The arcade runs `on_key(key)` every time a key is pressed.', 'Inside it, check `if key == "space":`.', 'Only then add 1: `game.score += 1`.'],

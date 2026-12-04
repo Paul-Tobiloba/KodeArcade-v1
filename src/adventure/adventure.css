@@ -540,3 +540,8 @@
 .adv-coop-spin { animation: adv-coop-spin .25s linear infinite; transform-box: fill-box; transform-origin: center; }
 @keyframes adv-coop-spin { 0% { translate: 0 -10px; opacity: .3; } 50% { translate: 0 0; opacity: 1; } 100% { translate: 0 10px; opacity: .3; } }
 @media (prefers-reduced-motion: reduce) { .adv-coop-spin { animation: none; } }
+/* Bunny's card is a white storybook page: show it in a round frame. */
+.adv-bunny { border-radius: 50%; overflow: hidden; background: #fff; box-shadow: 0 0 0 3px #fff, 0 3px 8px rgba(20,12,51,.3); }
+.adv-map-byte.adv-bunny { animation: none; }
+/* The bunny stands left of centre on a 4:3 page with buttons on the right: enlarge and shift the canvas to frame just the bunny. */
+.adv-rive > .adv-rive-canvas.adv-bunny-canvas { inset: auto; left: -31%; top: -8%; width: 218%; height: 163%; }

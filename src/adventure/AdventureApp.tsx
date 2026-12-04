@@ -7,7 +7,7 @@ import GroveLevelScreen, { NovaFace } from './GroveLevelScreen';
 import ArcadeLevelScreen, { PipFace } from './ArcadeLevelScreen';
 import { gameLab } from './levels/gameLab';
 import KidLevelScreen from './KidLevelScreen';
-import { gridEngine, groveEngine, jungleTileEngine, tileEngine, workshopEngine } from './kidEngines';
+import { gridEngine, groveEngine, gardenTileEngine, jungleTileEngine, tileEngine, workshopEngine } from './kidEngines';
 import { compassCanyon } from './levels/compassCanyon';
 import { loopingJungleJr } from './levels/loopingJungleJr';
 import { bugWorkshop } from './levels/bugWorkshop';
@@ -19,6 +19,7 @@ import { functionFactoryBlocks } from './levels/functionFactoryBlocks';
 import { coralReef } from './levels/coralReef';
 import { potionTower } from './levels/potionTower';
 import { luckyCoop } from './levels/luckyCoop';
+import { numberGarden } from './levels/numberGarden';
 import CoopLevelScreen from './CoopLevelScreen';
 import TowerLevelScreen from './TowerLevelScreen';
 import ReefLevelScreen from './ReefLevelScreen';
@@ -72,17 +73,20 @@ const PPT: [number, number][] = [[150, 650], [400, 700], [610, 640], [540, 500],
 const TWSIGNS: [string, [number, number]][] = [['Star Gate', [240, 570]], ['Owl Hill', [236, 300]], ['Moon Pond', [800, 722]], ['Potion Tower', [1345, 272]]];
 const PLC: [number, number][] = [[140, 650], [390, 700], [600, 640], [530, 500], [340, 410], [440, 250], [800, 270], [1230, 180]];
 const LSIGNS: [string, [number, number]][] = [['Nest Lane', [235, 570]], ['Haystack Hill', [236, 300]], ['Duck Pond', [800, 722]], ['Lucky Coop', [1345, 272]]];
+const PNG: [number, number][] = [[150, 650], [380, 700], [600, 640], [540, 500], [340, 420], [440, 250], [800, 270], [1230, 180]];
+const NSIGNS: [string, [number, number]][] = [['Stone Steps', [245, 570]], ['Clover Patch', [236, 300]], ['Frog Pond', [800, 722]], ['Bunny Burrow', [1345, 272]]];
 const PFS: [number, number][] = [[150, 660], [400, 690], [620, 640], [560, 500], [380, 420], [470, 250], [820, 280], [1230, 150]];
 const SSIGNS: [string, [number, number]][] = [['Gear Street', [235, 402]], ['Oil Pond', [228, 598]], ['Spring Park', [760, 735]], ['Fix-it Shop', [1345, 232]]];
 const JSIGNS: [string, [number, number]][] = [['Vine Gate', [262, 575]], ['Echo Falls', [232, 262]], ['Lily Lagoon', [800, 722]], ['Sun Temple', [1345, 272]]];
 /** The worlds that can be played now, in order. Each opens when the one before it is finished. */
-type PlayWorld = { id: string; track: TrackId; n: number; name: string; blurb: string; hero: 'byte' | 'gigi' | 'milo' | 'fix' | 'nova' | 'pip' | 'dash' | 'finn' | 'luna' | 'lucky'; levels: AnyLevel[]; P: [number, number][]; signs: [string, [number, number]][]; art: (next: number) => ReactNode };
+type PlayWorld = { id: string; track: TrackId; n: number; name: string; blurb: string; hero: 'byte' | 'gigi' | 'milo' | 'fix' | 'nova' | 'pip' | 'dash' | 'finn' | 'luna' | 'lucky' | 'bunny'; levels: AnyLevel[]; P: [number, number][]; signs: [string, [number, number]][]; art: (next: number) => ReactNode };
 const PLAY: PlayWorld[] = [
   { id: 'little-robot-city', track: 'little', n: 1, name: 'Robot City Hops', blurb: 'Tap arrows to help Byte hop across Robot City to the charging tower.', hero: 'byte', levels: littleRobotCity, P: PL, signs: SIGNS, art: next => <IslandArt next={next} pts={PL} /> },
   { id: 'compass-canyon', track: 'little', n: 2, name: 'Compass Canyon', blurb: 'Steer Dash the Rabbit up, down, left and right to the carrot basket.', hero: 'dash', levels: compassCanyon, P: PC, signs: CSIGNS, art: next => <JungleMapArt canyon full={road(PC)} done={road(PC.slice(0, next + 1))} /> },
   { id: 'looping-jungle-jr', track: 'little', n: 3, name: 'Looping Jungle Jr', blurb: 'Help Gigi the Gecko hop through the jungle with the Repeat box.', hero: 'gigi', levels: loopingJungleJr, P: PJJ, signs: JSIGNS, art: next => <JungleMapArt full={road(PJJ)} done={road(PJJ.slice(0, next + 1))} /> },
   { id: 'bug-workshop', track: 'little', n: 4, name: 'Bug Workshop', blurb: 'Help Fix the Fox find and fix the mistakes in each plan.', hero: 'fix', levels: bugWorkshop, P: PBW, signs: FSIGNS, art: next => <JungleMapArt factory full={road(PBW)} done={road(PBW.slice(0, next + 1))} /> },
   { id: 'banana-grove', track: 'little', n: 5, name: 'Banana Grove', blurb: 'Help Milo the Monkey choose: grab the yellow bananas, leave the green ones.', hero: 'milo', levels: bananaGrove, P: PBG, signs: BSIGNS, art: next => <JungleMapArt sunset full={road(PBG)} done={road(PBG.slice(0, next + 1))} /> },
+  { id: 'number-garden', track: 'little', n: 6, name: 'Number Garden', blurb: 'Hop Bunny along the number stones: more, fewer, and counting by 2s and 3s.', hero: 'bunny', levels: numberGarden, P: PNG, signs: NSIGNS, art: next => <JungleMapArt meadow full={road(PNG)} done={road(PNG.slice(0, next + 1))} /> },
   { id: 'robot-city-blocks', track: 'explorers', n: 1, name: 'Robot City Blocks', blurb: 'Snap blocks together to steer Byte to the bolts and the charging tower.', hero: 'byte', levels: robotCityBlocks, P: PL, signs: SIGNS, art: next => <IslandArt next={next} pts={PL} /> },
   { id: 'looping-jungle-blocks', track: 'explorers', n: 2, name: 'Looping Jungle', blurb: 'Snap repeat blocks together to help Gigi the Gecko through the jungle.', hero: 'gigi', levels: loopingJungleBlocks, P: PJJ, signs: JSIGNS, art: next => <JungleMapArt full={road(PJJ)} done={road(PJJ.slice(0, next + 1))} /> },
   { id: 'fixit-shop', track: 'explorers', n: 3, name: 'Byte\'s Fix-it Shop', blurb: 'Use if and else blocks to give each robot the parts it needs.', hero: 'byte', levels: fixitShop, P: PFS, signs: SSIGNS, art: next => <IslandArt next={next} pts={PFS} /> },
@@ -116,6 +120,7 @@ const WORLDS: { track: TrackId; name: string; idea: string; open: boolean; sky: 
   { track: 'little', name: 'Looping Jungle Jr', idea: 'repeat', open: true, sky: '#bfe8a6', ground: '#4f9e4a', front: '#2d6e34', sun: '#ffe28c' },
   { track: 'little', name: 'Bug Workshop', idea: 'find and fix', open: true, sky: '#c9d3f2', ground: '#7b86b8', front: '#4f5a8e', sun: '#f26b5e' },
   { track: 'little', name: 'Banana Grove', idea: 'simple choices', open: true, sky: '#fff0b0', ground: '#d9c441', front: '#9b8a1c', sun: '#fff' },
+  { track: 'little', name: 'Number Garden', idea: 'more · fewer · count by 2s', open: true, sky: '#c6ecff', ground: '#c8ec8a', front: '#7cc35e', sun: '#ffe28c' },
   { track: 'explorers', name: 'Robot City Blocks', idea: 'move · turn blocks', open: true, sky: '#2a1f78', ground: '#9de3cc', front: '#4cc79f', sun: '#f6c445' },
   { track: 'explorers', name: 'Looping Jungle', idea: 'repeat blocks', open: true, sky: '#bfe8a6', ground: '#4f9e4a', front: '#2d6e34', sun: '#ffe28c' },
   { track: 'explorers', name: 'Byte\'s Fix-it Shop', idea: 'if · else blocks', open: true, sky: '#f9b68a', ground: '#e57a4f', front: '#b8502c', sun: '#fff3c4' },
@@ -176,7 +181,7 @@ function IslandArt({ next, pts = P }: { next: number; pts?: [number, number][] }
 }
 
 /** The world's hero waiting on the map at the next stop. */
-function MapHero({ hero }: { hero: 'byte' | 'gigi' | 'milo' | 'fix' | 'nova' | 'pip' | 'dash' | 'finn' | 'luna' | 'lucky' }) {
+function MapHero({ hero }: { hero: 'byte' | 'gigi' | 'milo' | 'fix' | 'nova' | 'pip' | 'dash' | 'finn' | 'luna' | 'lucky' | 'bunny' }) {
   return <RiveHero hero={hero} cue={{ name: 'greet', key: 1 }} className="adv-map-byte adv-map-gigi" />;
 }
 
@@ -216,7 +221,7 @@ export default function AdventureApp() {
       if (level.view === 'reef') return <ReefLevelScreen key={level.id} level={level} {...shared} />;
       if (level.view === 'grove') return <GroveLevelScreen key={level.id} level={level} {...shared} />;
       if (level.view === 'arcade') return <ArcadeLevelScreen key={level.id} level={level} {...shared} />;
-      if (level.view === 'tiles') return <KidLevelScreen key={level.id} engine={level.theme === 'jungle' ? jungleTileEngine : tileEngine} level={level} {...shared} />;
+      if (level.view === 'tiles') return <KidLevelScreen key={level.id} engine={level.theme === 'garden' ? gardenTileEngine : level.theme === 'jungle' ? jungleTileEngine : tileEngine} level={level} {...shared} />;
       if (level.view === 'grid') return <KidLevelScreen key={level.id} engine={level.look === 'workshop' ? workshopEngine : level.look === 'grove' ? groveEngine : gridEngine} level={level} {...shared} />;
       return level.view === 'stand' || level.view === 'shop' ? <StandLevelScreen key={level.id} level={level} explorer={world.track === 'explorers'} {...shared} /> : <FactoryLevelScreen key={level.id} level={level} explorer={world.track === 'explorers'} {...shared} />;
     }

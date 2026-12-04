@@ -130,13 +130,23 @@ function HenHouse({ x, y }: { x: number; y: number }) {
     <g transform="translate(78 64)"><path d="M-26 -10h52l-8 22h-36z" fill="#c98a4a" stroke="#6b3f17" strokeWidth="4" />{[-12, 0, 12].map(ex => <ellipse key={ex} cx={ex} cy="-16" rx="7" ry="9" fill="#fffaf0" stroke="#b9a47a" strokeWidth="2" />)}</g>
   </g>;
 }
-export function JungleMapArt({ full, done, sunset = false, factory = false, autumn = false, neon = false, canyon = false, reef = false, moon = false, farm = false }: { full: string; done: string; sunset?: boolean; factory?: boolean; autumn?: boolean; neon?: boolean; canyon?: boolean; reef?: boolean; moon?: boolean; farm?: boolean }) {
+/** Number Garden's goal: Bunny's burrow under a little hill, with a 10 on its sign. */
+function BurrowHill({ x, y }: { x: number; y: number }) {
+  return <g transform={`translate(${x} ${y})`}>
+    <path d="M-110 70q110 -150 220 0z" fill="#7cc35e" stroke="#4f9a3a" strokeWidth="5" />
+    <ellipse cy="52" rx="34" ry="22" fill="#3d2410" />
+    <path d="M52 30v-50" stroke="#8a5a2b" strokeWidth="7" /><rect x="26" y="-48" width="52" height="34" rx="6" fill="#f3e6c4" stroke="#8a5a2b" strokeWidth="4" />
+    <text x="52" y="-23" textAnchor="middle" fontFamily="Fredoka, sans-serif" fontWeight="700" fontSize="24" fill="#3d2410">10</text>
+    <g transform="translate(-60 40)"><path d="M-6 -8h12l-6 22z" fill="#ff8a1e" /><path d="M0 -8l-6 -8M0 -8l6 -8" stroke="#3f9a3a" strokeWidth="3" /></g>
+  </g>;
+}
+export function JungleMapArt({ full, done, sunset = false, factory = false, autumn = false, neon = false, canyon = false, reef = false, moon = false, farm = false, meadow = false }: { full: string; done: string; sunset?: boolean; factory?: boolean; autumn?: boolean; neon?: boolean; canyon?: boolean; reef?: boolean; moon?: boolean; farm?: boolean; meadow?: boolean }) {
   return <svg className="adv-map-art" viewBox="0 0 1440 780" aria-hidden="true">
     <defs><pattern id="adv-jmap-grass" width="60" height="60" patternUnits="userSpaceOnUse"><circle cx="12" cy="14" r="2.5" fill="#8fd16a" /><circle cx="42" cy="40" r="2" fill="#8fd16a" /><path d="M30 20l3-6 3 6" stroke="#6fb84e" strokeWidth="2" fill="none" /></pattern></defs>
-    <rect width="1440" height="780" fill={farm ? '#3f7a3a' : moon ? '#1a1240' : reef ? '#0f5a8a' : canyon ? '#5c2a12' : neon ? '#120c2c' : autumn ? '#3a2414' : factory ? '#1d2742' : sunset ? '#3d1f3a' : '#123d27'} />
+    <rect width="1440" height="780" fill={meadow ? '#3a7a55' : farm ? '#3f7a3a' : moon ? '#1a1240' : reef ? '#0f5a8a' : canyon ? '#5c2a12' : neon ? '#120c2c' : autumn ? '#3a2414' : factory ? '#1d2742' : sunset ? '#3d1f3a' : '#123d27'} />
     {scatter(34, 4, [-40, -40, 1520, 860]).map(([x, y, r], k) => <Canopy key={`e${k}`} x={x} y={y} r={50 + r * 30} tone={k} />)}
     <path d={MAP_LAND} fill="#1d5a32" transform="translate(0 20)" />
-    <path d={MAP_LAND} fill={farm ? '#b8dd7a' : moon ? '#6f8fb8' : reef ? '#ecd59c' : canyon ? '#e8a65a' : neon ? '#8f86c2' : autumn ? '#e8c27a' : factory ? '#b9c9a8' : sunset ? '#c9d86a' : '#7cc35e'} /><path d={MAP_LAND} fill="url(#adv-jmap-grass)" />
+    <path d={MAP_LAND} fill={meadow ? '#c8ec8a' : farm ? '#b8dd7a' : moon ? '#6f8fb8' : reef ? '#ecd59c' : canyon ? '#e8a65a' : neon ? '#8f86c2' : autumn ? '#e8c27a' : factory ? '#b9c9a8' : sunset ? '#c9d86a' : '#7cc35e'} /><path d={MAP_LAND} fill="url(#adv-jmap-grass)" />
     <ellipse cx="1060" cy="170" rx="220" ry="96" fill="#93d06e" /><ellipse cx="420" cy="420" rx="200" ry="80" fill="#6fb84e" opacity=".6" />
     {/* Echo Falls: a cliff, a waterfall and its pool */}
     <path d="M140 70 Q230 30 320 80 L300 150 Q230 130 160 150z" fill="#8f8f80" stroke="#5c5c50" strokeWidth="4" />
@@ -154,6 +164,6 @@ export function JungleMapArt({ full, done, sunset = false, factory = false, autu
     <path d={full} fill="none" stroke="#e9d3a0" strokeWidth="46" strokeLinecap="round" strokeLinejoin="round" />
     <path d={full} fill="none" stroke="#c9ad74" strokeWidth="3" strokeDasharray="10 14" strokeLinecap="round" />
     {done && <path d={done} fill="none" stroke="#0f9f8f" strokeWidth="10" strokeLinecap="round" strokeLinejoin="round" />}
-    {farm ? <HenHouse x={1230} y={170} /> : moon ? <WizardTower x={1230} y={170} /> : reef ? <CoralArch x={1230} y={170} /> : canyon ? <Ranch x={1230} y={170} /> : neon ? <ArcadeTower x={1230} y={170} /> : autumn ? <Oak x={1230} y={170} /> : factory ? <Factory x={1230} y={170} /> : sunset ? <Hut x={1230} y={170} /> : <Temple x={1230} y={170} />}
+    {meadow ? <BurrowHill x={1230} y={170} /> : farm ? <HenHouse x={1230} y={170} /> : moon ? <WizardTower x={1230} y={170} /> : reef ? <CoralArch x={1230} y={170} /> : canyon ? <Ranch x={1230} y={170} /> : neon ? <ArcadeTower x={1230} y={170} /> : autumn ? <Oak x={1230} y={170} /> : factory ? <Factory x={1230} y={170} /> : sunset ? <Hut x={1230} y={170} /> : <Temple x={1230} y={170} />}
   </svg>;
 }

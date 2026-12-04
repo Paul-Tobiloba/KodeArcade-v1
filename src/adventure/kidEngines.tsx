@@ -2,6 +2,7 @@
 // moves between squares, for each kind of board.
 import { ByteFace } from './ByteArt';
 import TileStage from './TileStage';
+import BunnyCard from './BunnyCard';
 import { runTiles } from './tileRunner';
 import { runGrid } from './gridRunner';
 import GridStage from './GridStage';
@@ -18,6 +19,12 @@ export const tileEngine: KidEngine<TileLevel, TileView> = {
   Stage: TileStage,
   face: (mood, className) => <ByteFace mood={mood} className={className} />,
   win: 'Byte is charged!',
+};
+/** Bunny's Number Garden: the tile rules on a number line of stones, with Bunny. */
+export const gardenTileEngine: KidEngine<TileLevel, TileView> = {
+  ...tileEngine,
+  face: (mood, className = 'adv-gigi-face') => <BunnyCard mood={mood} className={className} />,
+  win: 'Bunny is home!',
 };
 /** The same tile rules in the jungle, with Gigi. */
 export const jungleTileEngine: KidEngine<TileLevel, TileView> = {
