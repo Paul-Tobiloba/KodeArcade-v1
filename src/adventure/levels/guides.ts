@@ -126,31 +126,31 @@ export const GUIDES: Record<string, Guide> = {
 
   /* ---------- Decision Jungle (Milo) ---------- */
   'dj-01': {
-    steps: ['Your code runs once for every customer.', 'Use `if customer == "monkey":` and put `add banana` under it, indented.', 'Put `serve` at the end with no indent, so every customer gets served.'],
-    example: { code: 'if customer == "owl":\n    add berry\nserve', says: 'Only owls get a berry. Everyone gets served, because serve is not indented.' },
+    steps: ['Your code runs once for every customer.', 'Use `if customer == "gold":` and put `add banana` under it, indented.', 'Put `serve` at the end with no indent, so every customer gets served.'],
+    example: { code: 'if customer == "violet":\n    add berry\nserve', says: 'Only violet customers get a berry. Everyone gets served, because serve is not indented.' },
     hint2: 'Three lines: the if line, add banana (indented), serve (not indented).',
   },
   'dj-02': {
-    steps: ['Write one `if` for monkeys with `add banana`.', 'Write a second `if` for rabbits with `add carrot`.', 'End with `serve`, not indented.'],
-    hint2: 'if customer == "monkey": add banana. if customer == "rabbit": add carrot. Then serve.',
+    steps: ['Write one `if` for gold customers with `add banana`.', 'Write a second `if` for teal customers with `add carrot`.', 'End with `serve`, not indented.'],
+    hint2: 'if customer == "gold": add banana. if customer == "teal": add carrot. Then serve.',
   },
   'dj-03': {
-    steps: ['Monkeys get banana: use an `if`.', 'Everyone else gets mango: use `else:` with `add mango` under it.', 'End with `serve`.'],
-    example: { code: 'if customer == "owl":\n    add berry\nelse:\n    add mango', says: 'Owls get a berry. Everyone else gets a mango. Exactly one of the two runs.' },
-    hint2: 'if monkey → add banana. else: → add mango. Then serve.',
+    steps: ['Gold customers get banana: use an `if`.', 'Everyone else gets mango: use `else:` with `add mango` under it.', 'End with `serve`.'],
+    example: { code: 'if customer == "violet":\n    add berry\nelse:\n    add mango', says: 'Violet customers get a berry. Everyone else gets a mango. Exactly one of the two runs.' },
+    hint2: 'if gold → add banana. else: → add mango. Then serve.',
   },
   'dj-04': {
-    steps: ['Start with `if` for monkeys.', 'Add `elif` for rabbits. Milo only checks it if the customer is not a monkey.', 'Finish with `else:` for everyone else, then `serve`.'],
-    example: { code: 'if customer == "owl":\n    add berry\nelif customer == "bear":\n    add banana\nelse:\n    add mango', says: 'Milo checks from the top and stops at the first check that is true.' },
-    hint2: 'if monkey → banana. elif rabbit → carrot. else → mango. Then serve.',
+    steps: ['Start with `if` for gold customers.', 'Add `elif` for teal customers. Milo only checks it if the customer is not gold.', 'Finish with `else:` for everyone else, then `serve`.'],
+    example: { code: 'if customer == "violet":\n    add berry\nelif customer == "coral":\n    add banana\nelse:\n    add mango', says: 'Milo checks from the top and stops at the first check that is true.' },
+    hint2: 'if gold → banana. elif teal → carrot. else → mango. Then serve.',
   },
   'dj-05': {
     steps: ['Press Run and see which customer gets the wrong smoothie.', 'Read that customer\'s check letter by letter.', 'Fix the spelling and run again.'],
-    hint2: 'Look at "rabit". How do you spell rabbit?',
+    hint2: 'Look at "teel". How do you spell teal?',
   },
   'dj-06': {
-    steps: ['Use if / elif / else, like before.', 'Under the monkey and rabbit checks, put two `add` lines each.', 'Indent both add lines the same amount, then `serve` at the end.'],
-    hint2: 'Monkey: add banana, add berry. Rabbit: add carrot, add mango. Everyone else: add coconut.',
+    steps: ['Use if / elif / else, like before.', 'Under the gold and teal checks, put two `add` lines each.', 'Indent both add lines the same amount, then `serve` at the end.'],
+    hint2: 'Gold: add banana, add berry. Teal: add carrot, add mango. Everyone else: add coconut.',
   },
   'dj-07': {
     steps: ['Everyone gets a banana, so write `add banana` with no if.', 'Check the size: `if size == 3:` and add coconut.', 'Then `serve`.'],
@@ -158,27 +158,27 @@ export const GUIDES: Record<string, Guide> = {
     hint2: 'add banana. if size == 3: add coconut (indented). serve.',
   },
   'dj-08': {
-    steps: ['Each customer gets as many fruits as their size, so loop `size` times.', 'Inside the loop, check: rabbits get carrot, everyone else gets banana.', 'After the loop, `serve`.'],
+    steps: ['Each customer gets as many fruits as their size, so loop `size` times.', 'Inside the loop, check: teal customers get carrot, everyone else gets banana.', 'After the loop, `serve`.'],
     example: { code: 'for i in range(size):\n    add berry', says: 'Adds one berry for each size point: a size 3 customer gets 3 berries.' },
-    hint2: 'for i in range(size): then inside it, if rabbit → add carrot, else → add banana. serve at the end with no indent.',
+    hint2: 'for i in range(size): then inside it, if teal → add carrot, else → add banana. serve at the end with no indent.',
   },
   'dj-09': {
-    steps: ['Monkeys and bears get the same smoothie.', 'Join both checks with `or` in one if line.', 'Use `else:` for everyone else, then `serve`.'],
-    example: { code: 'if customer == "owl" or customer == "deer":', says: 'True when the customer is an owl, or a deer.' },
-    hint2: 'if customer == "monkey" or customer == "bear": add banana. else: add mango. serve.',
+    steps: ['Gold customers and coral customers get the same smoothie.', 'Join both checks with `or` in one if line.', 'Use `else:` for everyone else, then `serve`.'],
+    example: { code: 'if customer == "violet" or customer == "blue":', says: 'True when the customer is violet, or blue.' },
+    hint2: 'if customer == "gold" or customer == "coral": add banana. else: add mango. serve.',
   },
   'dj-10': {
-    steps: ['Check for monkeys with an `if`, and add banana.', 'Inside that if, indented once more, check `if size == 3:` and add coconut.', 'Use `else:` for everyone else (berry), then `serve`.'],
-    example: { code: 'if customer == "owl":\n    add berry\n    if size == 3:\n        add mango', says: 'The second if is inside the first, so only big owls get a mango.' },
+    steps: ['Check for gold customers with an `if`, and add banana.', 'Inside that if, indented once more, check `if size == 3:` and add coconut.', 'Use `else:` for everyone else (berry), then `serve`.'],
+    example: { code: 'if customer == "violet":\n    add berry\n    if size == 3:\n        add mango', says: 'The second if is inside the first, so only big violet customers get a mango.' },
     hint2: 'The inner if is indented 4 spaces more than add banana.',
   },
   'dj-11': {
     steps: ['First pick the main fruit with if / elif / else.', 'Then, in a separate if, add coconut for size 3.', 'End with `serve`.'],
-    hint2: 'if monkey → banana, elif rabbit → carrot, else → mango. Then a new if size == 3 → coconut. Then serve.',
+    hint2: 'if gold → banana, elif teal → carrot, else → mango. Then a new if size == 3 → coconut. Then serve.',
   },
   'dj-12': {
-    steps: ['Read the night market menu carefully.', 'Owls get one berry for each size point. Use a loop inside the owl check.', 'Bears get two fruits, rabbits a carrot, everyone else a coconut. Then `serve`.'],
-    hint2: 'if owl: loop size times adding berry. elif bear: banana and mango. elif rabbit: carrot. else: coconut.',
+    steps: ['Read the night market menu carefully.', 'Violet customers get one berry for each size point. Use a loop inside the violet check.', 'Coral customers get two fruits, teal customers a carrot, everyone else a coconut. Then `serve`.'],
+    hint2: 'if violet: loop size times adding berry. elif coral: banana and mango. elif teal: carrot. else: coconut.',
   },
 
   /* ---------- Function Factory (Fix) ---------- */

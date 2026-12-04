@@ -59,11 +59,11 @@ export function runTower(level: TowerLevel, source: string, friendly = true): To
           if (++executed > TOWER.maxStatements) fail('Your program ran for too long.', s.line);
           if (s.k === 'add') {
             const potion = s.item as Potion;
-            if (given) fail(`Luna already gave the ${v.animal} a ${given} potion. Give one potion to each visitor.`, s.line);
+            if (given) fail(`Luna already gave the ${v.color} visitor a ${given} potion. Give one potion to each visitor.`, s.line);
             given = potion;
             const want = level.rule(v.stars), ok = potion === want;
             events.push({ type: 'give', line: s.line, i, potion, ok });
-            if (!ok) fail(`The ${v.animal} had ${star(v.stars)}, so it needed a ${want} potion, but got ${potion}.`, s.line);
+            if (!ok) fail(`The ${v.color} visitor had ${star(v.stars)}, so it needed a ${want} potion, but got ${potion}.`, s.line);
           } else if (s.k === 'if') {
             let ran = false;
             for (const b of s.branches) {
@@ -80,7 +80,7 @@ export function runTower(level: TowerLevel, source: string, friendly = true): To
         }
       };
       exec(program, { stars: v.stars });
-      if (!given) fail(`Luna never gave the ${v.animal} (${star(v.stars)}) a potion. Every visitor needs a ${give} block.`);
+      if (!given) fail(`Luna never gave the ${v.color} visitor (${star(v.stars)}) a potion. Every visitor needs a ${give} block.`);
     });
     outcome = { status: 'win', message: 'Every visitor got the right potion!' };
   } catch (error) {

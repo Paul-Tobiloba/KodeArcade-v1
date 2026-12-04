@@ -358,9 +358,9 @@ describe("Code Explorers: Luna's Potion Tower (comparing numbers, blocks)", () =
   }
   it('says who got the wrong potion and why', () => {
     const l = potionTower[0];
-    expect(runTower(l, 'if stars < 5:\n    add gold\nelse:\n    add silver').message).toBe('The owl had 7 stars, so it needed a gold potion, but got silver.');
-    expect(runTower(l, 'if stars > 5:\n    add gold').message).toBe('Luna never gave the bear (3 stars) a potion. Every visitor needs a give block.');
-    expect(runTower(l, 'if stars > 0:\n    add gold\n    add gold').message).toBe('Luna already gave the owl a gold potion. Give one potion to each visitor.');
+    expect(runTower(l, 'if stars < 5:\n    add gold\nelse:\n    add silver').message).toBe('The violet visitor had 7 stars, so it needed a gold potion, but got silver.');
+    expect(runTower(l, 'if stars > 5:\n    add gold').message).toBe('Luna never gave the coral visitor (3 stars) a potion. Every visitor needs a give block.');
+    expect(runTower(l, 'if stars > 0:\n    add gold\n    add gold').message).toBe('Luna already gave the violet visitor a gold potion. Give one potion to each visitor.');
   });
   it('asks for the new block when a level is about it', () => {
     expect(runTower(potionTower[0], 'add gold').message).toBe('This level is about checking the stars. Use an if stars block to choose the potion.');

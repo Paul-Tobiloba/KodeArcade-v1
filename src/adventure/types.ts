@@ -84,16 +84,16 @@ export type RunResult = {
 /* ---------- Front-view stand worlds (Decision Jungle) ----------
  * Milo runs a smoothie stand. Customers come one at a time; the learner's code runs once
  * for each customer, can check facts like `customer` and `size`, and must `serve` once. */
-export type Animal = 'monkey' | 'rabbit' | 'bear' | 'owl' | 'deer' | 'elephant';
 export type Fruit = 'banana' | 'carrot' | 'mango' | 'berry' | 'coconut';
-export type Customer = { animal: Animal; size: number };
+/** A smoothie customer: one of the colour mascots, and how hungry it is (1 to 3). */
+export type Customer = { color: MascotColor; size: number };
 export type StandLevel = Omit<Level, 'start' | 'things' | 'water' | 'bridges' | 'boltsNeeded'> & {
   view: 'stand';
   customers: Customer[];
   /** What each customer should get, in any order. */
   order: (c: Customer) => Fruit[];
   /** The chalkboard: who, and what they get. */
-  menu: { who: string; animal?: Animal; gets: Fruit[]; note?: string }[];
+  menu: { who: string; color?: MascotColor; gets: Fruit[]; note?: string }[];
   /** Facts the code can check. `size` appears once sizes matter. */
   facts: ('customer' | 'size')[];
 };
@@ -184,10 +184,12 @@ export type ReefResult = Omit<RunResult, 'events'> & { events: ReefEvent[] };
  * runs once per visitor, with `stars` to check; it must `add` (give) exactly one potion, and
  * it must be the one the rules on the spell board say. */
 export type Potion = 'gold' | 'silver' | 'ruby';
-export type Visitor = 'owl' | 'bear' | 'deer' | 'elephant' | 'monkey' | 'rabbit';
+/** The customer mascots' colours (see Mascot.tsx). */
+export type MascotColor = 'violet' | 'teal' | 'coral' | 'gold' | 'blue';
+export type Visitor = MascotColor;
 export type TowerLevel = Omit<Level, 'start' | 'things' | 'water' | 'bridges' | 'boltsNeeded'> & {
   view: 'tower';
-  visitors: { animal: Visitor; stars: number }[];
+  visitors: { color: Visitor; stars: number }[];
   /** Which potion a visitor with this many stars needs. */
   rule: (stars: number) => Potion;
   /** The spell board, in words: like [['more than 5', 'gold'], ['otherwise', 'silver']]. */

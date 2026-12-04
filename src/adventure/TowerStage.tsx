@@ -1,7 +1,8 @@
 // Stage for Luna's Potion Tower (Code Explorers, comparing numbers). Visitors queue in front of
 // the tower holding star cards; Luna brews at her window and the potion flies to the visitor at
 // the front. The spell board says which potion each card needs. This file only draws.
-import { CastActor, type HeroCue, type HeroMood } from './RiveHero';
+import type { HeroCue, HeroMood } from './RiveHero';
+import Mascot from './Mascot';
 import LunaCard from './LunaCat';
 import type { Potion, TowerLevel, Visitor } from './types';
 
@@ -25,7 +26,6 @@ export type TowerView = {
 export const freshTower = (level: TowerLevel): TowerView => ({ at: 0, moods: level.visitors.map(() => 'normal'), cues: level.visitors.map(() => undefined), gone: level.visitors.map(() => false), held: level.visitors.map(() => null), flying: null, check: null, glow: 0 });
 
 const pct = (v: number, of: number) => `${(v / of) * 100}%`;
-const cap = (s: string) => s[0].toUpperCase() + s.slice(1);
 
 export function Bottle({ potion, x = 0, y = 0, s = 1 }: { potion: Potion; x?: number; y?: number; s?: number }) {
   const [fill, dark] = POTION_COLOR[potion];
@@ -87,10 +87,9 @@ function Card({ stars, check }: { stars: number; check: TowerView['check'] }) {
   </svg>;
 }
 
-function VisitorArt({ animal, mood, cue }: { animal: Visitor; mood: HeroMood; cue?: { name: HeroCue; key: number } }) {
-  const board = `Customer${cap(animal)}`;
-  return <CastActor file="customers" artboard={board} stateMachine="CustomerState" mood={mood} cue={cue} className="adv-tower-actor-art"
-    drawing={<img className="adv-rive-fallback" src={`/rive/adventure/fallback/customers/${board}-${mood}.svg`} alt="" draggable={false} />} />;
+/** A visitor: one of the customer mascots. It has no walk-in or leave moves, so `cue` is not used. */
+function VisitorArt({ color, mood }: { color: Visitor; mood: HeroMood; cue?: { name: HeroCue; key: number } }) {
+  return <Mascot color={color} mood={mood === 'happy' ? 'happy' : mood === 'sad' ? 'sad' : 'idle'} className="adv-tower-actor-art" />;
 }
 
 export default function TowerStage({ level, view }: { level: TowerLevel; view: TowerView }) {
@@ -103,7 +102,7 @@ export default function TowerStage({ level, view }: { level: TowerLevel; view: T
       const x = gone ? SPOT + 230 : SPOT - k * GAP;
       return <div key={i} className="adv-tower-actor" style={{ left: pct(x - ACTOR / 2, W), top: pct(GROUND - ACTOR, H), width: pct(ACTOR, W), transform: `scale(${k > 0 ? .82 : 1})`, opacity: gone ? 0 : 1 }}>
         {!gone && <Card stars={v.stars} check={k === 0 ? view.check : null} />}
-        <VisitorArt animal={v.animal} mood={view.moods[i]} cue={view.cues[i]} />
+        <VisitorArt color={v.color} mood={view.moods[i]} cue={view.cues[i]} />
         {view.held[i] && <svg className="adv-tower-held" viewBox="-30 -36 60 66" aria-hidden="true"><Bottle potion={view.held[i]!} /></svg>}
       </div>;
     })}

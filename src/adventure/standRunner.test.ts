@@ -60,6 +60,6 @@ describe('if / elif / else in the language', () => {
   it('serves exactly once per customer, and explains a wrong smoothie', () => {
     expect(runStand(dj('dj-01'), 'add banana').message).toContain('never served');
     expect(runStand(dj('dj-01'), 'add banana\nserve\nserve').message).toContain('already served');
-    expect(runStand(dj('dj-03'), 'add banana\nserve').message).toBe('The owl wanted mango, but got banana.');
+    expect(runStand(dj('dj-03'), 'add banana\nserve').message).toBe('The violet customer wanted mango, but got banana.');
   });
 });

@@ -38,6 +38,8 @@ export default function TrackPicker({ progress, last, faces, onPick }: Props) {
           </div>
         </li>;
       })}</ul>
+      {/* Required by the CC BY 4.0 licence of the customer mascot. */}
+      <p className="adv-credits">Customer mascot: <a href="https://rive.app/marketplace/29117-55196-fully-customizable-mascot-rig-and-dynamic-accessory-system/" target="_blank" rel="noopener noreferrer">“Blinky” by VinCrea</a>, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a>. Colour variants by KodeArcade.</p>
     </main>
   </div>;
 }

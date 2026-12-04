@@ -33,13 +33,13 @@ export function runStand(level: StandLevel, source: string): StandResult {
   const list = listOf('a plain smoothie');
   return runQueue<StandLevel['customers'][number], Fruit>(source, {
     commands: level.commands, target: level.target, items: FRUITS, facts: level.facts,
-    people: level.customers, factsOf: c => ({ customer: c.animal, size: c.size }), order: level.order,
+    people: level.customers, factsOf: c => ({ customer: c.color, size: c.size }), order: level.order,
     words: {
-      who: c => c.animal, list, full: 'the cup is full! A smoothie holds at most 8 fruit.',
-      twice: c => `Milo already served the ${c.animal}. Use serve once for each customer.`,
-      never: c => `Milo never served the ${c.animal}. Every customer needs a serve.`,
+      who: c => `${c.color} customer`, list, full: 'the cup is full! A smoothie holds at most 8 fruit.',
+      twice: c => `Milo already served the ${c.color} customer. Use serve once for each customer.`,
+      never: c => `Milo never served the ${c.color} customer. Every customer needs a serve.`,
       win: 'Every customer got the right smoothie!',
-      wanted: (c, want, got) => `The ${c.animal}${level.facts.includes('size') ? ` (size ${c.size})` : ''} wanted ${list(want)}, but got ${list(got)}.`,
+      wanted: (c, want, got) => `The ${c.color} customer${level.facts.includes('size') ? ` (size ${c.size})` : ''} wanted ${list(want)}, but got ${list(got)}.`,
     },
   });
 }

@@ -24,7 +24,10 @@ const writeStore = (key: string, value: string | null) => { try { if (value === 
 export function useAdventureSave(known: { id: string }[]) {
   const { session, loading } = useAccountSession();
   const student = session?.user.principalKind === 'learner' ? session.user.id : null;
-  const [save, setSaveState] = useState<AdventureSave>(emptyAdventure);
+  // A blank placeholder until we know who is playing. It is never written anywhere: writing it
+  // before the real progress loads would wipe that progress.
+  const [blank] = useState<AdventureSave>(emptyAdventure);
+  const [save, setSaveState] = useState<AdventureSave>(blank);
   const [status, setStatus] = useState<SaveStatus>('checking');
   const mode = useRef<{ kind: 'none' } | { kind: 'browser' } | { kind: 'account'; userId: string }>({ kind: 'none' });
   const sent = useRef(''), timer = useRef<ReturnType<typeof setTimeout>>(undefined), busy = useRef(false), latest = useRef(save);
@@ -83,6 +86,7 @@ export function useAdventureSave(known: { id: string }[]) {
   const setSave = (update: (s: AdventureSave) => AdventureSave) => setSaveState(s => { const next = update(s); latest.current = next; return next; });
   useEffect(() => {
     const where = mode.current;
+    if (save === blank) return;
     if (where.kind === 'browser') { writeStore(ADVENTURE_KEY, JSON.stringify(save)); return; }
     if (where.kind !== 'account' || status === 'loading') return;
     if (JSON.stringify(save) === sent.current) return;
