@@ -105,11 +105,11 @@ const WORLDS: { track: TrackId; name: string; idea: string; open: boolean; sky: 
   { track: 'explorers', name: 'Byte\'s Fix-it Shop', idea: 'if · else blocks', open: true, sky: '#f9b68a', ground: '#e57a4f', front: '#b8502c', sun: '#fff3c4' },
   { track: 'explorers', name: 'Function Factory', idea: 'make a block', open: true, sky: '#c9d3f2', ground: '#7b86b8', front: '#4f5a8e', sun: '#f26b5e' },
   { track: 'creators', name: 'Robot City', idea: 'step · turn · turnTo · distanceTo', open: true, sky: '#2a1f78', ground: '#9de3cc', front: '#4cc79f', sun: '#f6c445' },
-  { track: 'creators', name: 'Looping Jungle', idea: 'for loops', open: false, sky: '#bfe8a6', ground: '#4f9e4a', front: '#2d6e34', sun: '#ffe28c' },
-  { track: 'creators', name: 'Decision Jungle', idea: 'if · elif · else', open: false, sky: '#f9b68a', ground: '#e57a4f', front: '#b8502c', sun: '#fff3c4' },
-  { track: 'creators', name: 'Function Factory', idea: 'def · parameters · return', open: false, sky: '#c9d3f2', ground: '#7b86b8', front: '#4f5a8e', sun: '#f26b5e' },
-  { track: 'creators', name: 'Treasure Grove', idea: 'lists · strings', open: false, sky: '#ffe6a8', ground: '#d9a441', front: '#9b6a1c', sun: '#fff' },
-  { track: 'creators', name: 'Game Lab', idea: 'state · objects · testing', open: false, sky: '#1d2a5e', ground: '#5b6fd6', front: '#3a47a0', sun: '#5fe3d0' },
+  { track: 'creators', name: 'Looping Jungle', idea: 'for loops', open: true, sky: '#bfe8a6', ground: '#4f9e4a', front: '#2d6e34', sun: '#ffe28c' },
+  { track: 'creators', name: 'Decision Jungle', idea: 'if · elif · else', open: true, sky: '#f9b68a', ground: '#e57a4f', front: '#b8502c', sun: '#fff3c4' },
+  { track: 'creators', name: 'Function Factory', idea: 'def · parameters · return', open: true, sky: '#c9d3f2', ground: '#7b86b8', front: '#4f5a8e', sun: '#f26b5e' },
+  { track: 'creators', name: 'Treasure Grove', idea: 'lists · strings', open: true, sky: '#ffe6a8', ground: '#d9a441', front: '#9b6a1c', sun: '#fff' },
+  { track: 'creators', name: 'Game Lab', idea: 'state · objects · testing', open: true, sky: '#1d2a5e', ground: '#5b6fd6', front: '#3a47a0', sun: '#5fe3d0' },
 ];
 const LOCK = <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2" /><path d="M8 11V7a4 4 0 018 0v4" /></svg>;
 const plain = (text: string) => text.replace(/`/g, '');
@@ -270,7 +270,7 @@ export default function AdventureApp() {
     <section className="adv-worlds" aria-label="Worlds">
       <div className="adv-worlds-head"><h2>Your worlds</h2><span>Each world teaches one new idea.</span></div>
       <ul>{WORLDS.filter(w => w.track === trackId).map(w => {
-        const pi = PLAY.findIndex(x => x.name === w.name), open = pi >= 0 && worldOpen(save, pi), here = pi === current;
+        const pi = PLAY.findIndex(x => x.name === w.name && x.track === w.track), open = pi >= 0 && worldOpen(save, pi), here = pi === current;
         const art = <svg viewBox="0 0 300 110" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="300" height="110" fill={w.sky} /><path d="M0 80 Q75 50 150 72 T300 64 V110 H0z" fill={w.ground} /><path d="M0 96 Q90 78 170 92 T300 88 V110 H0z" fill={w.front} /><circle cx="248" cy="30" r="14" fill={w.sun} /></svg>;
         const body = <div className="adv-world-body"><div className="adv-world-name"><strong>{w.name}</strong><em>{here ? 'Playing' : open ? (worldDone(save, PLAY[pi]) ? 'Finished' : 'Open') : pi >= 0 ? 'Locked' : 'Coming soon'}</em></div><span>{w.idea}</span></div>;
         return <li key={w.name} className={`${open ? 'open' : ''}${here ? ' here' : ''}`}>{open && !here ? <button className="adv-world-go" onClick={() => goWorld(PLAY[pi])} aria-label={`Open ${w.name}`}>{art}{body}</button> : <>{art}{body}</>}</li>;
