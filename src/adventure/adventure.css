@@ -556,3 +556,10 @@
 .adv-meadow-question { font: 700 22px/1.25 Fredoka, sans-serif; color: #3d2410; }
 .adv-meadow-sobo { position: absolute; }
 .adv-meadow-sobo-art { position: absolute; inset: 0; width: 100%; height: 100%; }
+/* Where progress is saved: account, saving, offline, or this browser. */
+.adv-save { font-size: 13px; font-weight: 700; white-space: nowrap; }
+.adv-save-account { background: #dff7e3; color: #1f6a32; }
+.adv-save-saving { background: #fff4c4; color: #6b5200; }
+.adv-save-offline { background: #ffe1d6; color: #8a2a10; }
+.adv-save-browser { background: rgba(255,255,255,.14); color: #fff; }
+@media (max-width: 520px) { .adv-save { display: none; } }

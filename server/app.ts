@@ -8,6 +8,7 @@ import { createAccountRoutes } from './account.js';
 import { createClassroomRoutes } from './classrooms.js';
 import { createStudentRoutes } from './student.js';
 import { createProgressRoutes } from './progress.js';
+import { createAdventureRoutes } from './adventure.js';
 import { createSchoolRoutes } from './schools.js';
 import { createFamilyRoutes } from './family.js';
 import { createByteRoutes, type BytePilotConfig } from './byte.js';
@@ -19,7 +20,7 @@ export function createApp(auth: Pick<Auth, 'handler'>, config: Pick<ServerConfig
   const app = new Hono();
   app.use('*', secureHeaders());
   app.use('/api/*', async (c, next) => { c.header('Cache-Control', 'no-store'); await next(); });
-  app.use('/api/*', async (c, next) => bodyLimit({ maxSize: c.req.path.startsWith('/api/student/progress/') ? 1024 * 1024 : /^\/api\/manage\/classes\/[^/]+\/students\/import$/.test(c.req.path) ? 64 * 1024 : 16 * 1024, onError: c => c.json({ error: 'Payload too large' }, 413) })(c, next));
+  app.use('/api/*', async (c, next) => bodyLimit({ maxSize: c.req.path.startsWith('/api/student/progress/') || c.req.path === '/api/student/adventure' ? 1024 * 1024 : /^\/api\/manage\/classes\/[^/]+\/students\/import$/.test(c.req.path) ? 64 * 1024 : 16 * 1024, onError: c => c.json({ error: 'Payload too large' }, 413) })(c, next));
   app.use('/api/*', async (c, next) => {
     if (!['GET', 'HEAD', 'OPTIONS'].includes(c.req.method)) {
       if (c.req.header('Origin') !== config.APP_ORIGIN || c.req.header('Sec-Fetch-Site') === 'cross-site') {
@@ -83,6 +84,7 @@ export function createApp(auth: Pick<Auth, 'handler'>, config: Pick<ServerConfig
       app.route('/api/byte', createByteRoutes(accounts.auth, accounts.db, config.BETTER_AUTH_SECRET, bytePilot));
       app.route('/api/student', createStudentRoutes(accounts.auth, accounts.db, classroomConfig));
       app.route('/api/student/progress', createProgressRoutes(accounts.auth, accounts.db, classroomConfig));
+      app.route('/api/student/adventure', createAdventureRoutes(accounts.auth, accounts.db, classroomConfig));
     }
   }
   app.notFound(c => c.json({ error: 'Not found' }, 404));

@@ -31,13 +31,15 @@ import { functionFactory } from './levels/functionFactory';
 import { decisionJungle } from './levels/decisionJungle';
 import { GigiFace, TRAY } from './CodePanel';
 import RiveHero from './RiveHero';
+import LoadingScreen from '../LoadingScreen';
+import { useAdventureSave, type SaveStatus } from './useAdventureSave';
 import { ByteFace } from './ByteArt';
 import { Sprite } from './Stage';
 import { robotCity } from './levels/robotCity';
 import { loopingJungle } from './levels/loopingJungle';
 import { JungleMapArt } from './JungleArt';
 import TrackPicker, { TRACKS, type TrackId } from './TrackPicker';
-import { ADVENTURE_KEY, levelRecord, nextStop, noteHint, readAdventure, recordRun, saveDraft, unlocked, worldStars, type AdventureSave } from './save';
+import { levelRecord, nextStop, noteHint, recordRun, saveDraft, unlocked, worldStars, type AdventureSave } from './save';
 import type { ArcadeLevel, FactoryLevel, GridLevel, CoopLevel, GroveLevel, Level, MeadowLevel, ReefLevel, ShopLevel, TowerLevel, SideLevel, StandLevel, TileLevel } from './types';
 type AnyLevel = Level | SideLevel | StandLevel | ShopLevel | FactoryLevel | GroveLevel | ArcadeLevel | TileLevel | GridLevel | ReefLevel | TowerLevel | CoopLevel | MeadowLevel;
 import './adventure.css';
@@ -191,22 +193,28 @@ function MapHero({ hero }: { hero: 'byte' | 'gigi' | 'milo' | 'fix' | 'nova' | '
   return <RiveHero hero={hero} cue={{ name: 'greet', key: 1 }} className="adv-map-byte adv-map-gigi" />;
 }
 
-function load(): AdventureSave {
-  try { return readAdventure(localStorage.getItem(ADVENTURE_KEY), ALL); } catch { return readAdventure(null, ALL); }
-}
 const route = () => location.hash.split('/').slice(2).join('/');
 
+/** Where this child's progress is being kept, in a few words. */
+function SaveNote({ status }: { status: SaveStatus }) {
+  const [text, title] = status === 'account' ? ['Saved to your account', 'Your stars and code are saved to your account.']
+    : status === 'saving' ? ['Saving…', 'Saving to your account.']
+    : status === 'offline' ? ['Saved here for now', 'Your account could not be reached. Progress is kept on this device and sent when it can be.']
+    : ['Saved in this browser', 'Not logged in: progress stays in this browser. Log in with your class card to save it to your account.'];
+  return <span className={`adv-pill adv-save adv-save-${status}`} title={title} role="status">{text}</span>;
+}
+
 export default function AdventureApp() {
-  const [save, setSave] = useState<AdventureSave>(load);
+  const { save, setSave, status } = useAdventureSave(ALL);
   const [levelId, setLevelId] = useState(route());
   const [soundOn] = useState(true);
   useEffect(() => { const change = () => setLevelId(route()); addEventListener('hashchange', change); return () => removeEventListener('hashchange', change); }, []);
-  useEffect(() => { try { localStorage.setItem(ADVENTURE_KEY, JSON.stringify(save)); } catch { /* Private mode: progress lasts for this visit only. */ } }, [save]);
   useEffect(() => { window.scrollTo(0, 0); }, [levelId]);
   const mapScroll = useRef<HTMLDivElement>(null);
   const go = (id?: string) => { location.hash = id ? `#/adventure/${id}` : '#/adventure'; };
   const goWorld = (w: PlayWorld) => { rememberTrack(w.track); location.hash = `#/adventure/world/${w.id}`; };
 
+  if (status === 'checking' || status === 'loading') return <LoadingScreen label={status === 'loading' ? 'Opening your saved adventures…' : undefined} />;
   const wi = PLAY.findIndex(w => w.levels.some(l => l.id === levelId));
   if (wi >= 0 && worldOpen(save, wi)) {
     const world = PLAY[wi], levels = world.levels, index = levels.findIndex(l => l.id === levelId);
@@ -264,6 +272,7 @@ export default function AdventureApp() {
       <a className="adv-bar-button" href="#/adventure"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6" /></svg>Adventures</a>
       <div className="adv-bar-title"><span className="adv-eyebrow">Adventure · {track.name}</span><h1>Journey map</h1></div>
       <span className="adv-pill adv-pill-first" aria-label={`${stars.done} of ${levels.length} stops finished`}><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2L4 14h7l-1 8 9-12h-7z" fill="#f6c445" /></svg>{stars.done} / {levels.length}</span>
+      <SaveNote status={status} />
       <span className="adv-pill" aria-label={`${stars.earned} stars earned`}><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l3 6.5 7 .8-5.2 4.8 1.5 7L12 17.6 5.7 21l1.5-7L2 9.3l7-.8z" fill="#f6c445" /></svg>{stars.earned}</span>
     </header>
     <section className={`adv-map-wrap adv-map-${world.id}`} aria-label={`${world.name} levels`}>

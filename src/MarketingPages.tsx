@@ -6,12 +6,13 @@ import { courses } from './courses';
 import { modulesFor } from './curriculum';
 import TypingCards from './TypingCards';
 export const adventures = [
+  { title: 'Adventure Mode', description: 'Play through 20 worlds with Byte, Finn, Luna, SOBO and friends. Picture arrows for Grades 1–2, blocks for Grades 3–4, Python for Grades 5–6.', image: 'byte-adventure.png', style: '', level: 'Grades 1–6', href: '/#/adventure', activities: '20 worlds' },
   ...courses.map(course => ({ title: course.title, description: course.description, image: course.arrows ? 'adventure-sky.png' : 'jumping-game.png', style: '', level: `Grade ${course.grade}`, href: `/#/learn/${course.id}`, activities: `${modulesFor(course.id).filter(module => module.topicId !== 'project').reduce((total, module) => total + module.challengeIds.length, 0)} challenges + project` })),
   { title: 'Computer Explorers', description: 'Practise clicking, dragging and using a keyboard. Ages 6+.', image: 'space-story.png', style: '', level: 'Ages 6+', href: '/#/learn/computer', activities: '20 activities' },
 ];
 
 export type MarketingPage = 'home' | 'courses' | 'how-it-works' | 'parents' | 'for-schools';
-const destinations = [{ page: 'how-it-works', label: 'How it works' }, { page: 'courses', label: 'Courses' }, { page: 'for-schools', label: 'For schools' }, { page: 'parents', label: 'For Parents' }, { page: 'student-login', label: 'Student login' }];
+const destinations = [{ page: 'adventure', label: 'Adventure' }, { page: 'how-it-works', label: 'How it works' }, { page: 'courses', label: 'Courses' }, { page: 'for-schools', label: 'For schools' }, { page: 'parents', label: 'For Parents' }, { page: 'student-login', label: 'Student login' }];
 function Brand() { return <a className="landing-brand" href="/" aria-label="KodeArcade home"><img src="/brand/mark-color.svg" width="36" height="36" alt="" /><span>KodeArcade</span></a>; }
 export function MarketingNav({ page, search }: { page: MarketingPage; search?: ReactNode }) {
   const { session } = useAccountSession();
