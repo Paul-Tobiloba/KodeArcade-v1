@@ -27,7 +27,7 @@ export function textToBlocks(code: string, names: string[], allowed: Command[], 
       case 'turnBy': return { type: 'adv_turn_by', fields: { AMOUNT: after(s, 'turn') } };
       case 'turnTo': return { type: 'adv_turnto', fields: { TARGET: s.target } };
       case 'act': return { type: friendly && s.act === 'serve' ? 'adv_fixit' : ACT_BLOCK[s.act] };
-      case 'add': return { type: 'adv_add', fields: { ITEM: s.item } };
+      case 'add': return { type: friendly ? 'adv_give' : 'adv_add', fields: { ITEM: s.item } };
       case 'put': {
         const value = after(s, s.verb);
         if (friendly && s.verb === 'feed' && /^[A-Za-z_]\w*$/.test(value)) return { type: 'adv_feed', fields: { NAME: value } };
@@ -50,6 +50,8 @@ export function textToBlocks(code: string, names: string[], allowed: Command[], 
         return [
           ...s.branches.map((br, i) => {
             const cond = condAt(br.line, i ? 'elif' : 'if'), color = friendly ? /^robot\s*==\s*"(\w+)"$/.exec(cond)?.[1] : undefined;
+            const cmp = friendly ? /^([A-Za-z_]\w*)\s*(>|<|==)\s*(\d+)$/.exec(cond) : null;
+            if (cmp) return wrap(i ? 'adv_elif_cmp' : 'adv_if_cmp', br.body, { FACT: cmp[1], OP: cmp[2] === '==' ? '=' : cmp[2], NUM: cmp[3] });
             return color ? wrap(i ? 'adv_elif_is' : 'adv_if_is', br.body, { COLOR: color }) : wrap(i ? 'adv_elif' : 'adv_if', br.body, { COND: cond });
           }),
           ...(s.otherwise ? [wrap(friendly ? 'adv_otherwise' : 'adv_else', s.otherwise.body)] : []),
@@ -120,6 +122,14 @@ export function blocksToText(state: WorkspaceState | { blocks?: { blocks?: Block
           break;
         }
         case 'adv_fixit': emit(`${indent}serve`, cur.id); break;
+        case 'adv_give': emit(`${indent}add ${val('ITEM', 'gold')}`, cur.id); break;
+        case 'adv_if_cmp': case 'adv_elif_cmp': {
+          const op = val('OP', '>');
+          emit(`${indent}${cur.type === 'adv_if_cmp' ? 'if' : 'elif'} ${val('FACT', 'stars')} ${op === '=' ? '==' : op} ${val('NUM', '5')}:`, cur.id);
+          if (cur.inputs?.DO?.block) walk(cur.inputs.DO.block, `${indent}    `);
+          else emit(`${indent}    # add blocks inside`);
+          break;
+        }
         case 'adv_let': emit(`${indent}${val('NAME', 'pellets')} = ${val('VALUE', '0')}`, cur.id); break;
         case 'adv_change': { const by = Number(val('BY', '1')) || 0; emit(`${indent}${val('NAME', 'pellets')} ${by < 0 ? '-=' : '+='} ${Math.abs(by)}`, cur.id); break; }
         case 'adv_feed': emit(`${indent}feed ${val('NAME', 'pellets')}`, cur.id); break;
@@ -156,7 +166,7 @@ export function blocksToText(state: WorkspaceState | { blocks?: { blocks?: Block
 }
 
 /** Which blocks the toolbox offers for the commands a level allows. */
-export function toolboxFor(allowed: Command[], names: string[], friendly = false, machines: string[] = [], variables: string[] = []): { kind: 'block'; type: string; fields?: Record<string, string> }[] {
+export function toolboxFor(allowed: Command[], names: string[], friendly = false, machines: string[] = [], variables: string[] = [], facts: string[] = []): { kind: 'block'; type: string; fields?: Record<string, string> }[] {
   const out: { kind: 'block'; type: string; fields?: Record<string, string> }[] = [];
   const has = (c: Command) => allowed.includes(c);
   if (has('step')) out.push({ kind: 'block', type: 'adv_step', fields: { AMOUNT: '10' } });
@@ -165,7 +175,7 @@ export function toolboxFor(allowed: Command[], names: string[], friendly = false
   if (has('turnTo')) out.push({ kind: 'block', type: 'adv_turnto' });
   if (has('walk')) out.push({ kind: 'block', type: 'adv_walk', fields: { AMOUNT: '1' } });
   for (const a of ['jump', 'climb', 'plank', 'pick', 'drop'] as const) if (has(a)) out.push({ kind: 'block', type: ACT_BLOCK[a] });
-  if (has('add')) for (const item of names) out.push({ kind: 'block', type: 'adv_add', fields: { ITEM: item } });
+  if (has('add')) for (const item of names) out.push({ kind: 'block', type: friendly ? 'adv_give' : 'adv_add', fields: { ITEM: item } });
   if (has('serve')) out.push({ kind: 'block', type: friendly ? 'adv_fixit' : 'adv_serve' });
   if (has('place')) for (const part of PICK_PARTS) out.push({ kind: 'block', type: friendly ? 'adv_place_pick' : 'adv_place', fields: { VALUE: part } });
   if (has('paint')) out.push(...(friendly ? [{ kind: 'block' as const, type: 'adv_paint_pick', fields: { VALUE: 'red' } }] : [{ kind: 'block' as const, type: 'adv_paint', fields: { VALUE: 'red' } }, { kind: 'block' as const, type: 'adv_paint', fields: { VALUE: 'color' } }]));
@@ -184,11 +194,13 @@ export function toolboxFor(allowed: Command[], names: string[], friendly = false
     else out.push({ kind: 'block', type: 'adv_def', fields: { NAME: 'car', PARAMS: 'color' } }, { kind: 'block', type: 'adv_call', fields: { CALL: 'car(red)' } });
   }
   if (has('return')) out.push({ kind: 'block', type: 'adv_return', fields: { VALUE: 'n * 2' } });
-  if (has('if')) out.push(friendly ? { kind: 'block', type: 'adv_if_is', fields: { COLOR: 'red' } } : { kind: 'block', type: 'adv_if', fields: { COND: 'customer == "monkey"' } });
-  if (has('elif')) out.push(friendly ? { kind: 'block', type: 'adv_elif_is', fields: { COLOR: 'blue' } } : { kind: 'block', type: 'adv_elif', fields: { COND: 'customer == "rabbit"' } });
+  // Explorers: a number to compare (like stars) gets "if stars > 5"; the robot's colour gets "if robot is red".
+  const number = friendly && facts.length > 0 && facts[0] !== 'robot' ? facts[0] : null;
+  if (has('if')) out.push(number ? { kind: 'block', type: 'adv_if_cmp', fields: { FACT: number, OP: '>', NUM: '5' } } : friendly ? { kind: 'block', type: 'adv_if_is', fields: { COLOR: 'red' } } : { kind: 'block', type: 'adv_if', fields: { COND: 'customer == "monkey"' } });
+  if (has('elif')) out.push(number ? { kind: 'block', type: 'adv_elif_cmp', fields: { FACT: number, OP: '<', NUM: '3' } } : friendly ? { kind: 'block', type: 'adv_elif_is', fields: { COLOR: 'blue' } } : { kind: 'block', type: 'adv_elif', fields: { COND: 'customer == "rabbit"' } });
   if (has('else')) out.push({ kind: 'block', type: friendly ? 'adv_otherwise' : 'adv_else' });
   if (has('for')) out.push(friendly ? { kind: 'block', type: 'adv_repeat', fields: { COUNT: '3' } } : { kind: 'block', type: 'adv_for', fields: { VAR: 'i', COUNT: '3' } });
   // Explorers: the choice blocks and your own blocks are what those worlds are about, so they come first.
-  const choice = (b: { type: string }) => ['adv_if_is', 'adv_elif_is', 'adv_otherwise', 'adv_make', 'adv_build'].includes(b.type);
+  const choice = (b: { type: string }) => ['adv_if_is', 'adv_elif_is', 'adv_if_cmp', 'adv_elif_cmp', 'adv_otherwise', 'adv_make', 'adv_build'].includes(b.type);
   return friendly ? [...out.filter(choice), ...out.filter(b => !choice(b))] : out;
 }

@@ -11,6 +11,7 @@ Blockly.setLocale(En as unknown as Record<string, string>);
 let currentNames: string[] = ['dock'];
 let currentMachines: string[] = ['car'];
 let currentVariables: string[] = ['pellets'];
+let currentFacts: string[] = ['stars'];
 const MOVE = '#2f6fd6', ACT = '#e07a1f', LOOP = '#7a3fd1', IF = '#c2407a', FN = '#0f8f80', VAR = '#b8601a';
 if (!Blockly.Blocks.adv_step) {
   Blockly.defineBlocksWithJsonArray([
@@ -53,6 +54,9 @@ if (!Blockly.Blocks.adv_step) {
     { type: 'adv_let', message0: 'set %1 to %2', args0: [{ type: 'input_dummy', name: 'SLOT' }, { type: 'field_number', name: 'VALUE', value: 2, min: 0, max: 20, precision: 1 }], previousStatement: null, nextStatement: null, colour: VAR, tooltip: 'Puts a number in the variable box.' },
     { type: 'adv_change', message0: 'change %1 by %2', args0: [{ type: 'input_dummy', name: 'SLOT' }, { type: 'field_number', name: 'BY', value: 1, min: -20, max: 20, precision: 1 }], previousStatement: null, nextStatement: null, colour: VAR, tooltip: 'Adds to the number in the box. A negative number takes away.' },
     { type: 'adv_feed', message0: 'feed %1', args0: [{ type: 'input_dummy', name: 'SLOT' }], previousStatement: null, nextStatement: null, colour: ACT, tooltip: 'Drops that many pellets for the fish at the front of the line.' },
+    { type: 'adv_give', message0: 'give %1 potion', args0: [{ type: 'input_dummy', name: 'SLOT' }], previousStatement: null, nextStatement: null, colour: ACT, tooltip: 'Gives the visitor one potion.' },
+    { type: 'adv_if_cmp', message0: 'if %1', args0: [{ type: 'input_dummy', name: 'SLOT' }], message1: '%1', args1: [{ type: 'input_statement', name: 'DO' }], previousStatement: null, nextStatement: null, colour: IF, tooltip: 'Runs the blocks inside only when the check is true.' },
+    { type: 'adv_elif_cmp', message0: 'else if %1', args0: [{ type: 'input_dummy', name: 'SLOT' }], message1: '%1', args1: [{ type: 'input_statement', name: 'DO' }], previousStatement: null, nextStatement: null, colour: IF, tooltip: 'Checks again when the check above was not true. Snap it right under an if block.' },
     { type: 'adv_for', message0: 'for %1 in range( %2 ):', args0: [{ type: 'field_input', name: 'VAR', text: 'i' }, { type: 'field_input', name: 'COUNT', text: '3' }], message1: '%1', args1: [{ type: 'input_statement', name: 'DO' }], previousStatement: null, nextStatement: null, colour: LOOP, tooltip: 'Repeats the blocks inside.' },
   ]);
   // add's fruit list depends on the level, like turnTo's object list, so both dropdowns are added in code.
@@ -84,6 +88,18 @@ if (!Blockly.Blocks.adv_step) {
     this.appendDummyInput().appendField('feed').appendField(new Blockly.FieldDropdown(boxes), 'NAME');
     this.setPreviousStatement(true); this.setNextStatement(true); this.setColour(ACT); this.setTooltip('Drops that many pellets for the fish at the front of the line.');
   };
+  // "if stars > 5": the thing to check, the sign and the number.
+  const SIGNS: [string, string][] = [['>', '>'], ['<', '<'], ['=', '=']];
+  const compare = (word: string, tip: string) => function (this: Blockly.Block) {
+    this.appendDummyInput().appendField(word).appendField(new Blockly.FieldDropdown(() => currentFacts.map(n => [n, n] as [string, string])), 'FACT').appendField(new Blockly.FieldDropdown(SIGNS), 'OP').appendField(new Blockly.FieldNumber(5, 0, 99, 1), 'NUM');
+    this.appendStatementInput('DO'); this.setPreviousStatement(true); this.setNextStatement(true); this.setColour(IF); this.setTooltip(tip);
+  };
+  Blockly.Blocks.adv_if_cmp.init = compare('if', 'Runs the blocks inside only when the check is true. > is more than, < is less than, = is exactly.');
+  Blockly.Blocks.adv_elif_cmp.init = compare('else if', 'Checks again when the check above was not true. Snap it right under an if block.');
+  Blockly.Blocks.adv_give.init = function (this: Blockly.Block) {
+    this.appendDummyInput().appendField('give').appendField(new Blockly.FieldDropdown(() => currentNames.map(n => [n, n] as [string, string])), 'ITEM').appendField('potion');
+    this.setPreviousStatement(true); this.setNextStatement(true); this.setColour(ACT); this.setTooltip('Gives the visitor one potion.');
+  };
   // turnTo's object list depends on the level, so its dropdown is added in code.
   Blockly.Blocks.adv_turnto.init = function (this: Blockly.Block) {
     this.appendDummyInput().appendField('turnTo').appendField(new Blockly.FieldDropdown(() => currentNames.map(n => [n, n] as [string, string])), 'TARGET');
@@ -103,9 +119,10 @@ export default function BlockCode({ code, allowed, names, facts = [], known, rea
   currentNames = names.length ? names : ['dock'];
   currentMachines = machines.length ? machines : ['car'];
   currentVariables = variables.length ? variables : ['pellets'];
+  currentFacts = facts.length ? facts : ['stars'];
   useEffect(() => {
     if (!host.current) return;
-    const workspace = Blockly.inject(host.current, { toolbox: { kind: 'flyoutToolbox', contents: toolboxFor(allowed, names, friendly, machines, variables) }, theme, renderer: 'geras', media: '/blockly-media/', sounds: false, trashcan: true, maxBlocks: 80, readOnly: false, move: { scrollbars: true, drag: true, wheel: true }, zoom: { controls: true, wheel: false, startScale: friendly ? 1 : .8, minScale: .5, maxScale: 1.6 }, grid: { spacing: 24, length: 2, colour: '#e3e8f2', snap: true } });
+    const workspace = Blockly.inject(host.current, { toolbox: { kind: 'flyoutToolbox', contents: toolboxFor(allowed, names, friendly, machines, variables, facts) }, theme, renderer: 'geras', media: '/blockly-media/', sounds: false, trashcan: true, maxBlocks: 80, readOnly: false, move: { scrollbars: true, drag: true, wheel: true }, zoom: { controls: true, wheel: false, startScale: friendly ? 1 : .8, minScale: .5, maxScale: 1.6 }, grid: { spacing: 24, length: 2, colour: '#e3e8f2', snap: true } });
     ws.current = workspace;
     try { Blockly.serialization.workspaces.load(textToBlocks(code, names, allowed, facts, known, friendly), workspace); workspace.cleanUp(); } catch { /* The caller only opens Blocks for code that parses. */ }
     ids.current = blocksToText(Blockly.serialization.workspaces.save(workspace) as WorkspaceState).ids;

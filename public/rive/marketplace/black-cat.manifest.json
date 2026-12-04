@@ -1,0 +1,177 @@
+{
+  "name": "BLACK CAT",
+  "slug": "black-cat",
+  "runtimeFile": "black-cat.riv",
+  "runtimeURL": "/rive/marketplace/black-cat.riv",
+  "runtimeBytes": 4613378,
+  "runtimeSHA256": "7c87f2ed29a7581e9031149c9fa3f2a56e2695af7a121eec8a69043614a1c03c",
+  "artboards": [
+    "WCT 01"
+  ],
+  "stateMachines": [
+    "BLACK CATW"
+  ],
+  "animations": [
+    "BLINK EYE",
+    "CAT RUN",
+    "CAT STATE",
+    "EYES X",
+    "EYES Y"
+  ],
+  "viewModels": [],
+  "inspectionProblems": [
+    {
+      "severity": "warning",
+      "kind": "interpolated-step",
+      "file": "scene.rml",
+      "line": 2379,
+      "message": "\"CAT RUN\": Shape \"LINE EFECT CL\" y goes from 39 to -30.5 between frames 21 and 22 (linear). A host drawing between frames shows the value halfway; for a step, make the key at frame 21 a hold key: interpolationType=\"hold\""
+    },
+    {
+      "severity": "warning",
+      "kind": "interpolated-step",
+      "file": "scene.rml",
+      "line": 2389,
+      "message": "\"CAT RUN\": Shape \"LINE EFECT CL\" x goes from 87 to -41 between frames 21 and 22 (linear). A host drawing between frames shows the value halfway; for a step, make the key at frame 21 a hold key: interpolationType=\"hold\""
+    },
+    {
+      "severity": "warning",
+      "kind": "interpolated-step",
+      "file": "scene.rml",
+      "line": 2398,
+      "message": "\"CAT RUN\": Shape \"LINE EFECT CL\" rotation goes from -0.978198 to 0 between frames 21 and 22 (linear). A host drawing between frames shows the value halfway; for a step, make the key at frame 21 a hold key: interpolationType=\"hold\""
+    },
+    {
+      "severity": "warning",
+      "kind": "interpolated-step",
+      "file": "scene.rml",
+      "line": 2414,
+      "message": "\"CAT RUN\": StraightVertex \"\" x goes from 46.0101 to -18.0739 between frames 21 and 22 (linear). A host drawing between frames shows the value halfway; for a step, make the key at frame 21 a hold key: interpolationType=\"hold\""
+    },
+    {
+      "severity": "warning",
+      "kind": "interpolated-step",
+      "file": "scene.rml",
+      "line": 2418,
+      "message": "\"CAT RUN\": StraightVertex \"\" y goes from -48.0563 to -12.6824 between frames 21 and 22 (linear). A host drawing between frames shows the value halfway; for a step, make the key at frame 21 a hold key: interpolationType=\"hold\""
+    },
+    {
+      "severity": "warning",
+      "kind": "interpolated-step",
+      "file": "scene.rml",
+      "line": 2428,
+      "message": "\"CAT RUN\": CubicMirroredVertex \"\" x goes from -8.0503 to -12.4824 between frames 21 and 22 (linear). A host drawing between frames shows the value halfway; for a step, make the key at frame 21 a hold key: interpolationType=\"hold\""
+    },
+    {
+      "severity": "warning",
+      "kind": "interpolated-step",
+      "file": "scene.rml",
+      "line": 2432,
+      "message": "\"CAT RUN\": CubicMirroredVertex \"\" y goes from 29.9166 to 24.2189 between frames 21 and 22 (linear). A host drawing between frames shows the value halfway; for a step, make the key at frame 21 a hold key: interpolationType=\"hold\""
+    },
+    {
+      "severity": "warning",
+      "kind": "interpolated-step",
+      "file": "scene.rml",
+      "line": 2446,
+      "message": "\"CAT RUN\": StraightVertex \"\" x goes from -41.6203 to -29.9661 between frames 21 and 22 (linear). A host drawing between frames shows the value halfway; for a step, make the key at frame 21 a hold key: interpolationType=\"hold\""
+    },
+    {
+      "severity": "warning",
+      "kind": "interpolated-step",
+      "file": "scene.rml",
+      "line": 2450,
+      "message": "\"CAT RUN\": StraightVertex \"\" y goes from 41.4399 to 61.1937 between frames 21 and 22 (linear). A host drawing between frames shows the value halfway; for a step, make the key at frame 21 a hold key: interpolationType=\"hold\""
+    },
+    {
+      "severity": "warning",
+      "kind": "interpolated-step",
+      "file": "scene.rml",
+      "line": 2460,
+      "message": "\"CAT RUN\": CubicMirroredVertex \"\" x goes from -52.5888 to -59.0226 between frames 21 and 22 (linear). A host drawing between frames shows the value halfway; for a step, make the key at frame 21 a hold key: interpolationType=\"hold\""
+    },
+    {
+      "severity": "warning",
+      "kind": "interpolated-step",
+      "file": "scene.rml",
+      "line": 2464,
+      "message": "\"CAT RUN\": CubicMirroredVertex \"\" y goes from 25.1499 to 90.1481 between frames 21 and 22 (linear). A host drawing between frames shows the value halfway; for a step, make the key at frame 21 a hold key: interpolationType=\"hold\""
+    },
+    {
+      "severity": "warning",
+      "kind": "interpolated-step",
+      "file": "scene.rml",
+      "line": 2492,
+      "message": "\"CAT RUN\": CubicMirroredVertex \"\" x goes from -48.3993 to -34.7137 between frames 21 and 22 (linear). A host drawing between frames shows the value halfway; for a step, make the key at frame 21 a hold key: interpolationType=\"hold\""
+    },
+    {
+      "severity": "warning",
+      "kind": "interpolated-step",
+      "file": "scene.rml",
+      "line": 2496,
+      "message": "\"CAT RUN\": CubicMirroredVertex \"\" y goes from 83.4384 to 87.9953 between frames 21 and 22 (linear). A host drawing between frames shows the value halfway; for a step, make the key at frame 21 a hold key: interpolationType=\"hold\""
+    },
+    {
+      "severity": "warning",
+      "kind": "interpolated-step",
+      "file": "scene.rml",
+      "line": 2510,
+      "message": "\"CAT RUN\": CubicMirroredVertex \"\" x goes from -4.47566 to -0.232403 between frames 21 and 22 (linear). A host drawing between frames shows the value halfway; for a step, make the key at frame 21 a hold key: interpolationType=\"hold\""
+    },
+    {
+      "severity": "warning",
+      "kind": "interpolated-step",
+      "file": "scene.rml",
+      "line": 2514,
+      "message": "\"CAT RUN\": CubicMirroredVertex \"\" y goes from 30.6768 to 32.2919 between frames 21 and 22 (linear). A host drawing between frames shows the value halfway; for a step, make the key at frame 21 a hold key: interpolationType=\"hold\""
+    },
+    {
+      "severity": "warning",
+      "kind": "interpolated-step",
+      "file": "scene.rml",
+      "line": 2528,
+      "message": "\"CAT RUN\": CubicMirroredVertex \"\" x goes from 46.9659 to 62.2658 between frames 21 and 22 (linear). A host drawing between frames shows the value halfway; for a step, make the key at frame 21 a hold key: interpolationType=\"hold\""
+    },
+    {
+      "severity": "warning",
+      "kind": "interpolated-step",
+      "file": "scene.rml",
+      "line": 2532,
+      "message": "\"CAT RUN\": CubicMirroredVertex \"\" y goes from 5.32369 to 35.2519 between frames 21 and 22 (linear). A host drawing between frames shows the value halfway; for a step, make the key at frame 21 a hold key: interpolationType=\"hold\""
+    },
+    {
+      "severity": "warning",
+      "kind": "interpolated-step",
+      "file": "scene.rml",
+      "line": 2536,
+      "message": "\"CAT RUN\": CubicMirroredVertex \"\" rotation goes from 0.814324 to 0.485802 between frames 21 and 22 (linear). A host drawing between frames shows the value halfway; for a step, make the key at frame 21 a hold key: interpolationType=\"hold\""
+    },
+    {
+      "severity": "warning",
+      "kind": "interpolated-step",
+      "file": "scene.rml",
+      "line": 2540,
+      "message": "\"CAT RUN\": CubicMirroredVertex \"\" distance goes from 26.7938 to 24.7822 between frames 21 and 22 (linear). A host drawing between frames shows the value halfway; for a step, make the key at frame 21 a hold key: interpolationType=\"hold\""
+    },
+    {
+      "severity": "warning",
+      "kind": "interpolated-step",
+      "file": "scene.rml",
+      "line": 2546,
+      "message": "\"CAT RUN\": StraightVertex \"\" x goes from 86.5582 to 41.9314 between frames 21 and 22 (linear). A host drawing between frames shows the value halfway; for a step, make the key at frame 21 a hold key: interpolationType=\"hold\""
+    },
+    {
+      "severity": "warning",
+      "kind": "interpolated-step",
+      "file": "scene.rml",
+      "line": 2550,
+      "message": "\"CAT RUN\": StraightVertex \"\" y goes from 12.1642 to -15.3386 between frames 21 and 22 (linear). A host drawing between frames shows the value halfway; for a step, make the key at frame 21 a hold key: interpolationType=\"hold\""
+    }
+  ],
+  "source": "saved Rive editor copy",
+  "originalMarketplaceListing": null,
+  "originalCreator": null,
+  "attributionTerms": "Not recorded in the exported editor metadata",
+  "includesRiveSplash": true,
+  "productionAppIntegrated": false
+}

@@ -662,6 +662,41 @@ export const GUIDES: Record<string, Guide> = {
     hint2: 'Inside the repeat: feed pellets, feed pellets, change pellets by 1.',
   },
 
+  /* ---------- Code Explorers · Potion Tower (Luna) ---------- */
+  'pt-01': {
+    steps: ['Drag an `if stars > 5` block into the white space. The > sign means "more than".', 'Put `give gold potion` inside it.', 'Snap an `else` block under it, put `give silver potion` inside, then Run.'],
+    example: { code: 'if stars > 5:\n    add gold', says: 'A card with 7 stars gets gold. A card with 3 stars does not.' },
+    hint2: 'If stars > 5: give gold potion. Else: give silver potion.',
+  },
+  'pt-02': {
+    steps: ['Drag in an `if` block and change the sign to <, "less than".', 'Set the number to 4, and put `give silver potion` inside.', 'Snap an `else` under it with `give gold potion`.'],
+    hint2: 'If stars < 4: give silver potion. Else: give gold potion.',
+  },
+  'pt-03': {
+    steps: ['Drag in an `if` block and change the sign to =, "exactly".', 'Set the number to 3, and put `give ruby potion` inside.', 'Snap an `else` under it with `give silver potion`.'],
+    hint2: 'If stars = 3: give ruby potion. Else: give silver potion.',
+  },
+  'pt-04': {
+    steps: ['Press Run. Who got the wrong potion?', 'Read the spell board: more than 6 gets gold.', 'Which way should the sign point? Fix it, then Run again.'],
+    hint2: 'The if block says stars < 6. Change the sign to >.',
+  },
+  'pt-05': {
+    steps: ['Start with `if stars > 7` and give gold inside.', 'Snap `else if stars < 3` right under it and give ruby inside.', 'Finish with `else` and give silver.'],
+    hint2: 'If stars > 7: gold. Else if stars < 3: ruby. Else: silver.',
+  },
+  'pt-06': {
+    steps: ['A card with exactly 5 must get gold too.', 'Is 5 more than 5? No! Which number is 5 more than?', 'Use if stars > 4 for gold, else silver.'],
+    hint2: '5 or more is the same as more than 4: if stars > 4, give gold.',
+  },
+  'pt-07': {
+    steps: ['First check for the special card: `if stars = 10`, give ruby.', 'Then `else if stars > 5`, give gold.', 'Then `else`, give silver.'],
+    hint2: 'Check 10 first, or the 10-star cards get gold (10 is more than 5).',
+  },
+  'pt-08': {
+    steps: ['Check the biggest group first: `if stars > 8`, ruby.', 'Then `else if stars > 4`, gold.', 'Then `else`, silver. Watch the 8 and the 4!'],
+    hint2: 'An 8 is not more than 8, so it gets gold. A 4 is not more than 4, so it gets silver.',
+  },
+
   /* ---------- Game Lab (Pip) ---------- */
   'gl-01': {
     steps: ['The arcade runs `on_key(key)` every time a key is pressed.', 'Inside it, check `if key == "space":`.', 'Only then add 1: `game.score += 1`.'],

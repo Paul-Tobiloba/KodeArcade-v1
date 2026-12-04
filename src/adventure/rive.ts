@@ -1,6 +1,5 @@
 // Shared helpers for characters played from Rive files.
 import { useEffect, useState } from 'react';
-import type { ViewModelInstance } from '@rive-app/react-canvas';
 
 /**
  * On by default. The free-plan exports play a Rive intro first, so each player stays mounted
@@ -16,10 +15,11 @@ export const prefersStill = () => { try { return matchMedia('(prefers-reduced-mo
  * with a small logo (letterboxed when the canvas is a different shape). So: look down the middle
  * of the canvas, and call it shown once something is painted there and most of it isn't black.
  */
-export function useIntroCleared(vm: ViewModelInstance | null, canvas: HTMLCanvasElement | null, onShown?: () => void) {
+/** `running` is anything that is set once the file is playing, like its View Model or the Rive object. */
+export function useIntroCleared(running: unknown, canvas: HTMLCanvasElement | null, onShown?: () => void) {
   const [shown, setShown] = useState(false);
   useEffect(() => {
-    if (!vm || !canvas || shown) return;
+    if (!running || !canvas || shown) return;
     const started = Date.now();
     const id = setInterval(() => {
       let clear = false;
@@ -34,6 +34,6 @@ export function useIntroCleared(vm: ViewModelInstance | null, canvas: HTMLCanvas
       else if (Date.now() - started > 45000) clearInterval(id);
     }, 250);
     return () => clearInterval(id);
-  }, [vm, canvas, shown, onShown]);
+  }, [running, canvas, shown, onShown]);
   return shown;
 }

@@ -330,3 +330,45 @@ describe('Code Explorers: Coral Reef (variables, blocks)', () => {
     expect(toText(state).code).toBe('pellets = 5\npellets -= 1\n');
   });
 });
+
+import { potionTower } from './levels/potionTower';
+import { runTower } from './towerRunner';
+describe("Code Explorers: Luna's Potion Tower (comparing numbers, blocks)", () => {
+  it('has 8 stops ending in a challenge, adding commands and never taking one away', () => {
+    expect(potionTower.map(l => l.stop)).toEqual([1, 2, 3, 4, 5, 6, 7, 8]);
+    expect(potionTower[7].kind).toBe('skill');
+    for (let i = 1; i < potionTower.length; i++) for (const c of potionTower[i - 1].commands) expect(potionTower[i].commands).toContain(c);
+  });
+  for (const l of potionTower) {
+    it(`${l.id} ${l.title}: the solution wins with 5 stars and survives friendly blocks`, () => {
+      const r = runTower(l, l.solution);
+      expect(r.message).toBe('Every visitor got the right potion!');
+      expect(r.stars).toBe(5);
+      expect(r.statements).toBe(l.target);
+      const state = toBlocks(l.solution, ['gold', 'silver', 'ruby'], l.commands, ['stars'], new Map(), true);
+      const json = JSON.stringify(state);
+      expect(json).toContain('"adv_if_cmp"');
+      expect(json).toContain('"adv_give"');
+      for (const typed of ['"adv_if"', '"adv_add"', '"adv_else"']) expect(json).not.toContain(typed);
+      expect(toText(state).code.trim()).toBe(l.solution.trim());
+      expect(runTower(l, l.starter).status).not.toBe('win');
+      // The board and the rule agree for every visitor in the level.
+      for (const v of l.visitors) expect(l.board.map(b => b[1])).toContain(l.rule(v.stars));
+    });
+  }
+  it('says who got the wrong potion and why', () => {
+    const l = potionTower[0];
+    expect(runTower(l, 'if stars < 5:\n    add gold\nelse:\n    add silver').message).toBe('The owl had 7 stars, so it needed a gold potion, but got silver.');
+    expect(runTower(l, 'if stars > 5:\n    add gold').message).toBe('Luna never gave the bear (3 stars) a potion. Every visitor needs a give block.');
+    expect(runTower(l, 'if stars > 0:\n    add gold\n    add gold').message).toBe('Luna already gave the owl a gold potion. Give one potion to each visitor.');
+  });
+  it('asks for the new block when a level is about it', () => {
+    expect(runTower(potionTower[0], 'add gold').message).toBe('This level is about checking the stars. Use an if stars block to choose the potion.');
+    expect(runTower(potionTower[4], 'if stars > 7:\n    add gold\nelse:\n    add silver').message).toBe('This level needs three choices. Snap an else if stars block under the if.');
+  });
+  it('shows = in blocks and == in code', () => {
+    const state = toBlocks('if stars == 3:\n    add ruby', ['gold', 'silver', 'ruby'], ['add', 'if', 'else'], ['stars'], new Map(), true);
+    expect(JSON.stringify(state)).toContain('"OP":"="');
+    expect(toText(state).code).toBe('if stars == 3:\n    add ruby\n');
+  });
+});

@@ -179,6 +179,27 @@ export type ReefEvent =
   | { type: 'feed'; line: number; i: number; amount: number; ok: boolean };
 export type ReefResult = Omit<RunResult, 'events'> & { events: ReefEvent[] };
 
+/* ---------- Luna's Potion Tower (Code Explorers, comparing numbers) ----------
+ * Visitors queue at Luna the Cat's tower, each holding a card with a number of stars. The code
+ * runs once per visitor, with `stars` to check; it must `add` (give) exactly one potion, and
+ * it must be the one the rules on the spell board say. */
+export type Potion = 'gold' | 'silver' | 'ruby';
+export type Visitor = 'owl' | 'bear' | 'deer' | 'elephant' | 'monkey' | 'rabbit';
+export type TowerLevel = Omit<Level, 'start' | 'things' | 'water' | 'bridges' | 'boltsNeeded'> & {
+  view: 'tower';
+  visitors: { animal: Visitor; stars: number }[];
+  /** Which potion a visitor with this many stars needs. */
+  rule: (stars: number) => Potion;
+  /** The spell board, in words: like [['more than 5', 'gold'], ['otherwise', 'silver']]. */
+  board: [string, Potion][];
+  requires?: Command[];
+};
+export type TowerEvent =
+  | { type: 'arrive'; i: number }
+  | { type: 'check'; line: number; i: number; result: boolean }
+  | { type: 'give'; line: number; i: number; potion: Potion; ok: boolean };
+export type TowerResult = Omit<RunResult, 'events'> & { events: TowerEvent[] };
+
 /* ---------- Arcade worlds (Game Lab) ----------
  * Pip the Parrot's arcade. In game levels the learner writes on_key(key) and on_tick();
  * the arcade plays fixed key presses and compares every frame with the reference game.

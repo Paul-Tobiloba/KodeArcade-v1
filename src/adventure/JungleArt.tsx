@@ -111,13 +111,23 @@ function CoralArch({ x, y }: { x: number; y: number }) {
     <g transform="translate(4 30)"><path d="M18 0l16 -10v20z" fill="#c64646" /><ellipse rx="22" ry="16" fill="#e57831" /><circle cx="-8" cy="-3" r="4" fill="#fff" /><circle cx="-8" cy="-3" r="2" fill="#1b1530" /></g>
   </g>;
 }
-export function JungleMapArt({ full, done, sunset = false, factory = false, autumn = false, neon = false, canyon = false, reef = false }: { full: string; done: string; sunset?: boolean; factory?: boolean; autumn?: boolean; neon?: boolean; canyon?: boolean; reef?: boolean }) {
+/** Potion Tower's goal: Luna's wizard tower with a lit window. */
+function WizardTower({ x, y }: { x: number; y: number }) {
+  return <g transform={`translate(${x} ${y})`}>
+    <rect x="-46" y="-40" width="92" height="130" fill="#6b6688" stroke="#3d3a52" strokeWidth="5" />
+    <path d="M-62 -36l62 -78l62 78z" fill="#3b2d6e" stroke="#241a4a" strokeWidth="5" strokeLinejoin="round" />
+    <circle cy="-122" r="8" fill="#f6c445" />
+    <path d="M-18 30v-30a18 18 0 0 1 36 0v30z" fill="#f6c445" stroke="#3d3a52" strokeWidth="4" />
+    <path d="M-12 90v-26a12 12 0 0 1 24 0v26z" fill="#2a1d64" />
+  </g>;
+}
+export function JungleMapArt({ full, done, sunset = false, factory = false, autumn = false, neon = false, canyon = false, reef = false, moon = false }: { full: string; done: string; sunset?: boolean; factory?: boolean; autumn?: boolean; neon?: boolean; canyon?: boolean; reef?: boolean; moon?: boolean }) {
   return <svg className="adv-map-art" viewBox="0 0 1440 780" aria-hidden="true">
     <defs><pattern id="adv-jmap-grass" width="60" height="60" patternUnits="userSpaceOnUse"><circle cx="12" cy="14" r="2.5" fill="#8fd16a" /><circle cx="42" cy="40" r="2" fill="#8fd16a" /><path d="M30 20l3-6 3 6" stroke="#6fb84e" strokeWidth="2" fill="none" /></pattern></defs>
-    <rect width="1440" height="780" fill={reef ? '#0f5a8a' : canyon ? '#5c2a12' : neon ? '#120c2c' : autumn ? '#3a2414' : factory ? '#1d2742' : sunset ? '#3d1f3a' : '#123d27'} />
+    <rect width="1440" height="780" fill={moon ? '#1a1240' : reef ? '#0f5a8a' : canyon ? '#5c2a12' : neon ? '#120c2c' : autumn ? '#3a2414' : factory ? '#1d2742' : sunset ? '#3d1f3a' : '#123d27'} />
     {scatter(34, 4, [-40, -40, 1520, 860]).map(([x, y, r], k) => <Canopy key={`e${k}`} x={x} y={y} r={50 + r * 30} tone={k} />)}
     <path d={MAP_LAND} fill="#1d5a32" transform="translate(0 20)" />
-    <path d={MAP_LAND} fill={reef ? '#ecd59c' : canyon ? '#e8a65a' : neon ? '#8f86c2' : autumn ? '#e8c27a' : factory ? '#b9c9a8' : sunset ? '#c9d86a' : '#7cc35e'} /><path d={MAP_LAND} fill="url(#adv-jmap-grass)" />
+    <path d={MAP_LAND} fill={moon ? '#6f8fb8' : reef ? '#ecd59c' : canyon ? '#e8a65a' : neon ? '#8f86c2' : autumn ? '#e8c27a' : factory ? '#b9c9a8' : sunset ? '#c9d86a' : '#7cc35e'} /><path d={MAP_LAND} fill="url(#adv-jmap-grass)" />
     <ellipse cx="1060" cy="170" rx="220" ry="96" fill="#93d06e" /><ellipse cx="420" cy="420" rx="200" ry="80" fill="#6fb84e" opacity=".6" />
     {/* Echo Falls: a cliff, a waterfall and its pool */}
     <path d="M140 70 Q230 30 320 80 L300 150 Q230 130 160 150z" fill="#8f8f80" stroke="#5c5c50" strokeWidth="4" />
@@ -135,6 +145,6 @@ export function JungleMapArt({ full, done, sunset = false, factory = false, autu
     <path d={full} fill="none" stroke="#e9d3a0" strokeWidth="46" strokeLinecap="round" strokeLinejoin="round" />
     <path d={full} fill="none" stroke="#c9ad74" strokeWidth="3" strokeDasharray="10 14" strokeLinecap="round" />
     {done && <path d={done} fill="none" stroke="#0f9f8f" strokeWidth="10" strokeLinecap="round" strokeLinejoin="round" />}
-    {reef ? <CoralArch x={1230} y={170} /> : canyon ? <Ranch x={1230} y={170} /> : neon ? <ArcadeTower x={1230} y={170} /> : autumn ? <Oak x={1230} y={170} /> : factory ? <Factory x={1230} y={170} /> : sunset ? <Hut x={1230} y={170} /> : <Temple x={1230} y={170} />}
+    {moon ? <WizardTower x={1230} y={170} /> : reef ? <CoralArch x={1230} y={170} /> : canyon ? <Ranch x={1230} y={170} /> : neon ? <ArcadeTower x={1230} y={170} /> : autumn ? <Oak x={1230} y={170} /> : factory ? <Factory x={1230} y={170} /> : sunset ? <Hut x={1230} y={170} /> : <Temple x={1230} y={170} />}
   </svg>;
 }
