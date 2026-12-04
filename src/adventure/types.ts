@@ -9,7 +9,7 @@ export type ThingKind = 'bolt' | 'dock' | 'crate' | 'cone' | 'tree' | 'pond' | '
 export type Thing = { name: string; kind: ThingKind; x: number; y: number };
 
 export type StopKind = 'level' | 'skill' | 'project';
-export type Command = 'step' | 'turn' | 'turnTo' | 'distanceTo' | 'for' | JungleAction | 'if' | 'elif' | 'else' | 'add' | 'serve' | 'def' | 'return' | 'place' | 'paint' | 'pack' | 'dig' | 'say' | 'set' | 'append' | 'assert';
+export type Command = 'step' | 'turn' | 'turnTo' | 'distanceTo' | 'for' | JungleAction | 'if' | 'elif' | 'else' | 'add' | 'serve' | 'def' | 'return' | 'place' | 'paint' | 'pack' | 'dig' | 'say' | 'set' | 'append' | 'assert' | 'feed';
 /** Gigi's commands in the side-view Looping Jungle. `walk` takes a number; the rest take none. */
 export type JungleAction = 'walk' | 'jump' | 'climb' | 'pick' | 'drop' | 'plank';
 
@@ -161,6 +161,23 @@ export type GroveEvent =
   | { type: 'dig'; line: number; at: number; item: string }
   | { type: 'say'; line: number; value: GroveValue; ok: boolean };
 export type GroveResult = Omit<RunResult, 'events'> & { events: GroveEvent[] };
+
+/* ---------- Coral Reef (Code Explorers, variables) ----------
+ * Hungry fish line up at the feeding spot. `feed pellets` gives the fish at the front as many
+ * pellets as the variable holds; it must be exactly what that fish wants. Then the next one
+ * swims up. The variable carries over from fish to fish. */
+export type ReefLevel = Omit<Level, 'start' | 'things' | 'water' | 'bridges' | 'boltsNeeded'> & {
+  view: 'reef';
+  /** How many pellets each fish in the line wants, front of the line first. */
+  fish: number[];
+  /** Variable names the blocks offer in their menus, like ['pellets']. */
+  variables: string[];
+  requires?: Command[];
+};
+export type ReefEvent =
+  | { type: 'set'; line: number; name: string; value: number }
+  | { type: 'feed'; line: number; i: number; amount: number; ok: boolean };
+export type ReefResult = Omit<RunResult, 'events'> & { events: ReefEvent[] };
 
 /* ---------- Arcade worlds (Game Lab) ----------
  * Pip the Parrot's arcade. In game levels the learner writes on_key(key) and on_tick();

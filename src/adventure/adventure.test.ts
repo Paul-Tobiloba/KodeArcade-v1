@@ -288,3 +288,45 @@ describe('Code Explorers: Function Factory (blocks)', () => {
     expect(runFactoryFriendly(l, `${l.solution.split('\ncar()')[0]}\ncar()`, true).message).toBe('2 more toys to build. Did you use your block enough times?');
   });
 });
+
+import { coralReef } from './levels/coralReef';
+import { runReef } from './reefRunner';
+describe('Code Explorers: Coral Reef (variables, blocks)', () => {
+  it('has 8 stops ending in a challenge, adding commands and never taking one away', () => {
+    expect(coralReef.map(l => l.stop)).toEqual([1, 2, 3, 4, 5, 6, 7, 8]);
+    expect(coralReef[7].kind).toBe('skill');
+    for (let i = 1; i < coralReef.length; i++) for (const c of coralReef[i - 1].commands) expect(coralReef[i].commands).toContain(c);
+  });
+  for (const l of coralReef) {
+    it(`${l.id} ${l.title}: the solution wins with 5 stars and survives friendly blocks`, () => {
+      const r = runReef(l, l.solution);
+      expect(r.message).toBe('Every fish is full and happy!');
+      expect(r.stars).toBe(5);
+      expect(r.statements).toBe(l.target);
+      const state = toBlocks(l.solution, [], l.commands, [], new Map(), true);
+      const json = JSON.stringify(state);
+      for (const typed of ['"adv_set"', '"adv_feed"']) if (typed === '"adv_set"') expect(json).not.toContain(typed); else expect(json).toContain(typed);
+      expect(toText(state).code.trim()).toBe(l.solution.trim());
+      expect(runReef(l, l.starter).status).not.toBe('win');
+      expect(Math.max(...l.fish)).toBeLessThanOrEqual(8);
+    });
+  }
+  it('says which fish got the wrong amount, and whether it was too few or too many', () => {
+    const l = coralReef[3];
+    expect(runReef(l, 'pellets = 1\nfeed pellets\nfeed pellets').message).toBe('The second fish wanted 2 pellets, but got 1 pellet. Not enough!');
+    expect(runReef(l, 'pellets = 2\nfeed pellets').message).toBe('The first fish wanted 1 pellet, but got 2 pellets. Too many!');
+    expect(runReef(l, 'pellets = 1\nfeed pellets\npellets += 1\nfeed pellets').message).toBe('1 fish is still hungry. Feed every fish in the line.');
+  });
+  it('talks about the boxes, not Python', () => {
+    const l = coralReef[0];
+    expect(runReef(l, 'feed pellets').message).toBe('Line 1: pellets is empty. Put a set pellets to block above this one first.');
+    expect(runReef(l, 'feed 2\nfeed 2\nfeed 2').message).toBe('This level is about variables. Start with a set pellets to block, then feed pellets.');
+    expect(runReef(coralReef[3], 'pellets += 1\npellets = 1').message).toBe("Line 1: pellets is empty, so it can't change yet. Put a set pellets to block above it.");
+    expect(runReef(l, 'pellets = 2\nfor i in range(4):\n    feed pellets', true).status).toBe('error');
+  });
+  it('turns change-by-a-minus blocks into -= and back', () => {
+    const state = toBlocks('pellets = 5\npellets -= 1', [], ['set', 'feed'], [], new Map(), true);
+    expect(JSON.stringify(state)).toContain('"BY":"-1"');
+    expect(toText(state).code).toBe('pellets = 5\npellets -= 1\n');
+  });
+});

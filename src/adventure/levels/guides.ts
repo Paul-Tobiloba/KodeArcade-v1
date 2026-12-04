@@ -626,6 +626,42 @@ export const GUIDES: Record<string, Guide> = {
     hint2: 'Robot: body, gear, light, two wheels, paint green, pack. Then the two repeats.',
   },
 
+  /* ---------- Code Explorers · Coral Reef (Finn) ---------- */
+  'cr-01': {
+    steps: ['Drag a `set pellets to 2` block into the white space. Now the pellets box holds 2.', 'Snap `feed pellets` under it. Each feed gives the fish at the front 2 pellets.', 'Feed all three fish, then press Run.'],
+    example: { code: 'pellets = 2\nfeed pellets', says: 'The box holds 2, so the fish gets 2 pellets.' },
+    hint2: 'One `set pellets to 2` block, then three `feed pellets` blocks under it.',
+  },
+  'cr-02': {
+    steps: ['Set pellets to 3.', 'Drag in a `repeat` block and set it to 4, one for each fish.', 'Put `feed pellets` inside the repeat, then Run.'],
+    hint2: 'Set pellets to 3. Then repeat 4 times: `feed pellets`.',
+  },
+  'cr-03': {
+    steps: ['Press Run and watch the first fish. Is it full?', 'Count how many pellets each fish wants.', 'Change the number in the `set pellets to` block, then Run again.'],
+    hint2: 'Each fish wants 4. Change set pellets to 2 into set pellets to 4.',
+  },
+  'cr-04': {
+    steps: ['Set pellets to 1 and feed the first fish.', 'Snap in `change pellets by 1`. Now the box holds 2. Feed the next fish.', 'Change and feed one more time for the third fish.'],
+    example: { code: 'pellets = 1\nfeed pellets\npellets += 1', says: 'After the change, the box holds 2.' },
+    hint2: 'Set pellets to 1, feed, change by 1, feed, change by 1, feed.',
+  },
+  'cr-05': {
+    steps: ['Set pellets to 1.', 'Drag in a repeat block and set it to 5.', 'Inside the repeat: `feed pellets`, then `change pellets by 1`.'],
+    hint2: 'Repeat 5 times: feed pellets, then change pellets by 1. The box grows each time round.',
+  },
+  'cr-06': {
+    steps: ['The first fish wants 5, so set pellets to 5.', 'Inside a repeat 5 times: feed pellets.', 'Then change pellets by -1, so the box gets smaller each time.'],
+    hint2: 'Set pellets to 5. Repeat 5 times: feed pellets, change pellets by -1.',
+  },
+  'cr-07': {
+    steps: ['How many more does each fish want than the one before? That is your change.', 'Set pellets to 2.', 'Repeat 4 times: feed pellets, then change pellets by 2.'],
+    hint2: '2, 4, 6, 8 goes up by 2 each time: change pellets by 2.',
+  },
+  'cr-08': {
+    steps: ['The fish come in pairs: 3, 3, then 4, 4, then 5, 5.', 'Set pellets to 3.', 'Repeat 3 times: feed pellets two times, then change pellets by 1.'],
+    hint2: 'Inside the repeat: feed pellets, feed pellets, change pellets by 1.',
+  },
+
   /* ---------- Game Lab (Pip) ---------- */
   'gl-01': {
     steps: ['The arcade runs `on_key(key)` every time a key is pressed.', 'Inside it, check `if key == "space":`.', 'Only then add 1: `game.score += 1`.'],

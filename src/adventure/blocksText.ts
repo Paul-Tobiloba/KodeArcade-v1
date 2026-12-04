@@ -30,10 +30,15 @@ export function textToBlocks(code: string, names: string[], allowed: Command[], 
       case 'add': return { type: 'adv_add', fields: { ITEM: s.item } };
       case 'put': {
         const value = after(s, s.verb);
+        if (friendly && s.verb === 'feed' && /^[A-Za-z_]\w*$/.test(value)) return { type: 'adv_feed', fields: { NAME: value } };
         if (friendly && (s.verb === 'place' ? PICK_PARTS : s.verb === 'paint' ? PICK_PAINTS : []).includes(value)) return { type: `adv_${s.verb}_pick`, fields: { VALUE: value } };
         return { type: `adv_${s.verb}`, fields: { VALUE: value } };
       }
-      case 'set': case 'setattr': return { type: 'adv_set', fields: { NAME: s.k === 'set' ? s.name : `${s.obj}.${s.name}`, OP: s.op ?? '=', VALUE: src[s.line - 1].split('#')[0].trim().replace(/^[A-Za-z_]\w*(?:\.[A-Za-z_]\w*)?\s*(?:\+=|-=|=)\s*/, '') } };
+      case 'set': case 'setattr': {
+        const rhs = src[s.line - 1].split('#')[0].trim().replace(/^[A-Za-z_]\w*\s*(?:\+=|-=|=)\s*/, '');
+        if (friendly && s.k === 'set' && /^\d+$/.test(rhs)) return s.op ? { type: 'adv_change', fields: { NAME: s.name, BY: s.op === '-=' ? `-${rhs}` : rhs } } : { type: 'adv_let', fields: { NAME: s.name, VALUE: rhs } };
+        return { type: 'adv_set', fields: { NAME: s.k === 'set' ? s.name : `${s.obj}.${s.name}`, OP: s.op ?? '=', VALUE: src[s.line - 1].split('#')[0].trim().replace(/^[A-Za-z_]\w*(?:\.[A-Za-z_]\w*)?\s*(?:\+=|-=|=)\s*/, '') } };
+      }
       case 'assert': return { type: 'adv_assert', fields: { VALUE: after(s, 'assert') } };
       case 'append': return { type: 'adv_append', fields: { NAME: s.name, VALUE: /\.append\s*\((.*)\)\s*$/.exec(src[s.line - 1].split('#')[0])?.[1].trim() ?? '' } };
       case 'each': { const b = chain(s.body); return { type: 'adv_each', fields: { VAR: s.name, LIST: /\bin\s+(.+?)\s*:\s*$/.exec(src[s.line - 1].split('#')[0])?.[1].trim() ?? '' }, ...(b ? { inputs: { DO: { block: b } } } : {}) }; }
@@ -115,6 +120,9 @@ export function blocksToText(state: WorkspaceState | { blocks?: { blocks?: Block
           break;
         }
         case 'adv_fixit': emit(`${indent}serve`, cur.id); break;
+        case 'adv_let': emit(`${indent}${val('NAME', 'pellets')} = ${val('VALUE', '0')}`, cur.id); break;
+        case 'adv_change': { const by = Number(val('BY', '1')) || 0; emit(`${indent}${val('NAME', 'pellets')} ${by < 0 ? '-=' : '+='} ${Math.abs(by)}`, cur.id); break; }
+        case 'adv_feed': emit(`${indent}feed ${val('NAME', 'pellets')}`, cur.id); break;
         case 'adv_place_pick': emit(`${indent}place ${val('VALUE', 'body')}`, cur.id); break;
         case 'adv_paint_pick': emit(`${indent}paint ${val('VALUE', 'red')}`, cur.id); break;
         case 'adv_build': emit(`${indent}${val('NAME', 'car')}()`, cur.id); break;
@@ -148,7 +156,7 @@ export function blocksToText(state: WorkspaceState | { blocks?: { blocks?: Block
 }
 
 /** Which blocks the toolbox offers for the commands a level allows. */
-export function toolboxFor(allowed: Command[], names: string[], friendly = false, machines: string[] = []): { kind: 'block'; type: string; fields?: Record<string, string> }[] {
+export function toolboxFor(allowed: Command[], names: string[], friendly = false, machines: string[] = [], variables: string[] = []): { kind: 'block'; type: string; fields?: Record<string, string> }[] {
   const out: { kind: 'block'; type: string; fields?: Record<string, string> }[] = [];
   const has = (c: Command) => allowed.includes(c);
   if (has('step')) out.push({ kind: 'block', type: 'adv_step', fields: { AMOUNT: '10' } });
@@ -164,7 +172,10 @@ export function toolboxFor(allowed: Command[], names: string[], friendly = false
   if (has('pack')) out.push({ kind: 'block', type: 'adv_pack' });
   if (has('dig')) out.push({ kind: 'block', type: 'adv_dig', fields: { VALUE: 'i' } });
   if (has('say')) out.push({ kind: 'block', type: 'adv_say', fields: { VALUE: 'count' } });
-  if (has('set')) out.push({ kind: 'block', type: 'adv_set', fields: { NAME: 'count', VALUE: '0' } }, { kind: 'block', type: 'adv_set', fields: { NAME: 'count', VALUE: 'count + 1' } });
+  const boxes = variables.length ? variables : ['pellets'];
+  if (friendly && has('feed')) for (const v of boxes) out.push({ kind: 'block', type: 'adv_feed', fields: { NAME: v } });
+  if (friendly && has('set')) for (const v of boxes) out.push({ kind: 'block', type: 'adv_let', fields: { NAME: v, VALUE: '2' } }, { kind: 'block', type: 'adv_change', fields: { NAME: v, BY: '1' } });
+  else if (has('set')) out.push({ kind: 'block', type: 'adv_set', fields: { NAME: 'count', VALUE: '0' } }, { kind: 'block', type: 'adv_set', fields: { NAME: 'count', VALUE: 'count + 1' } });
   if (has('assert')) out.push({ kind: 'block', type: 'adv_assert', fields: { VALUE: 'clamp(12) == 9' } });
   if (has('append')) out.push({ kind: 'block', type: 'adv_set', fields: { NAME: 'found', VALUE: '[]' } }, { kind: 'block', type: 'adv_append', fields: { NAME: 'found', VALUE: 'i' } });
   if (has('for') && has('dig')) out.push({ kind: 'block', type: 'adv_each', fields: { VAR: 'item', LIST: 'holes' } });

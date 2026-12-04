@@ -2,6 +2,8 @@
 // (Typed or Blocks), the command words, hint, reset and Run.
 import { lazy, Suspense, useEffect, useMemo, useRef, useState, type ReactNode, type RefObject } from 'react';
 import { ByteFace } from './ByteArt';
+import RiveHero from './RiveHero';
+import { FishDrawing } from './ReefFish';
 import { CodeError } from './language';
 import { textToBlocks } from './blocksText';
 import { guideFor, outline } from './levels/guides';
@@ -34,6 +36,7 @@ export const TRAY: Record<Command, { insert: string; label: string; help: string
   paint: { insert: 'paint red', label: 'paint', help: 'Paints the toy: red, blue, yellow or green.', example: 'paint color' },
   dig: { insert: 'dig 0', label: 'dig', help: 'Nova digs in a hole and takes what is there. Holes are numbered from 0.', example: 'dig 2' },
   say: { insert: 'say ', label: 'say', help: 'Nova tells the owl an answer: a number, a word or a list.', example: 'say count' },
+  feed: { insert: 'feed pellets', label: 'feed', help: 'Drops that many pellets for the fish at the front of the line.', example: 'feed pellets' },
   set: { insert: 'count = 0', label: '=', help: 'Makes a variable: a name that holds a value you can change.', example: 'count = count + 1' },
   append: { insert: 'found.append(i)', label: 'append', help: 'Adds one more value to the end of a list.', example: 'gems.append(i)' },
   assert: { insert: 'assert ', label: 'assert', help: 'A test: says what should be true. If it is false, the test fails.', example: 'assert clamp(12) == 9' },
@@ -63,7 +66,7 @@ export function GigiFace({ className = 'adv-gigi-face' }: { className?: string }
 
 type Props = {
   level: { id: string; goal: string; intro: string; hint: string; target: number; kind: StopKind; commands: Command[]; solution: string };
-  hero: 'byte' | 'gigi' | 'milo' | 'fix' | 'nova' | 'pip';
+  hero: 'byte' | 'gigi' | 'milo' | 'fix' | 'nova' | 'pip' | 'finn';
   names: string[];
   /** Read-only facts the code can check, like `customer`. */
   facts?: string[];
@@ -79,14 +82,17 @@ type Props = {
   blocksOnly?: boolean;
   /** Code Explorers: names of the blocks learners make, offered in a menu. */
   machines?: string[];
+  /** Code Explorers: variable names for the set / change / feed menus. */
+  variables?: string[];
 };
 /** Typed code in the words the friendly blocks use, for hints and examples. */
 const friendlyText = (code: string) => code.replace(/for i in range\((.+?)\):/g, 'repeat $1 times:')
   .replace(/^(\s*)if robot == "(.+?)":/gm, '$1if robot is $2:').replace(/^(\s*)elif robot == "(.+?)":/gm, '$1else if robot is $2:')
   .replace(/^(\s*)serve$/gm, '$1fix it!')
-  .replace(/^(\s*)def (\w+)\(\):/gm, '$1make a block called $2:').replace(/^(\s*)(\w+)\(\)$/gm, '$1build $2');
+  .replace(/^(\s*)def (\w+)\(\):/gm, '$1make a block called $2:').replace(/^(\s*)(\w+)\(\)$/gm, '$1build $2')
+  .replace(/^(\s*)(\w+) = (\d+|___)$/gm, '$1set $2 to $3').replace(/^(\s*)(\w+) \+= (\d+|___)$/gm, '$1change $2 by $3').replace(/^(\s*)(\w+) -= (\d+)$/gm, '$1change $2 by -$3').replace(/^(\s*)(\w+) -= ___$/gm, '$1change $2 by -___');
 
-export default function CodePanel({ level, hero, names, facts = [], known, code, onCode, playing, failed, won, message, line, sayRef, onRun, onReset, onHint, onEdited, voice = 'tap', blocksOnly = false, machines }: Props) {
+export default function CodePanel({ level, hero, names, facts = [], known, code, onCode, playing, failed, won, message, line, sayRef, onRun, onReset, onHint, onEdited, voice = 'tap', blocksOnly = false, machines, variables }: Props) {
   const [tip, setTip] = useState<Command | null>(null);
   // Hints come in three steps: a nudge, a clearer clue, then the program's outline with blanks.
   const [hintStep, setHintStep] = useState(0);
@@ -150,7 +156,7 @@ export default function CodePanel({ level, hero, names, facts = [], known, code,
 
   return <section className="adv-code" aria-label="Code">
     <div ref={sayRef} className={`adv-mission${failed ? ' adv-mission-oops' : won ? ' adv-mission-win' : ''}`} role="status">
-      {hero === 'byte' ? <ByteFace mood={mood} /> : <span className={`adv-gigi-face adv-sprite-${hero} adv-mood-${mood}`} aria-hidden="true" />}
+      <RiveHero hero={hero} mood={mood} cue={won ? { name: 'cheer', key: 1 } : failed ? { name: 'tryAgain', key: 1 } : undefined} className={hero === 'byte' ? 'adv-byte-face' : 'adv-gigi-face'} />
       <div className="adv-mission-text">
         <div className="adv-mission-top"><strong>{level.goal}</strong><span className="adv-target" title={`Five stars for ${level.target} ${unit}${level.target === 1 ? '' : 's'} or fewer`}>★ {level.target} {unit}{level.target === 1 ? '' : 's'}</span>{canSpeak() && <button className="adv-mission-help" onClick={readNow} aria-label="Read the mission aloud" title="Read aloud"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M11 5L6 9H2v6h4l5 4zM15.5 8.5a5 5 0 010 7M19 5a10 10 0 010 14" /></svg></button>}{auto && canSpeak() && <button className="adv-mission-help" onClick={() => setVoice(!voiceIsOn)} aria-pressed={!voiceIsOn} aria-label={voiceIsOn ? 'Mute the voice' : 'Turn the voice back on'} title={voiceIsOn ? 'Mute' : 'Unmute'}><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M11 5L6 9H2v6h4l5 4z" />{voiceIsOn ? <path d="M15.5 8.5a5 5 0 010 7" /> : <path d="M16 9l6 6M22 9l-6 6" />}</svg></button>}<button className="adv-mission-help" onClick={() => setBriefing(true)} aria-label="Show the mission briefing again" title="Mission briefing">?</button></div>
         {(playing || message) && <p className="adv-mission-msg">{playing ? 'Running your code…' : message}</p>}
@@ -163,7 +169,7 @@ export default function CodePanel({ level, hero, names, facts = [], known, code,
       {switchError && <span className="adv-mode-note" role="alert">{switchError}</span>}
     </div>}
     {showBlocks ? <Suspense fallback={<div className="adv-blocks adv-blocks-loading">Loading blocks…</div>}>
-      <BlockCode code={code} allowed={level.commands} names={names} facts={facts} known={known} readOnly={playing} line={line} onCode={edit} friendly={blocksOnly} machines={machines} flushRef={flush} />
+      <BlockCode code={code} allowed={level.commands} names={names} facts={facts} known={known} readOnly={playing} line={line} onCode={edit} friendly={blocksOnly} machines={machines} variables={variables} flushRef={flush} />
     </Suspense> : <div className="adv-editor" ref={scroller}>
       <div className="adv-gutter" aria-hidden="true">{Array.from({ length: lines }, (_, i) => <div key={i} className={line === i + 1 ? (failed && !playing ? 'err' : 'now') : undefined}>{i + 1}</div>)}</div>
       <div className="adv-editor-body" style={{ minHeight: `calc(${lines} * var(--adv-line) + 24px)` }}>
@@ -193,7 +199,7 @@ export default function CodePanel({ level, hero, names, facts = [], known, code,
     </div>}
     {briefing && <div className="adv-brief" role="dialog" aria-modal="true" aria-labelledby="adv-brief-title" onKeyDown={e => { if (e.key === 'Escape') setBriefing(false); }}>
       <div className="adv-brief-card">
-        <div className="adv-brief-head">{hero === 'byte' ? <ByteFace mood="happy" /> : <span className={`adv-gigi-face adv-sprite-${hero}`} aria-hidden="true" />}<div><span className="adv-brief-eyebrow">Mission briefing</span><h2 id="adv-brief-title">{level.goal}</h2></div></div>
+        <div className="adv-brief-head">{hero === 'byte' ? <ByteFace mood="happy" /> : hero === 'finn' ? <FishDrawing mood="full" className="adv-gigi-face" /> : <span className={`adv-gigi-face adv-sprite-${hero}`} aria-hidden="true" />}<div><span className="adv-brief-eyebrow">Mission briefing</span><h2 id="adv-brief-title">{level.goal}</h2></div></div>
         <h3>How to do it</h3>
         <ol className="adv-brief-steps">{guide.steps.map((s, k) => <li key={k}>{withCode(s)}</li>)}</ol>
         <h3>{guide.example ? 'New code' : 'Remember'}</h3>

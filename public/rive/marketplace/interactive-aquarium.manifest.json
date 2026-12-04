@@ -1,0 +1,92 @@
+{
+  "name": "Interactive Aquarium",
+  "slug": "interactive-aquarium",
+  "runtimeFile": "interactive-aquarium.riv",
+  "runtimeURL": "/rive/marketplace/interactive-aquarium.riv",
+  "runtimeBytes": 167838,
+  "runtimeSHA256": "49b672d28a1e36b1868faf56016fda7daa09afc6001f9bfaab5f8b7652a8c84f",
+  "artboards": [
+    "main",
+    "fish",
+    "food",
+    "grass",
+    "fern"
+  ],
+  "stateMachines": [
+    "State Machine 1"
+  ],
+  "animations": [
+    "emote_eatingLeft",
+    "emote_eatingRight",
+    "eye_blink",
+    "eye_happy",
+    "eye_neutral",
+    "eye_sad",
+    "eye_starving",
+    "idle",
+    "idle_anemones",
+    "idle_lightrays",
+    "idle_waterline",
+    "invisible",
+    "joystick_rotateFacing",
+    "loop",
+    "loop 2",
+    "loop 3",
+    "loop 4",
+    "loop_starving",
+    "loop_swim",
+    "mouth_eat",
+    "mouth_idle",
+    "mouth_open/closed",
+    "mouth_smile/frown",
+    "random start 1",
+    "random start 2",
+    "randomizer1",
+    "randomizer2",
+    "tracking_disabled",
+    "tracking_enabled",
+    "visible"
+  ],
+  "viewModels": [
+    "VMFish",
+    "VMFood",
+    "VMMain"
+  ],
+  "inspectionProblems": [
+    {
+      "severity": "error",
+      "kind": "wrong-parent",
+      "file": "scene.rml",
+      "line": 174,
+      "message": "ViewModelInstanceNumber \"Component 2\" must be inside <ViewModelInstance>, not <Artboard>; anywhere else it fails to import and is dropped, so the instance has no value for that property"
+    },
+    {
+      "severity": "warning",
+      "kind": "listener-converter-on-write",
+      "file": "scene.rml",
+      "line": 4661,
+      "message": "the converter sits on the write context; the runtime applies it there but the editor reads a listener's converter from the read context (the one fromDataBindId names), so move it"
+    },
+    {
+      "severity": "error",
+      "kind": "wrong-parent",
+      "file": "scene.rml",
+      "line": 14571,
+      "message": "ViewModelInstanceNumber must be inside <ViewModelInstance>, not at the top level; anywhere else it fails to import and is dropped, so the instance has no value for that property"
+    },
+    {
+      "severity": "error",
+      "kind": "wrong-parent",
+      "file": "scene.rml",
+      "line": 14572,
+      "message": "ViewModelInstanceNumber must be inside <ViewModelInstance>, not at the top level; anywhere else it fails to import and is dropped, so the instance has no value for that property"
+    }
+  ],
+  "source": "saved Rive editor copy",
+  "originalMarketplaceListing": null,
+  "originalCreator": null,
+  "attributionTerms": "Not recorded in the exported editor metadata",
+  "includesRiveSplash": true,
+  "productionAppIntegrated": false,
+  "compatibilityNotes": "Removed four cubic interpolators from Entry-state transitions in the isolated local export source. Rive Editor ignores easing on Entry transitions; CLI rejects it. Conditions and destinations were preserved. Original web file was not modified."
+}

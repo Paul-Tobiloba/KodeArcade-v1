@@ -476,3 +476,38 @@
 /* Banana Grove: which try is on the board */
 .adv-grove-try { font: 800 24px Fredoka, sans-serif; fill: #1d4d1f; }
 .adv-sprite-milo.adv-mood-sad { filter: grayscale(.4); }
+
+/* Rive cast: the drawing holds the space until the Rive file is playing. */
+.adv-rive { position: relative; display: block; }
+.adv-rive > .adv-rive-fallback { position: absolute; inset: 0; width: 100%; height: 100%; }
+.adv-rive > .adv-rive-canvas { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity .2s; }
+.adv-rive-ready > .adv-rive-canvas { opacity: 1; }
+.adv-rive-ready > .adv-rive-fallback { visibility: hidden; }
+.adv-rive-ready.adv-map-byte { animation: none; }
+
+/* ---------- Coral Reef (Code Explorers): one fixed-shape scene, centred; the sea runs past its edges ---------- */
+.adv-stage-reef { background: #1d6fa8; container-type: size; }
+.adv-reef { position: absolute; inset: 0; display: grid; place-items: center; overflow: hidden; }
+.adv-reef-scene { position: relative; width: min(100cqw, calc(100cqh * 960 / 640)); aspect-ratio: 960 / 640; }
+.adv-reef-bg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.adv-reef-drop { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.adv-reef-weed { animation: adv-reef-sway 4s ease-in-out infinite alternate; transform-box: fill-box; transform-origin: 50% 100%; }
+@keyframes adv-reef-sway { from { rotate: -4deg; } to { rotate: 4deg; } }
+.adv-reef-fish { position: absolute; aspect-ratio: 1; transform-origin: 50% 70%; transition: left calc(.6s / var(--reef-speed, 1)) ease-in-out, opacity calc(.6s / var(--reef-speed, 1)), transform calc(.6s / var(--reef-speed, 1)); }
+.adv-reef-fish-art { position: absolute; inset: 0; width: 100%; height: 100%; }
+.adv-reef-want { position: absolute; left: 50%; bottom: 84%; width: 62%; transform: translateX(-50%); filter: drop-shadow(0 3px 2px rgba(0,0,0,.2)); }
+.adv-reef-vars { position: absolute; display: flex; flex-direction: column; gap: 8px; }
+.adv-reef-var { display: grid; justify-items: center; min-width: clamp(70px, 12cqw, 120px); padding: 6px 12px 8px; border: 4px solid #24476b; border-radius: 16px; background: #fff7e0; box-shadow: 0 5px 0 #24476b; }
+.adv-reef-var-name { font: 700 clamp(12px, 1.8cqw, 18px) Fredoka, sans-serif; color: #24476b; }
+.adv-reef-var-value { font: 700 clamp(28px, 6cqw, 54px)/1 Fredoka, sans-serif; color: #b5652b; }
+.adv-reef-var-changed { animation: adv-reef-pop .5s ease-out; }
+@keyframes adv-reef-pop { 30% { transform: scale(1.18); background: #ffe28c; } }
+@media (prefers-reduced-motion: reduce) {
+  .adv-reef-fish { transition: none; }
+  .adv-reef-weed, .adv-reef-var-changed { animation: none; }
+}
+/* The aquarium fish sits in the middle of a wide artboard: enlarge its canvas to match the drawn fish. */
+.adv-rive > .adv-rive-canvas.adv-fish-canvas { inset: -22%; width: 144%; height: 144%; }
+.adv-reef-sad .adv-reef-fish-art { filter: saturate(.45) brightness(.92); animation: adv-reef-shake .5s ease-in-out 2; }
+@keyframes adv-reef-shake { 25% { translate: -6% 0; } 75% { translate: 6% 0; } }
+@media (prefers-reduced-motion: reduce) { .adv-reef-sad .adv-reef-fish-art { animation: none; } }

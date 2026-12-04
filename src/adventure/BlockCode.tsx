@@ -10,6 +10,7 @@ import type { Command } from './types';
 Blockly.setLocale(En as unknown as Record<string, string>);
 let currentNames: string[] = ['dock'];
 let currentMachines: string[] = ['car'];
+let currentVariables: string[] = ['pellets'];
 const MOVE = '#2f6fd6', ACT = '#e07a1f', LOOP = '#7a3fd1', IF = '#c2407a', FN = '#0f8f80', VAR = '#b8601a';
 if (!Blockly.Blocks.adv_step) {
   Blockly.defineBlocksWithJsonArray([
@@ -49,6 +50,9 @@ if (!Blockly.Blocks.adv_step) {
     { type: 'adv_paint_pick', message0: 'paint %1', args0: [{ type: 'field_dropdown', name: 'VALUE', options: [['red', 'red'], ['blue', 'blue'], ['yellow', 'yellow'], ['green', 'green']] }], previousStatement: null, nextStatement: null, colour: ACT, tooltip: 'Paints the toy.' },
     { type: 'adv_make', message0: 'make a block called %1', args0: [{ type: 'input_dummy', name: 'SLOT' }], message1: '%1', args1: [{ type: 'input_statement', name: 'DO' }], colour: FN, tooltip: 'Makes your own block. Put the steps inside it.' },
     { type: 'adv_build', message0: 'build %1', args0: [{ type: 'input_dummy', name: 'SLOT' }], previousStatement: null, nextStatement: null, colour: FN, tooltip: 'Runs all the steps inside your block.' },
+    { type: 'adv_let', message0: 'set %1 to %2', args0: [{ type: 'input_dummy', name: 'SLOT' }, { type: 'field_number', name: 'VALUE', value: 2, min: 0, max: 20, precision: 1 }], previousStatement: null, nextStatement: null, colour: VAR, tooltip: 'Puts a number in the variable box.' },
+    { type: 'adv_change', message0: 'change %1 by %2', args0: [{ type: 'input_dummy', name: 'SLOT' }, { type: 'field_number', name: 'BY', value: 1, min: -20, max: 20, precision: 1 }], previousStatement: null, nextStatement: null, colour: VAR, tooltip: 'Adds to the number in the box. A negative number takes away.' },
+    { type: 'adv_feed', message0: 'feed %1', args0: [{ type: 'input_dummy', name: 'SLOT' }], previousStatement: null, nextStatement: null, colour: ACT, tooltip: 'Drops that many pellets for the fish at the front of the line.' },
     { type: 'adv_for', message0: 'for %1 in range( %2 ):', args0: [{ type: 'field_input', name: 'VAR', text: 'i' }, { type: 'field_input', name: 'COUNT', text: '3' }], message1: '%1', args1: [{ type: 'input_statement', name: 'DO' }], previousStatement: null, nextStatement: null, colour: LOOP, tooltip: 'Repeats the blocks inside.' },
   ]);
   // add's fruit list depends on the level, like turnTo's object list, so both dropdowns are added in code.
@@ -66,6 +70,20 @@ if (!Blockly.Blocks.adv_step) {
     this.appendDummyInput().appendField('build').appendField(new Blockly.FieldDropdown(machines), 'NAME');
     this.setPreviousStatement(true); this.setNextStatement(true); this.setColour(FN); this.setTooltip('Runs all the steps inside your block.');
   };
+  // Variable names depend on the level, so these menus are added in code too.
+  const boxes = () => currentVariables.map(n => [n, n] as [string, string]);
+  Blockly.Blocks.adv_let.init = function (this: Blockly.Block) {
+    this.appendDummyInput().appendField('set').appendField(new Blockly.FieldDropdown(boxes), 'NAME').appendField('to').appendField(new Blockly.FieldNumber(2, 0, 20, 1), 'VALUE');
+    this.setPreviousStatement(true); this.setNextStatement(true); this.setColour(VAR); this.setTooltip('Puts a number in the variable box.');
+  };
+  Blockly.Blocks.adv_change.init = function (this: Blockly.Block) {
+    this.appendDummyInput().appendField('change').appendField(new Blockly.FieldDropdown(boxes), 'NAME').appendField('by').appendField(new Blockly.FieldNumber(1, -20, 20, 1), 'BY');
+    this.setPreviousStatement(true); this.setNextStatement(true); this.setColour(VAR); this.setTooltip('Adds to the number in the box. A negative number takes away.');
+  };
+  Blockly.Blocks.adv_feed.init = function (this: Blockly.Block) {
+    this.appendDummyInput().appendField('feed').appendField(new Blockly.FieldDropdown(boxes), 'NAME');
+    this.setPreviousStatement(true); this.setNextStatement(true); this.setColour(ACT); this.setTooltip('Drops that many pellets for the fish at the front of the line.');
+  };
   // turnTo's object list depends on the level, so its dropdown is added in code.
   Blockly.Blocks.adv_turnto.init = function (this: Blockly.Block) {
     this.appendDummyInput().appendField('turnTo').appendField(new Blockly.FieldDropdown(() => currentNames.map(n => [n, n] as [string, string])), 'TARGET');
@@ -74,19 +92,20 @@ if (!Blockly.Blocks.adv_step) {
 }
 const theme = Blockly.Theme.defineTheme('adventure', { name: 'adventure', base: Blockly.Themes.Classic, componentStyles: { workspaceBackgroundColour: '#ffffff', flyoutBackgroundColour: '#f5f7fb', flyoutOpacity: 1, toolboxBackgroundColour: '#f5f7fb', scrollbarColour: '#c9d2e3' }, fontStyle: { family: "ui-monospace, 'Cascadia Mono', Consolas, monospace", weight: '700', size: 13 } });
 
-type Props = { code: string; allowed: Command[]; names: string[]; facts?: string[]; known?: Map<string, number>; readOnly: boolean; line: number | null; onCode: (code: string) => void; friendly?: boolean; machines?: string[];
+type Props = { code: string; allowed: Command[]; names: string[]; facts?: string[]; known?: Map<string, number>; readOnly: boolean; line: number | null; onCode: (code: string) => void; friendly?: boolean; machines?: string[]; variables?: string[];
   /** Set to a function that closes any open number or text box and returns the code the blocks show right now. */
   flushRef?: MutableRefObject<(() => string) | null> };
 
-export default function BlockCode({ code, allowed, names, facts = [], known, readOnly, line, onCode, friendly = false, machines = [], flushRef }: Props) {
+export default function BlockCode({ code, allowed, names, facts = [], known, readOnly, line, onCode, friendly = false, machines = [], variables = [], flushRef }: Props) {
   const host = useRef<HTMLDivElement>(null), ws = useRef<Blockly.WorkspaceSvg | null>(null), ids = useRef<(string | undefined)[]>([]);
   const last = useRef(code), change = useRef(onCode);
   change.current = onCode;
   currentNames = names.length ? names : ['dock'];
   currentMachines = machines.length ? machines : ['car'];
+  currentVariables = variables.length ? variables : ['pellets'];
   useEffect(() => {
     if (!host.current) return;
-    const workspace = Blockly.inject(host.current, { toolbox: { kind: 'flyoutToolbox', contents: toolboxFor(allowed, names, friendly, machines) }, theme, renderer: 'geras', media: '/blockly-media/', sounds: false, trashcan: true, maxBlocks: 80, readOnly: false, move: { scrollbars: true, drag: true, wheel: true }, zoom: { controls: true, wheel: false, startScale: friendly ? 1 : .8, minScale: .5, maxScale: 1.6 }, grid: { spacing: 24, length: 2, colour: '#e3e8f2', snap: true } });
+    const workspace = Blockly.inject(host.current, { toolbox: { kind: 'flyoutToolbox', contents: toolboxFor(allowed, names, friendly, machines, variables) }, theme, renderer: 'geras', media: '/blockly-media/', sounds: false, trashcan: true, maxBlocks: 80, readOnly: false, move: { scrollbars: true, drag: true, wheel: true }, zoom: { controls: true, wheel: false, startScale: friendly ? 1 : .8, minScale: .5, maxScale: 1.6 }, grid: { spacing: 24, length: 2, colour: '#e3e8f2', snap: true } });
     ws.current = workspace;
     try { Blockly.serialization.workspaces.load(textToBlocks(code, names, allowed, facts, known, friendly), workspace); workspace.cleanUp(); } catch { /* The caller only opens Blocks for code that parses. */ }
     ids.current = blocksToText(Blockly.serialization.workspaces.save(workspace) as WorkspaceState).ids;
@@ -109,7 +128,7 @@ export default function BlockCode({ code, allowed, names, facts = [], known, rea
     return () => { if (flushRef) flushRef.current = null; size.disconnect(); workspace.removeChangeListener(publish); workspace.dispose(); ws.current = null; };
   // The workspace is built once per level; later code changes come from the blocks themselves.
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [allowed.join(','), names.join(','), machines.join(',')]);
+  }, [allowed.join(','), names.join(','), machines.join(','), variables.join(',')]);
   useEffect(() => { ws.current?.highlightBlock(line ? ids.current[line - 1] ?? null : null); }, [line]);
   useEffect(() => { const w = ws.current; if (!w) return; for (const b of w.getAllBlocks(false)) { b.setMovable(!readOnly); b.setEditable(!readOnly); b.setDeletable(!readOnly); } }, [readOnly]);
   return <div className="adv-blocks" ref={host} role="region" aria-label="Code blocks: drag blocks from the left into the workspace" />;

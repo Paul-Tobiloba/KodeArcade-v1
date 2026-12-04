@@ -29,7 +29,7 @@ export type Stmt =
   | { k: 'walk'; line: number; amount: Expr }
   | { k: 'act'; line: number; act: Action }
   | { k: 'add'; line: number; item: string }
-  | { k: 'put'; line: number; verb: 'place' | 'paint' | 'dig' | 'say'; value: Expr }
+  | { k: 'put'; line: number; verb: 'place' | 'paint' | 'dig' | 'say' | 'feed'; value: Expr }
   | { k: 'set'; line: number; name: string; value: Expr; op?: '+=' | '-=' }
   | { k: 'setattr'; line: number; obj: string; name: string; value: Expr; op?: '+=' | '-=' }
   | { k: 'assert'; line: number; cond: Expr }
@@ -48,7 +48,7 @@ export class CodeError extends Error {
 }
 
 export const LIMITS = { chars: 5000, lines: 60, depth: 3, loopCount: 20 } as const;
-const WORDS = ['step', 'turn', 'turnTo', 'distanceTo', 'left', 'right', 'for', 'in', 'range', 'walk', 'if', 'elif', 'else', 'and', 'or', 'not', 'add', 'def', 'return', 'place', 'paint', 'dig', 'say', 'append', 'len', 'assert', ...ACTIONS];
+const WORDS = ['step', 'turn', 'turnTo', 'distanceTo', 'left', 'right', 'for', 'in', 'range', 'walk', 'if', 'elif', 'else', 'and', 'or', 'not', 'add', 'def', 'return', 'place', 'paint', 'dig', 'say', 'feed', 'append', 'len', 'assert', ...ACTIONS];
 
 function distance(a: string, b: string) {
   const d = Array.from({ length: a.length + 1 }, (_, i) => [i, ...Array(b.length).fill(0)]);
@@ -361,9 +361,9 @@ export function parse(source: string, names: string[], allowed: Command[], facts
           out.push({ k: 'add', line, item: object(rest[0].v, line, names) });
           break;
         }
-        case 'dig': case 'say': {
+        case 'dig': case 'say': case 'feed': {
           can(head.v, line, head.v);
-          if (!rest.length) throw new CodeError(line, head.v === 'dig' ? 'Which hole? Like: dig 2' : 'Say what? Like: say count');
+          if (!rest.length) throw new CodeError(line, head.v === 'dig' ? 'Which hole? Like: dig 2' : head.v === 'feed' ? 'Feed how many? Like: feed pellets' : 'Say what? Like: say count');
           out.push({ k: 'put', line, verb: head.v, value: parseExpr(rest, line, names, [...loopVars, ...scope], allowed, head.v === 'say', funcs) });
           break;
         }
