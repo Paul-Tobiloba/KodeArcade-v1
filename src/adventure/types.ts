@@ -9,7 +9,7 @@ export type ThingKind = 'bolt' | 'dock' | 'crate' | 'cone' | 'tree' | 'pond' | '
 export type Thing = { name: string; kind: ThingKind; x: number; y: number };
 
 export type StopKind = 'level' | 'skill' | 'project';
-export type Command = 'step' | 'turn' | 'turnTo' | 'distanceTo' | 'for' | JungleAction | 'if' | 'elif' | 'else' | 'add' | 'serve' | 'def' | 'return' | 'place' | 'paint' | 'pack' | 'dig' | 'say' | 'set' | 'append' | 'assert' | 'feed';
+export type Command = 'step' | 'turn' | 'turnTo' | 'distanceTo' | 'for' | JungleAction | 'if' | 'elif' | 'else' | 'add' | 'serve' | 'def' | 'return' | 'place' | 'paint' | 'pack' | 'dig' | 'say' | 'set' | 'append' | 'assert' | 'feed' | 'while' | 'lay' | 'carry';
 /** Gigi's commands in the side-view Looping Jungle. `walk` takes a number; the rest take none. */
 export type JungleAction = 'walk' | 'jump' | 'climb' | 'pick' | 'drop' | 'plank';
 
@@ -199,6 +199,27 @@ export type TowerEvent =
   | { type: 'check'; line: number; i: number; result: boolean }
   | { type: 'give'; line: number; i: number; potion: Potion; ok: boolean };
 export type TowerResult = Omit<RunResult, 'events'> & { events: TowerEvent[] };
+
+/* ---------- Lucky Coop (Code Explorers, repeat until) ----------
+ * Lucky the Hen lays 1, 2 or 3 eggs each time: nobody knows how many. The code runs once per
+ * day, and every day has different luck, so only a loop that checks `eggs` works every day.
+ * Laying into a basket that already has enough is a mistake; so is carrying one that doesn't. */
+export type CoopLevel = Omit<Level, 'start' | 'things' | 'water' | 'bridges' | 'boltsNeeded'> & {
+  view: 'coop';
+  /** Each day: eggs already in the basket, and how many eggs each lay brings, in order. */
+  days: { start?: number; lays: number[] }[];
+  /** A basket is full once it has at least this many eggs. */
+  need: number;
+  /** Baskets to carry to the cart each day; 0 means just fill the basket. */
+  baskets: number;
+  requires?: Command[];
+};
+export type CoopEvent =
+  | { type: 'day'; d: number; eggs: number }
+  | { type: 'check'; line: number; eggs: number; done: boolean }
+  | { type: 'lay'; line: number; n: number; eggs: number; ok: boolean }
+  | { type: 'carry'; line: number; eggs: number; ok: boolean };
+export type CoopResult = Omit<RunResult, 'events'> & { events: CoopEvent[] };
 
 /* ---------- Arcade worlds (Game Lab) ----------
  * Pip the Parrot's arcade. In game levels the learner writes on_key(key) and on_tick();

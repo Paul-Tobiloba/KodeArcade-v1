@@ -7,7 +7,7 @@ import type { Command } from './types';
 export type BlockState = { type: string; id?: string; x?: number; y?: number; fields?: Record<string, string>; inputs?: { DO?: { block: BlockState } }; next?: { block: BlockState } };
 export type WorkspaceState = { blocks: { languageVersion: 0; blocks: BlockState[] } };
 
-const ACT_BLOCK = { jump: 'adv_jump', climb: 'adv_climb', pick: 'adv_pick', drop: 'adv_drop', plank: 'adv_plank', serve: 'adv_serve', pack: 'adv_pack' } as const;
+const ACT_BLOCK = { jump: 'adv_jump', climb: 'adv_climb', pick: 'adv_pick', drop: 'adv_drop', plank: 'adv_plank', serve: 'adv_serve', pack: 'adv_pack', lay: 'adv_lay', carry: 'adv_carry' } as const;
 const BLOCK_ACT: Record<string, string> = Object.fromEntries(Object.entries(ACT_BLOCK).map(([a, b]) => [b, a]));
 const PICK_PARTS = ['body', 'wheel', 'wing', 'gear', 'light'], PICK_PAINTS = ['red', 'blue', 'yellow', 'green'];
 
@@ -56,6 +56,12 @@ export function textToBlocks(code: string, names: string[], allowed: Command[], 
           }),
           ...(s.otherwise ? [wrap(friendly ? 'adv_otherwise' : 'adv_else', s.otherwise.body)] : []),
         ];
+      }
+      case 'while': {
+        const cond = condAt(s.line, 'while'), body = chain(s.body);
+        const until = friendly ? /^not\s+([A-Za-z_]\w*)\s*(>|<|==)\s*(\d+)$/.exec(cond) : null;
+        if (until) return { type: 'adv_until', fields: { FACT: until[1], OP: until[2] === '==' ? '=' : until[2], NUM: until[3] }, ...(body ? { inputs: { DO: { block: body } } } : {}) };
+        return { type: 'adv_while', fields: { COND: cond }, ...(body ? { inputs: { DO: { block: body } } } : {}) };
       }
       case 'for': {
         const count = /range\s*\((.*)\)\s*:\s*$/.exec(src[s.line - 1].split('#')[0])?.[1].trim() ?? '1';
@@ -123,6 +129,13 @@ export function blocksToText(state: WorkspaceState | { blocks?: { blocks?: Block
         }
         case 'adv_fixit': emit(`${indent}serve`, cur.id); break;
         case 'adv_give': emit(`${indent}add ${val('ITEM', 'gold')}`, cur.id); break;
+        case 'adv_until': case 'adv_while': {
+          const op = val('OP', '>');
+          emit(cur.type === 'adv_until' ? `${indent}while not ${val('FACT', 'eggs')} ${op === '=' ? '==' : op} ${val('NUM', '9')}:` : `${indent}while ${val('COND', 'True')}:`, cur.id);
+          if (cur.inputs?.DO?.block) walk(cur.inputs.DO.block, `${indent}    `);
+          else emit(`${indent}    # add blocks inside the loop`);
+          break;
+        }
         case 'adv_if_cmp': case 'adv_elif_cmp': {
           const op = val('OP', '>');
           emit(`${indent}${cur.type === 'adv_if_cmp' ? 'if' : 'elif'} ${val('FACT', 'stars')} ${op === '=' ? '==' : op} ${val('NUM', '5')}:`, cur.id);
@@ -174,7 +187,7 @@ export function toolboxFor(allowed: Command[], names: string[], friendly = false
   if (has('turn')) out.push({ kind: 'block', type: 'adv_turn' }, ...(friendly ? [] : [{ kind: 'block' as const, type: 'adv_turn_by', fields: { AMOUNT: '45' } }]));
   if (has('turnTo')) out.push({ kind: 'block', type: 'adv_turnto' });
   if (has('walk')) out.push({ kind: 'block', type: 'adv_walk', fields: { AMOUNT: '1' } });
-  for (const a of ['jump', 'climb', 'plank', 'pick', 'drop'] as const) if (has(a)) out.push({ kind: 'block', type: ACT_BLOCK[a] });
+  for (const a of ['jump', 'climb', 'plank', 'pick', 'drop', 'lay', 'carry'] as const) if (has(a)) out.push({ kind: 'block', type: ACT_BLOCK[a] });
   if (has('add')) for (const item of names) out.push({ kind: 'block', type: friendly ? 'adv_give' : 'adv_add', fields: { ITEM: item } });
   if (has('serve')) out.push({ kind: 'block', type: friendly ? 'adv_fixit' : 'adv_serve' });
   if (has('place')) for (const part of PICK_PARTS) out.push({ kind: 'block', type: friendly ? 'adv_place_pick' : 'adv_place', fields: { VALUE: part } });
@@ -199,8 +212,9 @@ export function toolboxFor(allowed: Command[], names: string[], friendly = false
   if (has('if')) out.push(number ? { kind: 'block', type: 'adv_if_cmp', fields: { FACT: number, OP: '>', NUM: '5' } } : friendly ? { kind: 'block', type: 'adv_if_is', fields: { COLOR: 'red' } } : { kind: 'block', type: 'adv_if', fields: { COND: 'customer == "monkey"' } });
   if (has('elif')) out.push(number ? { kind: 'block', type: 'adv_elif_cmp', fields: { FACT: number, OP: '<', NUM: '3' } } : friendly ? { kind: 'block', type: 'adv_elif_is', fields: { COLOR: 'blue' } } : { kind: 'block', type: 'adv_elif', fields: { COND: 'customer == "rabbit"' } });
   if (has('else')) out.push({ kind: 'block', type: friendly ? 'adv_otherwise' : 'adv_else' });
+  if (has('while')) out.push(number ? { kind: 'block', type: 'adv_until', fields: { FACT: number, OP: '>', NUM: '9' } } : { kind: 'block', type: 'adv_while', fields: { COND: 'count < 3' } });
   if (has('for')) out.push(friendly ? { kind: 'block', type: 'adv_repeat', fields: { COUNT: '3' } } : { kind: 'block', type: 'adv_for', fields: { VAR: 'i', COUNT: '3' } });
   // Explorers: the choice blocks and your own blocks are what those worlds are about, so they come first.
-  const choice = (b: { type: string }) => ['adv_if_is', 'adv_elif_is', 'adv_if_cmp', 'adv_elif_cmp', 'adv_otherwise', 'adv_make', 'adv_build'].includes(b.type);
+  const choice = (b: { type: string }) => ['adv_if_is', 'adv_elif_is', 'adv_if_cmp', 'adv_elif_cmp', 'adv_otherwise', 'adv_make', 'adv_build', 'adv_until'].includes(b.type);
   return friendly ? [...out.filter(choice), ...out.filter(b => !choice(b))] : out;
 }

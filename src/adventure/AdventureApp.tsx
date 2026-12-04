@@ -18,6 +18,8 @@ import { fixitShop } from './levels/fixitShop';
 import { functionFactoryBlocks } from './levels/functionFactoryBlocks';
 import { coralReef } from './levels/coralReef';
 import { potionTower } from './levels/potionTower';
+import { luckyCoop } from './levels/luckyCoop';
+import CoopLevelScreen from './CoopLevelScreen';
 import TowerLevelScreen from './TowerLevelScreen';
 import ReefLevelScreen from './ReefLevelScreen';
 import { littleRobotCity } from './levels/littleRobotCity';
@@ -33,8 +35,8 @@ import { loopingJungle } from './levels/loopingJungle';
 import { JungleMapArt } from './JungleArt';
 import TrackPicker, { TRACKS, type TrackId } from './TrackPicker';
 import { ADVENTURE_KEY, levelRecord, nextStop, noteHint, readAdventure, recordRun, saveDraft, unlocked, worldStars, type AdventureSave } from './save';
-import type { ArcadeLevel, FactoryLevel, GridLevel, GroveLevel, Level, ReefLevel, ShopLevel, TowerLevel, SideLevel, StandLevel, TileLevel } from './types';
-type AnyLevel = Level | SideLevel | StandLevel | ShopLevel | FactoryLevel | GroveLevel | ArcadeLevel | TileLevel | GridLevel | ReefLevel | TowerLevel;
+import type { ArcadeLevel, FactoryLevel, GridLevel, CoopLevel, GroveLevel, Level, ReefLevel, ShopLevel, TowerLevel, SideLevel, StandLevel, TileLevel } from './types';
+type AnyLevel = Level | SideLevel | StandLevel | ShopLevel | FactoryLevel | GroveLevel | ArcadeLevel | TileLevel | GridLevel | ReefLevel | TowerLevel | CoopLevel;
 import './adventure.css';
 
 // Stop positions in the 1440 x 780 island drawing, start bottom-left to the charging tower top-right.
@@ -68,11 +70,13 @@ const PCR: [number, number][] = [[140, 640], [380, 700], [600, 630], [520, 490],
 const RSIGNS: [string, [number, number]][] = [['Pellet Point', [235, 560]], ['Kelp Corner', [228, 300]], ['Bubble Bay', [800, 722]], ['Coral Arch', [1345, 262]]];
 const PPT: [number, number][] = [[150, 650], [400, 700], [610, 640], [540, 500], [350, 410], [450, 250], [810, 270], [1230, 180]];
 const TWSIGNS: [string, [number, number]][] = [['Star Gate', [240, 570]], ['Owl Hill', [236, 300]], ['Moon Pond', [800, 722]], ['Potion Tower', [1345, 272]]];
+const PLC: [number, number][] = [[140, 650], [390, 700], [600, 640], [530, 500], [340, 410], [440, 250], [800, 270], [1230, 180]];
+const LSIGNS: [string, [number, number]][] = [['Nest Lane', [235, 570]], ['Haystack Hill', [236, 300]], ['Duck Pond', [800, 722]], ['Lucky Coop', [1345, 272]]];
 const PFS: [number, number][] = [[150, 660], [400, 690], [620, 640], [560, 500], [380, 420], [470, 250], [820, 280], [1230, 150]];
 const SSIGNS: [string, [number, number]][] = [['Gear Street', [235, 402]], ['Oil Pond', [228, 598]], ['Spring Park', [760, 735]], ['Fix-it Shop', [1345, 232]]];
 const JSIGNS: [string, [number, number]][] = [['Vine Gate', [262, 575]], ['Echo Falls', [232, 262]], ['Lily Lagoon', [800, 722]], ['Sun Temple', [1345, 272]]];
 /** The worlds that can be played now, in order. Each opens when the one before it is finished. */
-type PlayWorld = { id: string; track: TrackId; n: number; name: string; blurb: string; hero: 'byte' | 'gigi' | 'milo' | 'fix' | 'nova' | 'pip' | 'dash' | 'finn' | 'luna'; levels: AnyLevel[]; P: [number, number][]; signs: [string, [number, number]][]; art: (next: number) => ReactNode };
+type PlayWorld = { id: string; track: TrackId; n: number; name: string; blurb: string; hero: 'byte' | 'gigi' | 'milo' | 'fix' | 'nova' | 'pip' | 'dash' | 'finn' | 'luna' | 'lucky'; levels: AnyLevel[]; P: [number, number][]; signs: [string, [number, number]][]; art: (next: number) => ReactNode };
 const PLAY: PlayWorld[] = [
   { id: 'little-robot-city', track: 'little', n: 1, name: 'Robot City Hops', blurb: 'Tap arrows to help Byte hop across Robot City to the charging tower.', hero: 'byte', levels: littleRobotCity, P: PL, signs: SIGNS, art: next => <IslandArt next={next} pts={PL} /> },
   { id: 'compass-canyon', track: 'little', n: 2, name: 'Compass Canyon', blurb: 'Steer Dash the Rabbit up, down, left and right to the carrot basket.', hero: 'dash', levels: compassCanyon, P: PC, signs: CSIGNS, art: next => <JungleMapArt canyon full={road(PC)} done={road(PC.slice(0, next + 1))} /> },
@@ -85,6 +89,7 @@ const PLAY: PlayWorld[] = [
   { id: 'function-factory-blocks', track: 'explorers', n: 4, name: 'Function Factory', blurb: 'Make your own blocks to help Fix the Fox build toys, then use them again and again.', hero: 'fix', levels: functionFactoryBlocks, P: PBW, signs: FSIGNS, art: next => <JungleMapArt factory full={road(PBW)} done={road(PBW.slice(0, next + 1))} /> },
   { id: 'coral-reef', track: 'explorers', n: 5, name: 'Coral Reef', blurb: 'Fill a variable box with pellets to feed Finn the Fish and friends, then change it as the line goes on.', hero: 'finn', levels: coralReef, P: PCR, signs: RSIGNS, art: next => <JungleMapArt reef full={road(PCR)} done={road(PCR.slice(0, next + 1))} /> },
   { id: 'potion-tower', track: 'explorers', n: 6, name: 'Potion Tower', blurb: 'Help Luna the Cat brew the right potion for each visitor by comparing the stars on their cards.', hero: 'luna', levels: potionTower, P: PPT, signs: TWSIGNS, art: next => <JungleMapArt moon full={road(PPT)} done={road(PPT.slice(0, next + 1))} /> },
+  { id: 'lucky-coop', track: 'explorers', n: 7, name: 'Lucky Coop', blurb: 'Lucky the Hen never lays the same number of eggs twice. Use repeat until to fill the basket every day.', hero: 'lucky', levels: luckyCoop, P: PLC, signs: LSIGNS, art: next => <JungleMapArt farm full={road(PLC)} done={road(PLC.slice(0, next + 1))} /> },
   { id: 'robot-city', track: 'creators', n: 1, name: 'Robot City', blurb: 'Guide Byte across the island to the charging tower.', hero: 'byte', levels: robotCity, P, signs: SIGNS, art: next => <IslandArt next={next} /> },
   { id: 'looping-jungle', track: 'creators', n: 2, name: 'Looping Jungle', blurb: 'Help Gigi the Gecko loop through the jungle to the golden leaf at the Sun Temple.', hero: 'gigi', levels: loopingJungle, P: PJ, signs: JSIGNS, art: next => <JungleMapArt full={road(PJ)} done={road(PJ.slice(0, next + 1))} /> },
   { id: 'decision-jungle', track: 'creators', n: 3, name: 'Decision Jungle', blurb: 'Help Milo the Monkey run his smoothie stand: decide what each customer gets.', hero: 'milo', levels: decisionJungle, P: PD, signs: DSIGNS, art: next => <JungleMapArt sunset full={road(PD)} done={road(PD.slice(0, next + 1))} /> },
@@ -117,6 +122,7 @@ const WORLDS: { track: TrackId; name: string; idea: string; open: boolean; sky: 
   { track: 'explorers', name: 'Function Factory', idea: 'make a block', open: true, sky: '#c9d3f2', ground: '#7b86b8', front: '#4f5a8e', sun: '#f26b5e' },
   { track: 'explorers', name: 'Coral Reef', idea: 'variable blocks', open: true, sky: '#7fd0f0', ground: '#ecd59c', front: '#2f8fc0', sun: '#ff7f6e' },
   { track: 'explorers', name: 'Potion Tower', idea: 'compare: > < =', open: true, sky: '#3b2b7a', ground: '#6f8fb8', front: '#2f2170', sun: '#fff6c4' },
+  { track: 'explorers', name: 'Lucky Coop', idea: 'repeat until', open: true, sky: '#9fd8f5', ground: '#b8dd7a', front: '#6fb84e', sun: '#ffe28c' },
   { track: 'creators', name: 'Robot City', idea: 'step · turn · turnTo · distanceTo', open: true, sky: '#2a1f78', ground: '#9de3cc', front: '#4cc79f', sun: '#f6c445' },
   { track: 'creators', name: 'Looping Jungle', idea: 'for loops', open: true, sky: '#bfe8a6', ground: '#4f9e4a', front: '#2d6e34', sun: '#ffe28c' },
   { track: 'creators', name: 'Decision Jungle', idea: 'if · elif · else', open: true, sky: '#f9b68a', ground: '#e57a4f', front: '#b8502c', sun: '#fff3c4' },
@@ -170,7 +176,7 @@ function IslandArt({ next, pts = P }: { next: number; pts?: [number, number][] }
 }
 
 /** The world's hero waiting on the map at the next stop. */
-function MapHero({ hero }: { hero: 'byte' | 'gigi' | 'milo' | 'fix' | 'nova' | 'pip' | 'dash' | 'finn' | 'luna' }) {
+function MapHero({ hero }: { hero: 'byte' | 'gigi' | 'milo' | 'fix' | 'nova' | 'pip' | 'dash' | 'finn' | 'luna' | 'lucky' }) {
   return <RiveHero hero={hero} cue={{ name: 'greet', key: 1 }} className="adv-map-byte adv-map-gigi" />;
 }
 
@@ -205,6 +211,7 @@ export default function AdventureApp() {
       };
       if (!('view' in level)) return <LevelScreen key={level.id} level={level} explorer={world.track === 'explorers'} {...shared} />;
       if (level.view === 'side') return <JungleLevelScreen key={level.id} level={level} explorer={world.track === 'explorers'} {...shared} />;
+      if (level.view === 'coop') return <CoopLevelScreen key={level.id} level={level} {...shared} />;
       if (level.view === 'tower') return <TowerLevelScreen key={level.id} level={level} {...shared} />;
       if (level.view === 'reef') return <ReefLevelScreen key={level.id} level={level} {...shared} />;
       if (level.view === 'grove') return <GroveLevelScreen key={level.id} level={level} {...shared} />;

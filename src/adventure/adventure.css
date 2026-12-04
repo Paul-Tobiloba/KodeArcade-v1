@@ -532,3 +532,11 @@
   .adv-tower-actor { transition: none; }
   .adv-tower-twinkle, .adv-tower-bubbles circle { animation: none; }
 }
+
+/* ---------- Lucky Coop (Code Explorers): shares the reef's fixed-shape scene ---------- */
+.adv-stage-coop { background: #8fd16a; }
+.adv-coop-hen { position: absolute; }
+.adv-coop-hen-art { position: absolute; inset: 0; width: 100%; height: 100%; }
+.adv-coop-spin { animation: adv-coop-spin .25s linear infinite; transform-box: fill-box; transform-origin: center; }
+@keyframes adv-coop-spin { 0% { translate: 0 -10px; opacity: .3; } 50% { translate: 0 0; opacity: 1; } 100% { translate: 0 10px; opacity: .3; } }
+@media (prefers-reduced-motion: reduce) { .adv-coop-spin { animation: none; } }

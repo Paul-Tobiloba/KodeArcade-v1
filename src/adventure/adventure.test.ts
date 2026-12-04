@@ -372,3 +372,45 @@ describe("Code Explorers: Luna's Potion Tower (comparing numbers, blocks)", () =
     expect(toText(state).code).toBe('if stars == 3:\n    add ruby\n');
   });
 });
+
+import { luckyCoop } from './levels/luckyCoop';
+import { runCoop } from './coopRunner';
+describe('Code Explorers: Lucky Coop (repeat until, blocks)', () => {
+  it('has 8 stops ending in a challenge, adding commands and never taking one away', () => {
+    expect(luckyCoop.map(l => l.stop)).toEqual([1, 2, 3, 4, 5, 6, 7, 8]);
+    expect(luckyCoop[7].kind).toBe('skill');
+    for (let i = 1; i < luckyCoop.length; i++) for (const c of luckyCoop[i - 1].commands) expect(luckyCoop[i].commands).toContain(c);
+  });
+  for (const l of luckyCoop) {
+    it(`${l.id} ${l.title}: the solution wins with 5 stars and survives friendly blocks`, () => {
+      const r = runCoop(l, l.solution);
+      expect(r.status).toBe('win');
+      expect(r.stars).toBe(5);
+      expect(r.statements).toBe(l.target);
+      const state = toBlocks(l.solution, [], l.commands, ['eggs'], new Map(), true);
+      const json = JSON.stringify(state);
+      if (l.commands.includes('while')) expect(json).toContain('"adv_until"');
+      for (const typed of ['"adv_while"', '"adv_for"']) expect(json).not.toContain(typed);
+      expect(toText(state).code.trim()).toBe(l.solution.trim());
+      expect(runCoop(l, l.starter).status).not.toBe('win');
+    });
+  }
+  it('from level 2 on, no fixed repeat works every day: that is why repeat until is needed', () => {
+    for (const l of luckyCoop.slice(1).filter(l => l.baskets === 0)) for (let n = 0; n <= 10; n++) {
+      const fixed = runCoop({ ...l, requires: [] }, `for i in range(${n}):\n    lay`);
+      expect(fixed.status, `${l.id} repeat ${n}`).not.toBe('win');
+    }
+  });
+  it('explains overfilling, underfilling and carrying too early', () => {
+    const l = luckyCoop[0];
+    expect(runCoop(l, 'for i in range(4):\n    lay').message).toBe("The basket already had 6 eggs. That's enough, but Lucky laid more! Stop as soon as it has 6.");
+    expect(runCoop(l, 'for i in range(2):\n    lay').message).toBe('The basket has only 4 eggs. It needs at least 6.');
+    expect(runCoop(luckyCoop[5], 'lay\ncarry\nwhile not eggs > 5:\n    lay').message).toBe('The basket only had 2 eggs on day 1. Fill it to at least 6 before you carry it.');
+    expect(runCoop(luckyCoop[1], 'for i in range(2):\n    lay').message).toBe("Lucky never lays the same number twice, so a repeat block can't know when to stop. Use a repeat until eggs block.");
+  });
+  it('turns "repeat until eggs > 5" into while not and back', () => {
+    const state = toBlocks('while not eggs > 5:\n    lay', [], ['lay', 'while'], ['eggs'], new Map(), true);
+    expect(JSON.stringify(state)).toContain('"FACT":"eggs","OP":">","NUM":"5"');
+    expect(toText(state).code).toBe('while not eggs > 5:\n    lay\n');
+  });
+});

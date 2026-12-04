@@ -6,11 +6,12 @@ import { useRive, Layout, Fit, Alignment } from '@rive-app/react-canvas';
 import { ByteFace } from './ByteArt';
 import ReefFish, { FINN } from './ReefFish';
 import LunaCard from './LunaCat';
+import LuckyHen from './LuckyHen';
 import { prefersStill, riveAllowed, useIntroCleared } from './rive';
 
 export type CastHero = 'byte' | 'dash' | 'gigi' | 'milo' | 'fix' | 'nova' | 'pip';
 /** Heroes that can appear on maps and mission panels: the cast, plus Finn from the aquarium file. */
-export type AnyHero = CastHero | 'finn' | 'luna';
+export type AnyHero = CastHero | 'finn' | 'luna' | 'lucky';
 export type HeroMood = 'normal' | 'happy' | 'focused' | 'surprised' | 'sad' | 'wink';
 /** One-shot moves every hero supports. Customers also have walkIn, happy, sad and leave. */
 export type HeroCue = 'greet' | 'hintWink' | 'tryAgain' | 'cheer' | 'walkIn' | 'happy' | 'sad' | 'leave';
@@ -52,6 +53,7 @@ function Player({ file, artboard, stateMachine, mood, cue, onReady }: { file: st
  */
 type HeroProps<H> = { hero: H; mood?: HeroMood; cue?: { name: HeroCue; key: number }; className?: string };
 export default function RiveHero({ hero, mood = 'normal', cue, className = 'adv-gigi-face' }: HeroProps<AnyHero>) {
+  if (hero === 'lucky') return <LuckyHen className={className} />;
   if (hero === 'luna') return <LunaCard glow={cue?.name === 'cheer' ? cue.key : 0} className={className} />;
   if (hero === 'finn') return <ReefFish palette={FINN} mood={mood === 'happy' ? 'full' : mood === 'sad' ? 'sad' : 'calm'} eat={cue?.name === 'cheer' ? cue.key : 0} className={className} />;
   return <CastHeroArt hero={hero} mood={mood} cue={cue} className={className} />;

@@ -697,6 +697,41 @@ export const GUIDES: Record<string, Guide> = {
     hint2: 'An 8 is not more than 8, so it gets gold. A 4 is not more than 4, so it gets silver.',
   },
 
+  /* ---------- Code Explorers · Lucky Coop (Lucky) ---------- */
+  'lc-01': {
+    steps: ['Today Lucky lays 2 eggs every time.', 'How many lays make 6 eggs? 2 + 2 + 2.', 'Put `lay eggs` inside a repeat block, set it to that number, then Run.'],
+    hint2: 'Repeat 3 times: lay eggs.',
+  },
+  'lc-02': {
+    steps: ['Lucky lays 1, 2 or 3 eggs. Each day is different!', 'Drag in a `repeat until eggs > 5` block. It keeps going until the basket has more than 5.', 'Put `lay eggs` inside it, then Run. Watch all three days.'],
+    example: { code: 'while not eggs > 5:\n    lay', says: 'Lucky keeps laying until there are more than 5 eggs, however lucky she is.' },
+    hint2: 'Repeat until eggs > 5: lay eggs. Just two blocks.',
+  },
+  'lc-03': {
+    steps: ['The basket needs at least 10 eggs now.', 'At least 10 is the same as more than 9.', 'Use repeat until eggs > 9 with lay eggs inside.'],
+    hint2: 'Change the number in the check to 9.',
+  },
+  'lc-04': {
+    steps: ['Press Run and count the eggs when Lucky stops.', 'The basket needs at least 8.', 'Fix the number in the repeat until block, then Run again.'],
+    hint2: 'At least 8 means more than 7: repeat until eggs > 7.',
+  },
+  'lc-05': {
+    steps: ['Some days the basket already has eggs in it.', 'Repeat until checks before every lay, even the first one.', 'Use repeat until eggs > 8 with lay eggs inside.'],
+    hint2: 'On day 3 the basket already has 9, so Lucky lays nothing. That is right!',
+  },
+  'lc-06': {
+    steps: ['Fill the basket with repeat until eggs > 5 and lay eggs.', 'Under the loop (not inside it), snap `carry the basket`.', 'Only carry a full basket, then Run.'],
+    hint2: 'Repeat until eggs > 5: lay eggs. Then carry the basket.',
+  },
+  'lc-07': {
+    steps: ['Start with a repeat 2 times block.', 'Inside it: a repeat until eggs > 4 block with lay eggs.', 'Still inside the repeat, under the loop: carry the basket.'],
+    hint2: 'Repeat 2 times: [repeat until eggs > 4: lay eggs], carry the basket.',
+  },
+  'lc-08': {
+    steps: ['Three baskets: start with repeat 3 times.', 'Inside: fill the basket until eggs > 6.', 'Then carry the basket, still inside the repeat.'],
+    hint2: 'Repeat 3 times: [repeat until eggs > 6: lay eggs], carry the basket.',
+  },
+
   /* ---------- Game Lab (Pip) ---------- */
   'gl-01': {
     steps: ['The arcade runs `on_key(key)` every time a key is pressed.', 'Inside it, check `if key == "space":`.', 'Only then add 1: `game.score += 1`.'],

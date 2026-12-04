@@ -54,6 +54,10 @@ if (!Blockly.Blocks.adv_step) {
     { type: 'adv_let', message0: 'set %1 to %2', args0: [{ type: 'input_dummy', name: 'SLOT' }, { type: 'field_number', name: 'VALUE', value: 2, min: 0, max: 20, precision: 1 }], previousStatement: null, nextStatement: null, colour: VAR, tooltip: 'Puts a number in the variable box.' },
     { type: 'adv_change', message0: 'change %1 by %2', args0: [{ type: 'input_dummy', name: 'SLOT' }, { type: 'field_number', name: 'BY', value: 1, min: -20, max: 20, precision: 1 }], previousStatement: null, nextStatement: null, colour: VAR, tooltip: 'Adds to the number in the box. A negative number takes away.' },
     { type: 'adv_feed', message0: 'feed %1', args0: [{ type: 'input_dummy', name: 'SLOT' }], previousStatement: null, nextStatement: null, colour: ACT, tooltip: 'Drops that many pellets for the fish at the front of the line.' },
+    { type: 'adv_lay', message0: 'lay eggs', previousStatement: null, nextStatement: null, colour: ACT, tooltip: 'Lucky lays 1, 2 or 3 eggs into the basket. You never know how many!' },
+    { type: 'adv_carry', message0: 'carry the basket', previousStatement: null, nextStatement: null, colour: ACT, tooltip: 'Carries the basket to the cart and brings back an empty one.' },
+    { type: 'adv_until', message0: 'repeat until %1', args0: [{ type: 'input_dummy', name: 'SLOT' }], message1: '%1', args1: [{ type: 'input_statement', name: 'DO' }], previousStatement: null, nextStatement: null, colour: LOOP, tooltip: 'Repeats the blocks inside until the check is true.' },
+    { type: 'adv_while', message0: 'while %1 :', args0: [{ type: 'field_input', name: 'COND', text: 'count < 3' }], message1: '%1', args1: [{ type: 'input_statement', name: 'DO' }], previousStatement: null, nextStatement: null, colour: LOOP, tooltip: 'Repeats the blocks inside while the check is true.' },
     { type: 'adv_give', message0: 'give %1 potion', args0: [{ type: 'input_dummy', name: 'SLOT' }], previousStatement: null, nextStatement: null, colour: ACT, tooltip: 'Gives the visitor one potion.' },
     { type: 'adv_if_cmp', message0: 'if %1', args0: [{ type: 'input_dummy', name: 'SLOT' }], message1: '%1', args1: [{ type: 'input_statement', name: 'DO' }], previousStatement: null, nextStatement: null, colour: IF, tooltip: 'Runs the blocks inside only when the check is true.' },
     { type: 'adv_elif_cmp', message0: 'else if %1', args0: [{ type: 'input_dummy', name: 'SLOT' }], message1: '%1', args1: [{ type: 'input_statement', name: 'DO' }], previousStatement: null, nextStatement: null, colour: IF, tooltip: 'Checks again when the check above was not true. Snap it right under an if block.' },
@@ -93,6 +97,10 @@ if (!Blockly.Blocks.adv_step) {
   const compare = (word: string, tip: string) => function (this: Blockly.Block) {
     this.appendDummyInput().appendField(word).appendField(new Blockly.FieldDropdown(() => currentFacts.map(n => [n, n] as [string, string])), 'FACT').appendField(new Blockly.FieldDropdown(SIGNS), 'OP').appendField(new Blockly.FieldNumber(5, 0, 99, 1), 'NUM');
     this.appendStatementInput('DO'); this.setPreviousStatement(true); this.setNextStatement(true); this.setColour(IF); this.setTooltip(tip);
+  };
+  Blockly.Blocks.adv_until.init = function (this: Blockly.Block) {
+    this.appendDummyInput().appendField('repeat until').appendField(new Blockly.FieldDropdown(() => currentFacts.map(n => [n, n] as [string, string])), 'FACT').appendField(new Blockly.FieldDropdown(SIGNS), 'OP').appendField(new Blockly.FieldNumber(9, 0, 99, 1), 'NUM');
+    this.appendStatementInput('DO'); this.setPreviousStatement(true); this.setNextStatement(true); this.setColour(LOOP); this.setTooltip('Repeats the blocks inside until the check is true. It checks before each time round.');
   };
   Blockly.Blocks.adv_if_cmp.init = compare('if', 'Runs the blocks inside only when the check is true. > is more than, < is less than, = is exactly.');
   Blockly.Blocks.adv_elif_cmp.init = compare('else if', 'Checks again when the check above was not true. Snap it right under an if block.');

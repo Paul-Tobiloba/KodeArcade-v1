@@ -1,0 +1,194 @@
+{
+  "name": "Slot Machine Game with Scripting",
+  "slug": "slot-machine-game-with-scripting",
+  "runtimeFile": "slot-machine-game-with-scripting.riv",
+  "runtimeURL": "/rive/marketplace/slot-machine-game-with-scripting.riv",
+  "runtimeBytes": 2525518,
+  "runtimeSHA256": "d23e61d41e0d5495cdb365b3a472466c6fde54ccb032d0de3519bc0a46fbdd36",
+  "artboards": [
+    "Wheel",
+    "Heart",
+    "Slot Machine",
+    "Chicken",
+    "Background",
+    "Type Score",
+    "Start container",
+    "Feather Right",
+    "Feather Left",
+    "Path",
+    "Icons",
+    "Gem",
+    "Egg",
+    "Star",
+    "Spin Button",
+    "Bush Left",
+    "Bush Right"
+  ],
+  "stateMachines": [
+    "State Machine",
+    "State Machine 1"
+  ],
+  "animations": [
+    "BeaK Close",
+    "Beack Open",
+    "Blink Loop",
+    "Blink Wheel",
+    "BushIdle",
+    "Chicken React",
+    "Chicken Wheel",
+    "Default",
+    "EggAnim",
+    "EggDefault",
+    "GemAnim",
+    "GemDefault",
+    "Happy",
+    "HeartAnim",
+    "HeartDefault",
+    "IconMove",
+    "IconVisible",
+    "IconnoVisible",
+    "Idle",
+    "Pressed",
+    "Reward",
+    "RewardOff",
+    "Sad",
+    "Star",
+    "Timeline 1",
+    "Timeline 2",
+    "Timeline 3",
+    "Timeline 4",
+    "bushAnim",
+    "bushDefault",
+    "bushIdle",
+    "eggIcon",
+    "gemIcon",
+    "heartIcon",
+    "noBlink",
+    "noStar",
+    "starIcon"
+  ],
+  "viewModels": [
+    "Chicken",
+    "Feather",
+    "Icons",
+    "ScoreItem",
+    "SlotMachine",
+    "SpinButton",
+    "StarContainer",
+    "Wheel"
+  ],
+  "inspectionProblems": [
+    {
+      "severity": "warning",
+      "kind": "component-without-asset",
+      "file": "",
+      "line": 4913,
+      "message": "artboard \"Gem\" is marked isComponent but no <ComponentAsset> lists it, so it will not appear as a component in the editor"
+    },
+    {
+      "severity": "warning",
+      "kind": "component-without-asset",
+      "file": "",
+      "line": 5778,
+      "message": "artboard \"Egg\" is marked isComponent but no <ComponentAsset> lists it, so it will not appear as a component in the editor"
+    },
+    {
+      "severity": "warning",
+      "kind": "component-without-asset",
+      "file": "",
+      "line": 6493,
+      "message": "artboard \"Star\" is marked isComponent but no <ComponentAsset> lists it, so it will not appear as a component in the editor"
+    },
+    {
+      "severity": "warning",
+      "kind": "interpolated-step",
+      "file": "scene.rml",
+      "line": 3096,
+      "message": "\"Chicken React\": RootBone \"Root Bone\" rotation goes from -0.125227 to 0 between frames 27 and 28 (linear). A host drawing between frames shows the value halfway; for a step, make the key at frame 27 a hold key: interpolationType=\"hold\""
+    },
+    {
+      "severity": "warning",
+      "kind": "interpolated-step",
+      "file": "scene.rml",
+      "line": 3120,
+      "message": "\"Chicken React\": Bone \"Bone 2\" rotation goes from 0.515071 to 0 between frames 27 and 28 (linear). A host drawing between frames shows the value halfway; for a step, make the key at frame 27 a hold key: interpolationType=\"hold\""
+    },
+    {
+      "severity": "warning",
+      "kind": "interpolated-step",
+      "file": "scene.rml",
+      "line": 3177,
+      "message": "\"Beack Open\": RootBone \"Root Bone\" rotation goes from -0.125227 to 0 between frames 41 and 42 (linear). A host drawing between frames shows the value halfway; for a step, make the key at frame 41 a hold key: interpolationType=\"hold\""
+    },
+    {
+      "severity": "warning",
+      "kind": "interpolated-step",
+      "file": "scene.rml",
+      "line": 3201,
+      "message": "\"Beack Open\": Bone \"Bone 2\" rotation goes from 0.515071 to 0 between frames 41 and 42 (linear). A host drawing between frames shows the value halfway; for a step, make the key at frame 41 a hold key: interpolationType=\"hold\""
+    },
+    {
+      "severity": "warning",
+      "kind": "listener-converter-on-write",
+      "file": "scene.rml",
+      "line": 6703,
+      "message": "the converter sits on the write context; the runtime applies it there but the editor reads a listener's converter from the read context (the one fromDataBindId names), so move it"
+    },
+    {
+      "severity": "error",
+      "kind": "unresolved-bind-path",
+      "file": "scene.rml",
+      "line": 8266,
+      "message": "viewModelPathIds: 4:7624 belongs to a different view model"
+    },
+    {
+      "severity": "error",
+      "kind": "unresolved-bind-path",
+      "file": "scene.rml",
+      "line": 8267,
+      "message": "viewModelPathIds: 4:7622 belongs to a different view model"
+    },
+    {
+      "severity": "error",
+      "kind": "unresolved-bind-path",
+      "file": "scene.rml",
+      "line": 8268,
+      "message": "viewModelPathIds: 4:7620 belongs to a different view model"
+    },
+    {
+      "severity": "error",
+      "kind": "unresolved-bind-path",
+      "file": "scene.rml",
+      "line": 8269,
+      "message": "viewModelPathIds: 4:7618 belongs to a different view model"
+    },
+    {
+      "severity": "error",
+      "kind": "unresolved-bind-path",
+      "file": "scene.rml",
+      "line": 8270,
+      "message": "viewModelPathIds: 4:7616 belongs to a different view model"
+    },
+    {
+      "severity": "error",
+      "kind": "unresolved-bind-path",
+      "file": "scene.rml",
+      "line": 8271,
+      "message": "viewModelPathIds: 4:7614 belongs to a different view model"
+    },
+    {
+      "severity": "error",
+      "kind": "unresolved-bind-path",
+      "file": "scene.rml",
+      "line": 8272,
+      "message": "viewModelPathIds: 4:7612 belongs to a different view model"
+    }
+  ],
+  "source": "saved Rive editor copy",
+  "originalMarketplaceListing": null,
+  "originalCreator": null,
+  "attributionTerms": "Not recorded in the exported editor metadata",
+  "includesRiveSplash": true,
+  "productionAppIntegrated": false,
+  "compatibilityNotes": "Removed orphan StateMachineFireTrigger 4:5880 from the isolated local export source. It referenced missing property 4:5785 and had no references from other objects. Original web file was not modified."
+}

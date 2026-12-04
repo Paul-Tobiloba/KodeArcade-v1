@@ -117,7 +117,7 @@ export function runSide(level: SideLevel, source: string): SideResult {
     for (const s of list) {
       if (++executed > SIDE.maxStatements) fail('Your program ran for too long. Is a loop repeating too many times?', s.line);
       if (s.k === 'walk') walk(s.line, value(s.amount, vars, s.line));
-      else if (s.k === 'act') act(s.line, s.act);
+      else if (s.k === 'act' && s.act !== 'lay' && s.act !== 'carry') act(s.line, s.act);
       else if (s.k === 'for') {
         const n = value(s.count, vars, s.line);
         if (!Number.isInteger(n) || n < 0 || n > 20) fail(`Line ${s.line}: range needs a whole number from 0 to 20.`, s.line);

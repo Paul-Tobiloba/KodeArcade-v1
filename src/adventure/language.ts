@@ -2,7 +2,7 @@
 // It is parsed into a tree and interpreted by runner.ts. User code is never
 // passed to eval, Function or any JavaScript runtime.
 import type { Command } from './types';
-const ACTIONS = ['jump', 'climb', 'pick', 'drop', 'plank', 'serve', 'pack'] as const;
+const ACTIONS = ['jump', 'climb', 'pick', 'drop', 'plank', 'serve', 'pack', 'lay', 'carry'] as const;
 type Action = typeof ACTIONS[number];
 
 export type Expr =
@@ -41,14 +41,15 @@ export type Stmt =
   | { k: 'if'; line: number; branches: Branch[]; otherwise?: { line: number; body: Stmt[] } }
   | { k: 'turn'; line: number; dir: 'left' | 'right' } | { k: 'turnBy'; line: number; amount: Expr }
   | { k: 'turnTo'; line: number; target: string }
-  | { k: 'for'; line: number; name: string; count: Expr; body: Stmt[] };
+  | { k: 'for'; line: number; name: string; count: Expr; body: Stmt[] }
+  | { k: 'while'; line: number; cond: Expr; body: Stmt[] };
 
 export class CodeError extends Error {
   constructor(public line: number, message: string) { super(message); }
 }
 
 export const LIMITS = { chars: 5000, lines: 60, depth: 3, loopCount: 20 } as const;
-const WORDS = ['step', 'turn', 'turnTo', 'distanceTo', 'left', 'right', 'for', 'in', 'range', 'walk', 'if', 'elif', 'else', 'and', 'or', 'not', 'add', 'def', 'return', 'place', 'paint', 'dig', 'say', 'feed', 'append', 'len', 'assert', ...ACTIONS];
+const WORDS = ['step', 'turn', 'turnTo', 'distanceTo', 'left', 'right', 'for', 'while', 'in', 'range', 'walk', 'if', 'elif', 'else', 'and', 'or', 'not', 'add', 'def', 'return', 'place', 'paint', 'dig', 'say', 'feed', 'append', 'len', 'assert', ...ACTIONS];
 
 function distance(a: string, b: string) {
   const d = Array.from({ length: a.length + 1 }, (_, i) => [i, ...Array(b.length).fill(0)]);
@@ -217,6 +218,17 @@ export function parse(source: string, names: string[], allowed: Command[], facts
         continue;
       }
       if (/^for\b/.test(body)) throw new CodeError(line, 'Write a loop like: for i in range(3):  or  for item in holes:');
+      const until = /^while\s+(.+?)\s*:$/.exec(body);
+      if (until) {
+        can('while', line, 'while');
+        if (depth >= LIMITS.depth) throw new CodeError(line, `Use at most ${LIMITS.depth} loops inside each other.`);
+        const cond = parseExpr(tokens(until[1], line), line, names, [...loopVars, ...scope], allowed, true, funcs);
+        const next = lines[cursor], inner = next ? next.text.length - next.text.trimStart().length : 0;
+        if (!next || inner <= indent) throw new CodeError(line, 'Indent the lines you want to repeat under the while line.');
+        out.push({ k: 'while', line, cond, body: block(inner, depth + 1, loopVars, inDef) });
+        continue;
+      }
+      if (/^while\b/.test(body)) { can('while', line, 'while'); throw new CodeError(line, 'Write it like: while count < 3:  (end with a colon).'); }
       if (/^assert\b/.test(body)) {
         can('assert', line, 'assert');
         const rest = body.slice(6).trim();
@@ -373,7 +385,7 @@ export function parse(source: string, names: string[], allowed: Command[], facts
           out.push({ k: 'put', line, verb: head.v, value: parseExpr(rest, line, names, [...loopVars, ...scope], allowed, false, funcs) });
           break;
         }
-        case 'jump': case 'climb': case 'pick': case 'drop': case 'plank': case 'serve': case 'pack': {
+        case 'jump': case 'climb': case 'pick': case 'drop': case 'plank': case 'serve': case 'pack': case 'lay': case 'carry': {
           can(head.v, line, head.v);
           // Both `jump` and `jump()` are fine.
           if (rest.length && !(rest.length === 2 && rest[0].v === '(' && rest[1].v === ')')) throw new CodeError(line, `${head.v} doesn't need a number. Just write ${head.v}.`);
@@ -396,5 +408,5 @@ export function parse(source: string, names: string[], allowed: Command[], facts
 
 /** Lines of code that count toward stars: every written statement, nested ones included. */
 export function statementCount(program: Stmt[]): number {
-  return program.reduce((n, s) => n + 1 + (s.k === 'for' || s.k === 'def' || s.k === 'each' ? statementCount(s.body) : s.k === 'if' ? s.branches.reduce((m, b, i) => m + (i ? 1 : 0) + statementCount(b.body), 0) + (s.otherwise ? 1 + statementCount(s.otherwise.body) : 0) : 0), 0);
+  return program.reduce((n, s) => n + 1 + (s.k === 'for' || s.k === 'while' || s.k === 'def' || s.k === 'each' ? statementCount(s.body) : s.k === 'if' ? s.branches.reduce((m, b, i) => m + (i ? 1 : 0) + statementCount(b.body), 0) + (s.otherwise ? 1 + statementCount(s.otherwise.body) : 0) : 0), 0);
 }

@@ -5,6 +5,7 @@ import { ByteFace } from './ByteArt';
 import RiveHero from './RiveHero';
 import { FishDrawing } from './ReefFish';
 import { LunaDrawing } from './LunaCat';
+import { HenDrawing } from './LuckyHen';
 import { CodeError } from './language';
 import { textToBlocks } from './blocksText';
 import { guideFor, outline } from './levels/guides';
@@ -37,6 +38,9 @@ export const TRAY: Record<Command, { insert: string; label: string; help: string
   paint: { insert: 'paint red', label: 'paint', help: 'Paints the toy: red, blue, yellow or green.', example: 'paint color' },
   dig: { insert: 'dig 0', label: 'dig', help: 'Nova digs in a hole and takes what is there. Holes are numbered from 0.', example: 'dig 2' },
   say: { insert: 'say ', label: 'say', help: 'Nova tells the owl an answer: a number, a word or a list.', example: 'say count' },
+  while: { insert: 'while count < 3:\n    ', label: 'while', help: 'Repeats the lines inside for as long as the check is true.', example: 'while eggs < 10:' },
+  lay: { insert: 'lay', label: 'lay', help: 'Lucky the Hen lays 1, 2 or 3 eggs into the basket. You never know how many!', example: 'lay' },
+  carry: { insert: 'carry', label: 'carry', help: 'Carries the full basket to the cart and brings back an empty one.', example: 'carry' },
   feed: { insert: 'feed pellets', label: 'feed', help: 'Drops that many pellets for the fish at the front of the line.', example: 'feed pellets' },
   set: { insert: 'count = 0', label: '=', help: 'Makes a variable: a name that holds a value you can change.', example: 'count = count + 1' },
   append: { insert: 'found.append(i)', label: 'append', help: 'Adds one more value to the end of a list.', example: 'gems.append(i)' },
@@ -67,7 +71,7 @@ export function GigiFace({ className = 'adv-gigi-face' }: { className?: string }
 
 type Props = {
   level: { id: string; goal: string; intro: string; hint: string; target: number; kind: StopKind; commands: Command[]; solution: string };
-  hero: 'byte' | 'gigi' | 'milo' | 'fix' | 'nova' | 'pip' | 'finn' | 'luna';
+  hero: 'byte' | 'gigi' | 'milo' | 'fix' | 'nova' | 'pip' | 'finn' | 'luna' | 'lucky';
   names: string[];
   /** Read-only facts the code can check, like `customer`. */
   facts?: string[];
@@ -92,6 +96,7 @@ const friendlyText = (code: string) => code.replace(/for i in range\((.+?)\):/g,
   .replace(/^(\s*)serve$/gm, '$1fix it!')
   .replace(/^(\s*)def (\w+)\(\):/gm, '$1make a block called $2:').replace(/^(\s*)(\w+)\(\)$/gm, '$1build $2')
   .replace(/^(\s*)(\w+) = (\d+|___)$/gm, '$1set $2 to $3').replace(/^(\s*)(\w+) \+= (\d+|___)$/gm, '$1change $2 by $3').replace(/^(\s*)(\w+) -= (\d+)$/gm, '$1change $2 by -$3').replace(/^(\s*)(\w+) -= ___$/gm, '$1change $2 by -___')
+  .replace(/^(\s*)while not (\w+) == /gm, '$1repeat until $2 = ').replace(/^(\s*)while not /gm, '$1repeat until ').replace(/^(\s*)lay$/gm, '$1lay eggs').replace(/^(\s*)carry$/gm, '$1carry the basket')
   .replace(/^(\s*)add (\w+)$/gm, '$1give $2 potion').replace(/^(\s*)elif (\w+) (?:==|=) /gm, '$1else if $2 = ').replace(/^(\s*)if (\w+) == /gm, '$1if $2 = ').replace(/^(\s*)elif (\w+) ([<>]) /gm, '$1else if $2 $3 ');
 
 export default function CodePanel({ level, hero, names, facts = [], known, code, onCode, playing, failed, won, message, line, sayRef, onRun, onReset, onHint, onEdited, voice = 'tap', blocksOnly = false, machines, variables }: Props) {
@@ -201,7 +206,7 @@ export default function CodePanel({ level, hero, names, facts = [], known, code,
     </div>}
     {briefing && <div className="adv-brief" role="dialog" aria-modal="true" aria-labelledby="adv-brief-title" onKeyDown={e => { if (e.key === 'Escape') setBriefing(false); }}>
       <div className="adv-brief-card">
-        <div className="adv-brief-head">{hero === 'byte' ? <ByteFace mood="happy" /> : hero === 'finn' ? <FishDrawing mood="full" className="adv-gigi-face" /> : hero === 'luna' ? <LunaDrawing className="adv-gigi-face adv-luna" /> : <span className={`adv-gigi-face adv-sprite-${hero}`} aria-hidden="true" />}<div><span className="adv-brief-eyebrow">Mission briefing</span><h2 id="adv-brief-title">{level.goal}</h2></div></div>
+        <div className="adv-brief-head">{hero === 'byte' ? <ByteFace mood="happy" /> : hero === 'finn' ? <FishDrawing mood="full" className="adv-gigi-face" /> : hero === 'luna' ? <LunaDrawing className="adv-gigi-face adv-luna" /> : hero === 'lucky' ? <HenDrawing className="adv-gigi-face" /> : <span className={`adv-gigi-face adv-sprite-${hero}`} aria-hidden="true" />}<div><span className="adv-brief-eyebrow">Mission briefing</span><h2 id="adv-brief-title">{level.goal}</h2></div></div>
         <h3>How to do it</h3>
         <ol className="adv-brief-steps">{guide.steps.map((s, k) => <li key={k}>{withCode(s)}</li>)}</ol>
         <h3>{guide.example ? 'New code' : 'Remember'}</h3>
