@@ -6,6 +6,7 @@ import RiveHero from './RiveHero';
 import { FishDrawing } from './ReefFish';
 import { LunaDrawing } from './LunaCat';
 import { HenDrawing } from './LuckyHen';
+import { SoboDrawing } from './NatureScene';
 import { CodeError } from './language';
 import { textToBlocks } from './blocksText';
 import { guideFor, outline } from './levels/guides';
@@ -71,7 +72,7 @@ export function GigiFace({ className = 'adv-gigi-face' }: { className?: string }
 
 type Props = {
   level: { id: string; goal: string; intro: string; hint: string; target: number; kind: StopKind; commands: Command[]; solution: string };
-  hero: 'byte' | 'gigi' | 'milo' | 'fix' | 'nova' | 'pip' | 'finn' | 'luna' | 'lucky';
+  hero: 'byte' | 'gigi' | 'milo' | 'fix' | 'nova' | 'pip' | 'finn' | 'luna' | 'lucky' | 'sobo';
   names: string[];
   /** Read-only facts the code can check, like `customer`. */
   facts?: string[];
@@ -206,7 +207,7 @@ export default function CodePanel({ level, hero, names, facts = [], known, code,
     </div>}
     {briefing && <div className="adv-brief" role="dialog" aria-modal="true" aria-labelledby="adv-brief-title" onKeyDown={e => { if (e.key === 'Escape') setBriefing(false); }}>
       <div className="adv-brief-card">
-        <div className="adv-brief-head">{hero === 'byte' ? <ByteFace mood="happy" /> : hero === 'finn' ? <FishDrawing mood="full" className="adv-gigi-face" /> : hero === 'luna' ? <LunaDrawing className="adv-gigi-face adv-luna" /> : hero === 'lucky' ? <HenDrawing className="adv-gigi-face" /> : <span className={`adv-gigi-face adv-sprite-${hero}`} aria-hidden="true" />}<div><span className="adv-brief-eyebrow">Mission briefing</span><h2 id="adv-brief-title">{level.goal}</h2></div></div>
+        <div className="adv-brief-head">{hero === 'byte' ? <ByteFace mood="happy" /> : hero === 'finn' ? <FishDrawing mood="full" className="adv-gigi-face" /> : hero === 'luna' ? <LunaDrawing className="adv-gigi-face adv-luna" /> : hero === 'lucky' ? <HenDrawing className="adv-gigi-face" /> : hero === 'sobo' ? <SoboDrawing className="adv-gigi-face" /> : <span className={`adv-gigi-face adv-sprite-${hero}`} aria-hidden="true" />}<div><span className="adv-brief-eyebrow">Mission briefing</span><h2 id="adv-brief-title">{level.goal}</h2></div></div>
         <h3>How to do it</h3>
         <ol className="adv-brief-steps">{guide.steps.map((s, k) => <li key={k}>{withCode(s)}</li>)}</ol>
         <h3>{guide.example ? 'New code' : 'Remember'}</h3>

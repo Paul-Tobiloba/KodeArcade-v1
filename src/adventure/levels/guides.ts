@@ -767,6 +767,42 @@ export const GUIDES: Record<string, Guide> = {
     hint2: 'Repeat → → ×5 to reach 10. Then repeat ← ×3 to get back to 7.',
   },
 
+  /* ---------- Code Creators · Sobo's Meadow (SOBO) ---------- */
+  'sm-01': {
+    steps: ['Read the farmer\'s question and the numbers on the board.', '`white` and `black` hold how many sheep of each colour. Add them with `+`.', 'Write `say` and your sum, then press Run. Watch every round!'],
+    example: { code: 'say white + black', says: 'In the first round that says 5 + 2, which is 7.' },
+    hint2: 'say white + black. Use the names, not the numbers: the numbers change each round.',
+  },
+  'sm-02': {
+    steps: ['How many more white sheep than black?', 'Take the smaller number away from the bigger one with `-`.', 'say white - black'],
+    hint2: 'say white - black',
+  },
+  'sm-03': {
+    steps: ['Each sheep has 4 legs.', '`*` multiplies: sheep * 4 is four legs for every sheep.', 'say sheep * 4'],
+    hint2: 'say sheep * 4',
+  },
+  'sm-04': {
+    steps: ['The hay is shared equally between the pens.', '`/` divides: hay / pens.', 'say hay / pens'],
+    hint2: 'say hay / pens',
+  },
+  'sm-05': {
+    steps: ['Every sheep gets the same number of apples.', '`%` gives what is left over after sharing.', 'say apples % sheep'],
+    example: { code: 'say 7 % 3', says: '3 + 3 = 6, so 1 is left over: it says 1.' },
+    hint2: 'say apples % sheep',
+  },
+  'sm-06': {
+    steps: ['First save how many sheep there are: total = white + black.', 'Each sheep has 4 legs.', 'say total * 4'],
+    hint2: 'total = white + black, then say total * 4.',
+  },
+  'sm-07': {
+    steps: ['A number is even when it splits into pairs with none left: sheep % 2 == 0.', 'If it is even, say "even".', 'else, say "odd".'],
+    hint2: 'if sheep % 2 == 0:\n    say "even"\nelse:\n    say "odd"',
+  },
+  'sm-08': {
+    steps: ['Each sheep gives 3 bags: bags = sheep * 3.', 'Carts take 5 bags at a time.', 'The bags left over: say bags % 5.'],
+    hint2: 'bags = sheep * 3, then say bags % 5.',
+  },
+
   /* ---------- Game Lab (Pip) ---------- */
   'gl-01': {
     steps: ['The arcade runs `on_key(key)` every time a key is pressed.', 'Inside it, check `if key == "space":`.', 'Only then add 1: `game.score += 1`.'],

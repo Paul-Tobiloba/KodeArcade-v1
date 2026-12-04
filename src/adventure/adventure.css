@@ -545,3 +545,14 @@
 .adv-map-byte.adv-bunny { animation: none; }
 /* The bunny stands left of centre on a 4:3 page with buttons on the right: enlarge and shift the canvas to frame just the bunny. */
 .adv-rive > .adv-rive-canvas.adv-bunny-canvas { inset: auto; left: -31%; top: -8%; width: 218%; height: 163%; }
+
+/* ---------- Sobo's Meadow (Code Creators): the animated meadow fills the stage ---------- */
+.adv-stage-meadow { background: #8fd16a; }
+.adv-meadow-bg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: hidden; }
+/* The meadow file has its own day/night switch in its top-left corner: shift the canvas so it sits off the stage. */
+.adv-meadow-bg > .adv-rive-canvas { inset: auto; left: -6%; top: -9%; width: 106%; height: 109%; }
+.adv-meadow-drawn { background: linear-gradient(#9fd8f5 0 55%, #7cc35e 55% 100%); transition: background .6s; }
+.adv-meadow-night .adv-meadow-drawn { background: linear-gradient(#14214a 0 55%, #2f5a3a 55% 100%); }
+.adv-meadow-question { font: 700 22px/1.25 Fredoka, sans-serif; color: #3d2410; }
+.adv-meadow-sobo { position: absolute; }
+.adv-meadow-sobo-art { position: absolute; inset: 0; width: 100%; height: 100%; }

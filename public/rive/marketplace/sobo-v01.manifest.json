@@ -1,0 +1,714 @@
+{
+  "name": "SOBO-V01",
+  "slug": "sobo-v01",
+  "runtimeFile": "sobo-v01.riv",
+  "runtimeURL": "/rive/marketplace/sobo-v01.riv",
+  "runtimeBytes": 8258488,
+  "runtimeSHA256": "84c0ad9382b4e8f42ec481ae54d5cf4b9a6c5996fdc6d4ff57348b6f39ce568d",
+  "artboards": [
+    "SOBO-Design-V01",
+    "SOBO-Portrait",
+    "SOBO-Design-V02",
+    "SOBO-Rig-V01",
+    "SOBO-Motion-V01",
+    "SOBO-Screen",
+    "SOBO-Motion-V02",
+    "SOBO-Marketplace",
+    "SOBO-Idle",
+    "SOBO-Hello",
+    "SOBO-Listen",
+    "SOBO-Yes",
+    "SOBO-Talk",
+    "SOBO-Marketplace",
+    "Screenshot 2026-07-15 at 2.19.45\u202fPM"
+  ],
+  "stateMachines": [
+    "State Machine",
+    "State Machine 1",
+    "State Machine Test"
+  ],
+  "animations": [
+    "Blink",
+    "Bump",
+    "Hello",
+    "Idle",
+    "Listen",
+    "MouthClosed",
+    "MouthOpen",
+    "NoBump",
+    "Shine",
+    "Sparkles",
+    "Talk",
+    "Timeline 1",
+    "Yes"
+  ],
+  "viewModels": [
+    "ViewModel"
+  ],
+  "inspectionProblems": [
+    {
+      "severity": "warning",
+      "kind": "component-without-asset",
+      "file": "",
+      "line": 775,
+      "message": "artboard \"SOBO-Design-V02\" is marked isComponent but no <ComponentAsset> lists it, so it will not appear as a component in the editor"
+    },
+    {
+      "severity": "warning",
+      "kind": "component-without-asset",
+      "file": "",
+      "line": 1894,
+      "message": "artboard \"SOBO-Rig-V01\" is marked isComponent but no <ComponentAsset> lists it, so it will not appear as a component in the editor"
+    },
+    {
+      "severity": "warning",
+      "kind": "component-without-asset",
+      "file": "",
+      "line": 3239,
+      "message": "artboard \"SOBO-Motion-V01\" is marked isComponent but no <ComponentAsset> lists it, so it will not appear as a component in the editor"
+    },
+    {
+      "severity": "warning",
+      "kind": "component-without-asset",
+      "file": "",
+      "line": 13411,
+      "message": "artboard \"SOBO-Screen\" is marked isComponent but no <ComponentAsset> lists it, so it will not appear as a component in the editor"
+    },
+    {
+      "severity": "warning",
+      "kind": "listener-converter-on-write",
+      "file": "scene.rml",
+      "line": 5098,
+      "message": "the converter sits on the write context; the runtime applies it there but the editor reads a listener's converter from the read context (the one fromDataBindId names), so move it"
+    },
+    {
+      "severity": "warning",
+      "kind": "listener-converter-on-write",
+      "file": "scene.rml",
+      "line": 5251,
+      "message": "the converter sits on the write context; the runtime applies it there but the editor reads a listener's converter from the read context (the one fromDataBindId names), so move it"
+    },
+    {
+      "severity": "warning",
+      "kind": "interpolated-step",
+      "file": "scene.rml",
+      "line": 9923,
+      "message": "\"Yes\": Shape \"EyeLine.R\" opacity goes from 0 to 1 between frames 138 and 139 (cubic). A host drawing between frames shows the value halfway; for a step, make the key at frame 138 a hold key: interpolationType=\"hold\""
+    },
+    {
+      "severity": "warning",
+      "kind": "interpolated-step",
+      "file": "scene.rml",
+      "line": 9929,
+      "message": "\"Yes\": Shape \"EyeLine.R\" opacity goes from 1 to 0 between frames 146 and 147 (cubic). A host drawing between frames shows the value halfway; for a step, make the key at frame 146 a hold key: interpolationType=\"hold\""
+    },
+    {
+      "severity": "warning",
+      "kind": "interpolated-step",
+      "file": "scene.rml",
+      "line": 9935,
+      "message": "\"Yes\": Shape \"EyeLine.R\" opacity goes from 0 to 1 between frames 197 and 198 (cubic). A host drawing between frames shows the value halfway; for a step, make the key at frame 197 a hold key: interpolationType=\"hold\""
+    },
+    {
+      "severity": "warning",
+      "kind": "interpolated-step",
+      "file": "scene.rml",
+      "line": 9941,
+      "message": "\"Yes\": Shape \"EyeLine.R\" opacity goes from 1 to 0 between frames 204 and 205 (cubic). A host drawing between frames shows the value halfway; for a step, make the key at frame 204 a hold key: interpolationType=\"hold\""
+    },
+    {
+      "severity": "warning",
+      "kind": "interpolated-step",
+      "file": "scene.rml",
+      "line": 9951,
+      "message": "\"Yes\": Shape \"EyeLine.L\" opacity goes from 0 to 1 between frames 138 and 139 (cubic). A host drawing between frames shows the value halfway; for a step, make the key at frame 138 a hold key: interpolationType=\"hold\""
+    },
+    {
+      "severity": "warning",
+      "kind": "interpolated-step",
+      "file": "scene.rml",
+      "line": 9957,
+      "message": "\"Yes\": Shape \"EyeLine.L\" opacity goes from 1 to 0 between frames 146 and 147 (cubic). A host drawing between frames shows the value halfway; for a step, make the key at frame 146 a hold key: interpolationType=\"hold\""
+    },
+    {
+      "severity": "warning",
+      "kind": "interpolated-step",
+      "file": "scene.rml",
+      "line": 9963,
+      "message": "\"Yes\": Shape \"EyeLine.L\" opacity goes from 0 to 1 between frames 197 and 198 (cubic). A host drawing between frames shows the value halfway; for a step, make the key at frame 197 a hold key: interpolationType=\"hold\""
+    },
+    {
+      "severity": "warning",
+      "kind": "interpolated-step",
+      "file": "scene.rml",
+      "line": 9969,
+      "message": "\"Yes\": Shape \"EyeLine.L\" opacity goes from 1 to 0 between frames 204 and 205 (cubic). A host drawing between frames shows the value halfway; for a step, make the key at frame 204 a hold key: interpolationType=\"hold\""
+    },
+    {
+      "severity": "warning",
+      "kind": "interpolated-step",
+      "file": "scene.rml",
+      "line": 13379,
+      "message": "\"Blink\": Shape \"EyeLine.L\" opacity goes from 0 to 1 between frames 3 and 4 (cubic). A host drawing between frames shows the value halfway; for a step, make the key at frame 3 a hold key: interpolationType=\"hold\""
+    },
+    {
+      "severity": "warning",
+      "kind": "interpolated-step",
+      "file": "scene.rml",
+      "line": 13385,
+      "message": "\"Blink\": Shape \"EyeLine.L\" opacity goes from 1 to 0 between frames 11 and 12 (cubic). A host drawing between frames shows the value halfway; for a step, make the key at frame 11 a hold key: interpolationType=\"hold\""
+    },
+    {
+      "severity": "warning",
+      "kind": "interpolated-step",
+      "file": "scene.rml",
+      "line": 13395,
+      "message": "\"Blink\": Shape \"EyeLine.R\" opacity goes from 0 to 1 between frames 3 and 4 (cubic). A host drawing between frames shows the value halfway; for a step, make the key at frame 3 a hold key: interpolationType=\"hold\""
+    },
+    {
+      "severity": "warning",
+      "kind": "interpolated-step",
+      "file": "scene.rml",
+      "line": 13401,
+      "message": "\"Blink\": Shape \"EyeLine.R\" opacity goes from 1 to 0 between frames 11 and 12 (cubic). A host drawing between frames shows the value halfway; for a step, make the key at frame 11 a hold key: interpolationType=\"hold\""
+    },
+    {
+      "severity": "warning",
+      "kind": "interpolated-step",
+      "file": "scene.rml",
+      "line": 16896,
+      "message": "\"Blink\": Shape \"EyeLine.L\" opacity goes from 0 to 1 between frames 3 and 4 (cubic). A host drawing between frames shows the value halfway; for a step, make the key at frame 3 a hold key: interpolationType=\"hold\""
+    },
+    {
+      "severity": "warning",
+      "kind": "interpolated-step",
+      "file": "scene.rml",
+      "line": 16902,
+      "message": "\"Blink\": Shape \"EyeLine.L\" opacity goes from 1 to 0 between frames 11 and 12 (cubic). A host drawing between frames shows the value halfway; for a step, make the key at frame 11 a hold key: interpolationType=\"hold\""
+    },
+    {
+      "severity": "warning",
+      "kind": "interpolated-step",
+      "file": "scene.rml",
+      "line": 16912,
+      "message": "\"Blink\": Shape \"EyeLine.R\" opacity goes from 0 to 1 between frames 3 and 4 (cubic). A host drawing between frames shows the value halfway; for a step, make the key at frame 3 a hold key: interpolationType=\"hold\""
+    },
+    {
+      "severity": "warning",
+      "kind": "interpolated-step",
+      "file": "scene.rml",
+      "line": 16918,
+      "message": "\"Blink\": Shape \"EyeLine.R\" opacity goes from 1 to 0 between frames 11 and 12 (cubic). A host drawing between frames shows the value halfway; for a step, make the key at frame 11 a hold key: interpolationType=\"hold\""
+    },
+    {
+      "severity": "warning",
+      "kind": "listener-converter-on-write",
+      "file": "scene.rml",
+      "line": 18311,
+      "message": "the converter sits on the write context; the runtime applies it there but the editor reads a listener's converter from the read context (the one fromDataBindId names), so move it"
+    },
+    {
+      "severity": "warning",
+      "kind": "listener-converter-on-write",
+      "file": "scene.rml",
+      "line": 20455,
+      "message": "the converter sits on the write context; the runtime applies it there but the editor reads a listener's converter from the read context (the one fromDataBindId names), so move it"
+    },
+    {
+      "severity": "warning",
+      "kind": "listener-converter-on-write",
+      "file": "scene.rml",
+      "line": 24036,
+      "message": "the converter sits on the write context; the runtime applies it there but the editor reads a listener's converter from the read context (the one fromDataBindId names), so move it"
+    },
+    {
+      "severity": "warning",
+      "kind": "listener-converter-on-write",
+      "file": "scene.rml",
+      "line": 24197,
+      "message": "the converter sits on the write context; the runtime applies it there but the editor reads a listener's converter from the read context (the one fromDataBindId names), so move it"
+    },
+    {
+      "severity": "warning",
+      "kind": "interpolated-step",
+      "file": "scene.rml",
+      "line": 27727,
+      "message": "\"Yes\": Shape \"EyeLine.R\" opacity goes from 0 to 1 between frames 138 and 139 (cubic). A host drawing between frames shows the value halfway; for a step, make the key at frame 138 a hold key: interpolationType=\"hold\""
+    },
+    {
+      "severity": "warning",
+      "kind": "interpolated-step",
+      "file": "scene.rml",
+      "line": 27733,
+      "message": "\"Yes\": Shape \"EyeLine.R\" opacity goes from 1 to 0 between frames 146 and 147 (cubic). A host drawing between frames shows the value halfway; for a step, make the key at frame 146 a hold key: interpolationType=\"hold\""
+    },
+    {
+      "severity": "warning",
+      "kind": "interpolated-step",
+      "file": "scene.rml",
+      "line": 27739,
+      "message": "\"Yes\": Shape \"EyeLine.R\" opacity goes from 0 to 1 between frames 197 and 198 (cubic). A host drawing between frames shows the value halfway; for a step, make the key at frame 197 a hold key: interpolationType=\"hold\""
+    },
+    {
+      "severity": "warning",
+      "kind": "interpolated-step",
+      "file": "scene.rml",
+      "line": 27745,
+      "message": "\"Yes\": Shape \"EyeLine.R\" opacity goes from 1 to 0 between frames 204 and 205 (cubic). A host drawing between frames shows the value halfway; for a step, make the key at frame 204 a hold key: interpolationType=\"hold\""
+    },
+    {
+      "severity": "warning",
+      "kind": "interpolated-step",
+      "file": "scene.rml",
+      "line": 27796,
+      "message": "\"Yes\": Shape \"EyeLine.L\" opacity goes from 0 to 1 between frames 138 and 139 (cubic). A host drawing between frames shows the value halfway; for a step, make the key at frame 138 a hold key: interpolationType=\"hold\""
+    },
+    {
+      "severity": "warning",
+      "kind": "interpolated-step",
+      "file": "scene.rml",
+      "line": 27802,
+      "message": "\"Yes\": Shape \"EyeLine.L\" opacity goes from 1 to 0 between frames 146 and 147 (cubic). A host drawing between frames shows the value halfway; for a step, make the key at frame 146 a hold key: interpolationType=\"hold\""
+    },
+    {
+      "severity": "warning",
+      "kind": "interpolated-step",
+      "file": "scene.rml",
+      "line": 27808,
+      "message": "\"Yes\": Shape \"EyeLine.L\" opacity goes from 0 to 1 between frames 197 and 198 (cubic). A host drawing between frames shows the value halfway; for a step, make the key at frame 197 a hold key: interpolationType=\"hold\""
+    },
+    {
+      "severity": "warning",
+      "kind": "interpolated-step",
+      "file": "scene.rml",
+      "line": 27814,
+      "message": "\"Yes\": Shape \"EyeLine.L\" opacity goes from 1 to 0 between frames 204 and 205 (cubic). A host drawing between frames shows the value halfway; for a step, make the key at frame 204 a hold key: interpolationType=\"hold\""
+    },
+    {
+      "severity": "warning",
+      "kind": "interpolated-step",
+      "file": "scene.rml",
+      "line": 32022,
+      "message": "\"Blink\": Shape \"EyeLine.L\" opacity goes from 0 to 1 between frames 3 and 4 (cubic). A host drawing between frames shows the value halfway; for a step, make the key at frame 3 a hold key: interpolationType=\"hold\""
+    },
+    {
+      "severity": "warning",
+      "kind": "interpolated-step",
+      "file": "scene.rml",
+      "line": 32028,
+      "message": "\"Blink\": Shape \"EyeLine.L\" opacity goes from 1 to 0 between frames 11 and 12 (cubic). A host drawing between frames shows the value halfway; for a step, make the key at frame 11 a hold key: interpolationType=\"hold\""
+    },
+    {
+      "severity": "warning",
+      "kind": "interpolated-step",
+      "file": "scene.rml",
+      "line": 32038,
+      "message": "\"Blink\": Shape \"EyeLine.R\" opacity goes from 0 to 1 between frames 3 and 4 (cubic). A host drawing between frames shows the value halfway; for a step, make the key at frame 3 a hold key: interpolationType=\"hold\""
+    },
+    {
+      "severity": "warning",
+      "kind": "interpolated-step",
+      "file": "scene.rml",
+      "line": 32044,
+      "message": "\"Blink\": Shape \"EyeLine.R\" opacity goes from 1 to 0 between frames 11 and 12 (cubic). A host drawing between frames shows the value halfway; for a step, make the key at frame 11 a hold key: interpolationType=\"hold\""
+    },
+    {
+      "severity": "warning",
+      "kind": "listener-converter-on-write",
+      "file": "scene.rml",
+      "line": 33987,
+      "message": "the converter sits on the write context; the runtime applies it there but the editor reads a listener's converter from the read context (the one fromDataBindId names), so move it"
+    },
+    {
+      "severity": "warning",
+      "kind": "listener-converter-on-write",
+      "file": "scene.rml",
+      "line": 34140,
+      "message": "the converter sits on the write context; the runtime applies it there but the editor reads a listener's converter from the read context (the one fromDataBindId names), so move it"
+    },
+    {
+      "severity": "warning",
+      "kind": "interpolated-step",
+      "file": "scene.rml",
+      "line": 37691,
+      "message": "\"Yes\": Shape \"EyeLine.L\" opacity goes from 0 to 1 between frames 138 and 139 (cubic). A host drawing between frames shows the value halfway; for a step, make the key at frame 138 a hold key: interpolationType=\"hold\""
+    },
+    {
+      "severity": "warning",
+      "kind": "interpolated-step",
+      "file": "scene.rml",
+      "line": 37697,
+      "message": "\"Yes\": Shape \"EyeLine.L\" opacity goes from 1 to 0 between frames 146 and 147 (cubic). A host drawing between frames shows the value halfway; for a step, make the key at frame 146 a hold key: interpolationType=\"hold\""
+    },
+    {
+      "severity": "warning",
+      "kind": "interpolated-step",
+      "file": "scene.rml",
+      "line": 37703,
+      "message": "\"Yes\": Shape \"EyeLine.L\" opacity goes from 0 to 1 between frames 197 and 198 (cubic). A host drawing between frames shows the value halfway; for a step, make the key at frame 197 a hold key: interpolationType=\"hold\""
+    },
+    {
+      "severity": "warning",
+      "kind": "interpolated-step",
+      "file": "scene.rml",
+      "line": 37709,
+      "message": "\"Yes\": Shape \"EyeLine.L\" opacity goes from 1 to 0 between frames 204 and 205 (cubic). A host drawing between frames shows the value halfway; for a step, make the key at frame 204 a hold key: interpolationType=\"hold\""
+    },
+    {
+      "severity": "warning",
+      "kind": "interpolated-step",
+      "file": "scene.rml",
+      "line": 38698,
+      "message": "\"Yes\": Shape \"EyeLine.R\" opacity goes from 0 to 1 between frames 138 and 139 (cubic). A host drawing between frames shows the value halfway; for a step, make the key at frame 138 a hold key: interpolationType=\"hold\""
+    },
+    {
+      "severity": "warning",
+      "kind": "interpolated-step",
+      "file": "scene.rml",
+      "line": 38704,
+      "message": "\"Yes\": Shape \"EyeLine.R\" opacity goes from 1 to 0 between frames 146 and 147 (cubic). A host drawing between frames shows the value halfway; for a step, make the key at frame 146 a hold key: interpolationType=\"hold\""
+    },
+    {
+      "severity": "warning",
+      "kind": "interpolated-step",
+      "file": "scene.rml",
+      "line": 38710,
+      "message": "\"Yes\": Shape \"EyeLine.R\" opacity goes from 0 to 1 between frames 197 and 198 (cubic). A host drawing between frames shows the value halfway; for a step, make the key at frame 197 a hold key: interpolationType=\"hold\""
+    },
+    {
+      "severity": "warning",
+      "kind": "interpolated-step",
+      "file": "scene.rml",
+      "line": 38716,
+      "message": "\"Yes\": Shape \"EyeLine.R\" opacity goes from 1 to 0 between frames 204 and 205 (cubic). A host drawing between frames shows the value halfway; for a step, make the key at frame 204 a hold key: interpolationType=\"hold\""
+    },
+    {
+      "severity": "warning",
+      "kind": "interpolated-step",
+      "file": "scene.rml",
+      "line": 42059,
+      "message": "\"Blink\": Shape \"EyeLine.R\" opacity goes from 0 to 1 between frames 3 and 4 (cubic). A host drawing between frames shows the value halfway; for a step, make the key at frame 3 a hold key: interpolationType=\"hold\""
+    },
+    {
+      "severity": "warning",
+      "kind": "interpolated-step",
+      "file": "scene.rml",
+      "line": 42065,
+      "message": "\"Blink\": Shape \"EyeLine.R\" opacity goes from 1 to 0 between frames 11 and 12 (cubic). A host drawing between frames shows the value halfway; for a step, make the key at frame 11 a hold key: interpolationType=\"hold\""
+    },
+    {
+      "severity": "warning",
+      "kind": "interpolated-step",
+      "file": "scene.rml",
+      "line": 42075,
+      "message": "\"Blink\": Shape \"EyeLine.L\" opacity goes from 0 to 1 between frames 3 and 4 (cubic). A host drawing between frames shows the value halfway; for a step, make the key at frame 3 a hold key: interpolationType=\"hold\""
+    },
+    {
+      "severity": "warning",
+      "kind": "interpolated-step",
+      "file": "scene.rml",
+      "line": 42081,
+      "message": "\"Blink\": Shape \"EyeLine.L\" opacity goes from 1 to 0 between frames 11 and 12 (cubic). A host drawing between frames shows the value halfway; for a step, make the key at frame 11 a hold key: interpolationType=\"hold\""
+    },
+    {
+      "severity": "warning",
+      "kind": "listener-converter-on-write",
+      "file": "scene.rml",
+      "line": 43930,
+      "message": "the converter sits on the write context; the runtime applies it there but the editor reads a listener's converter from the read context (the one fromDataBindId names), so move it"
+    },
+    {
+      "severity": "warning",
+      "kind": "listener-converter-on-write",
+      "file": "scene.rml",
+      "line": 44011,
+      "message": "the converter sits on the write context; the runtime applies it there but the editor reads a listener's converter from the read context (the one fromDataBindId names), so move it"
+    },
+    {
+      "severity": "warning",
+      "kind": "interpolated-step",
+      "file": "scene.rml",
+      "line": 47320,
+      "message": "\"Yes\": Shape \"EyeLine.L\" opacity goes from 0 to 1 between frames 138 and 139 (cubic). A host drawing between frames shows the value halfway; for a step, make the key at frame 138 a hold key: interpolationType=\"hold\""
+    },
+    {
+      "severity": "warning",
+      "kind": "interpolated-step",
+      "file": "scene.rml",
+      "line": 47326,
+      "message": "\"Yes\": Shape \"EyeLine.L\" opacity goes from 1 to 0 between frames 146 and 147 (cubic). A host drawing between frames shows the value halfway; for a step, make the key at frame 146 a hold key: interpolationType=\"hold\""
+    },
+    {
+      "severity": "warning",
+      "kind": "interpolated-step",
+      "file": "scene.rml",
+      "line": 47332,
+      "message": "\"Yes\": Shape \"EyeLine.L\" opacity goes from 0 to 1 between frames 197 and 198 (cubic). A host drawing between frames shows the value halfway; for a step, make the key at frame 197 a hold key: interpolationType=\"hold\""
+    },
+    {
+      "severity": "warning",
+      "kind": "interpolated-step",
+      "file": "scene.rml",
+      "line": 47338,
+      "message": "\"Yes\": Shape \"EyeLine.L\" opacity goes from 1 to 0 between frames 204 and 205 (cubic). A host drawing between frames shows the value halfway; for a step, make the key at frame 204 a hold key: interpolationType=\"hold\""
+    },
+    {
+      "severity": "warning",
+      "kind": "interpolated-step",
+      "file": "scene.rml",
+      "line": 48303,
+      "message": "\"Yes\": Shape \"EyeLine.R\" opacity goes from 0 to 1 between frames 138 and 139 (cubic). A host drawing between frames shows the value halfway; for a step, make the key at frame 138 a hold key: interpolationType=\"hold\""
+    },
+    {
+      "severity": "warning",
+      "kind": "interpolated-step",
+      "file": "scene.rml",
+      "line": 48309,
+      "message": "\"Yes\": Shape \"EyeLine.R\" opacity goes from 1 to 0 between frames 146 and 147 (cubic). A host drawing between frames shows the value halfway; for a step, make the key at frame 146 a hold key: interpolationType=\"hold\""
+    },
+    {
+      "severity": "warning",
+      "kind": "interpolated-step",
+      "file": "scene.rml",
+      "line": 48315,
+      "message": "\"Yes\": Shape \"EyeLine.R\" opacity goes from 0 to 1 between frames 197 and 198 (cubic). A host drawing between frames shows the value halfway; for a step, make the key at frame 197 a hold key: interpolationType=\"hold\""
+    },
+    {
+      "severity": "warning",
+      "kind": "interpolated-step",
+      "file": "scene.rml",
+      "line": 48321,
+      "message": "\"Yes\": Shape \"EyeLine.R\" opacity goes from 1 to 0 between frames 204 and 205 (cubic). A host drawing between frames shows the value halfway; for a step, make the key at frame 204 a hold key: interpolationType=\"hold\""
+    },
+    {
+      "severity": "warning",
+      "kind": "interpolated-step",
+      "file": "scene.rml",
+      "line": 52056,
+      "message": "\"Blink\": Shape \"EyeLine.L\" opacity goes from 0 to 1 between frames 3 and 4 (cubic). A host drawing between frames shows the value halfway; for a step, make the key at frame 3 a hold key: interpolationType=\"hold\""
+    },
+    {
+      "severity": "warning",
+      "kind": "interpolated-step",
+      "file": "scene.rml",
+      "line": 52062,
+      "message": "\"Blink\": Shape \"EyeLine.L\" opacity goes from 1 to 0 between frames 11 and 12 (cubic). A host drawing between frames shows the value halfway; for a step, make the key at frame 11 a hold key: interpolationType=\"hold\""
+    },
+    {
+      "severity": "warning",
+      "kind": "interpolated-step",
+      "file": "scene.rml",
+      "line": 52176,
+      "message": "\"Blink\": Shape \"EyeLine.R\" opacity goes from 0 to 1 between frames 3 and 4 (cubic). A host drawing between frames shows the value halfway; for a step, make the key at frame 3 a hold key: interpolationType=\"hold\""
+    },
+    {
+      "severity": "warning",
+      "kind": "interpolated-step",
+      "file": "scene.rml",
+      "line": 52182,
+      "message": "\"Blink\": Shape \"EyeLine.R\" opacity goes from 1 to 0 between frames 11 and 12 (cubic). A host drawing between frames shows the value halfway; for a step, make the key at frame 11 a hold key: interpolationType=\"hold\""
+    },
+    {
+      "severity": "warning",
+      "kind": "listener-converter-on-write",
+      "file": "scene.rml",
+      "line": 53865,
+      "message": "the converter sits on the write context; the runtime applies it there but the editor reads a listener's converter from the read context (the one fromDataBindId names), so move it"
+    },
+    {
+      "severity": "warning",
+      "kind": "listener-converter-on-write",
+      "file": "scene.rml",
+      "line": 54026,
+      "message": "the converter sits on the write context; the runtime applies it there but the editor reads a listener's converter from the read context (the one fromDataBindId names), so move it"
+    },
+    {
+      "severity": "warning",
+      "kind": "interpolated-step",
+      "file": "scene.rml",
+      "line": 57119,
+      "message": "\"Yes\": Shape \"EyeLine.L\" opacity goes from 0 to 1 between frames 138 and 139 (cubic). A host drawing between frames shows the value halfway; for a step, make the key at frame 138 a hold key: interpolationType=\"hold\""
+    },
+    {
+      "severity": "warning",
+      "kind": "interpolated-step",
+      "file": "scene.rml",
+      "line": 57125,
+      "message": "\"Yes\": Shape \"EyeLine.L\" opacity goes from 1 to 0 between frames 146 and 147 (cubic). A host drawing between frames shows the value halfway; for a step, make the key at frame 146 a hold key: interpolationType=\"hold\""
+    },
+    {
+      "severity": "warning",
+      "kind": "interpolated-step",
+      "file": "scene.rml",
+      "line": 57131,
+      "message": "\"Yes\": Shape \"EyeLine.L\" opacity goes from 0 to 1 between frames 197 and 198 (cubic). A host drawing between frames shows the value halfway; for a step, make the key at frame 197 a hold key: interpolationType=\"hold\""
+    },
+    {
+      "severity": "warning",
+      "kind": "interpolated-step",
+      "file": "scene.rml",
+      "line": 57137,
+      "message": "\"Yes\": Shape \"EyeLine.L\" opacity goes from 1 to 0 between frames 204 and 205 (cubic). A host drawing between frames shows the value halfway; for a step, make the key at frame 204 a hold key: interpolationType=\"hold\""
+    },
+    {
+      "severity": "warning",
+      "kind": "interpolated-step",
+      "file": "scene.rml",
+      "line": 58660,
+      "message": "\"Yes\": Shape \"EyeLine.R\" opacity goes from 0 to 1 between frames 138 and 139 (cubic). A host drawing between frames shows the value halfway; for a step, make the key at frame 138 a hold key: interpolationType=\"hold\""
+    },
+    {
+      "severity": "warning",
+      "kind": "interpolated-step",
+      "file": "scene.rml",
+      "line": 58666,
+      "message": "\"Yes\": Shape \"EyeLine.R\" opacity goes from 1 to 0 between frames 146 and 147 (cubic). A host drawing between frames shows the value halfway; for a step, make the key at frame 146 a hold key: interpolationType=\"hold\""
+    },
+    {
+      "severity": "warning",
+      "kind": "interpolated-step",
+      "file": "scene.rml",
+      "line": 58672,
+      "message": "\"Yes\": Shape \"EyeLine.R\" opacity goes from 0 to 1 between frames 197 and 198 (cubic). A host drawing between frames shows the value halfway; for a step, make the key at frame 197 a hold key: interpolationType=\"hold\""
+    },
+    {
+      "severity": "warning",
+      "kind": "interpolated-step",
+      "file": "scene.rml",
+      "line": 58678,
+      "message": "\"Yes\": Shape \"EyeLine.R\" opacity goes from 1 to 0 between frames 204 and 205 (cubic). A host drawing between frames shows the value halfway; for a step, make the key at frame 204 a hold key: interpolationType=\"hold\""
+    },
+    {
+      "severity": "warning",
+      "kind": "interpolated-step",
+      "file": "scene.rml",
+      "line": 61813,
+      "message": "\"Blink\": Shape \"EyeLine.L\" opacity goes from 0 to 1 between frames 3 and 4 (cubic). A host drawing between frames shows the value halfway; for a step, make the key at frame 3 a hold key: interpolationType=\"hold\""
+    },
+    {
+      "severity": "warning",
+      "kind": "interpolated-step",
+      "file": "scene.rml",
+      "line": 61819,
+      "message": "\"Blink\": Shape \"EyeLine.L\" opacity goes from 1 to 0 between frames 11 and 12 (cubic). A host drawing between frames shows the value halfway; for a step, make the key at frame 11 a hold key: interpolationType=\"hold\""
+    },
+    {
+      "severity": "warning",
+      "kind": "interpolated-step",
+      "file": "scene.rml",
+      "line": 62169,
+      "message": "\"Blink\": Shape \"EyeLine.R\" opacity goes from 0 to 1 between frames 3 and 4 (cubic). A host drawing between frames shows the value halfway; for a step, make the key at frame 3 a hold key: interpolationType=\"hold\""
+    },
+    {
+      "severity": "warning",
+      "kind": "interpolated-step",
+      "file": "scene.rml",
+      "line": 62175,
+      "message": "\"Blink\": Shape \"EyeLine.R\" opacity goes from 1 to 0 between frames 11 and 12 (cubic). A host drawing between frames shows the value halfway; for a step, make the key at frame 11 a hold key: interpolationType=\"hold\""
+    },
+    {
+      "severity": "warning",
+      "kind": "listener-converter-on-write",
+      "file": "scene.rml",
+      "line": 63816,
+      "message": "the converter sits on the write context; the runtime applies it there but the editor reads a listener's converter from the read context (the one fromDataBindId names), so move it"
+    },
+    {
+      "severity": "warning",
+      "kind": "listener-converter-on-write",
+      "file": "scene.rml",
+      "line": 63897,
+      "message": "the converter sits on the write context; the runtime applies it there but the editor reads a listener's converter from the read context (the one fromDataBindId names), so move it"
+    },
+    {
+      "severity": "warning",
+      "kind": "interpolated-step",
+      "file": "scene.rml",
+      "line": 67550,
+      "message": "\"Yes\": Shape \"EyeLine.R\" opacity goes from 0 to 1 between frames 138 and 139 (cubic). A host drawing between frames shows the value halfway; for a step, make the key at frame 138 a hold key: interpolationType=\"hold\""
+    },
+    {
+      "severity": "warning",
+      "kind": "interpolated-step",
+      "file": "scene.rml",
+      "line": 67556,
+      "message": "\"Yes\": Shape \"EyeLine.R\" opacity goes from 1 to 0 between frames 146 and 147 (cubic). A host drawing between frames shows the value halfway; for a step, make the key at frame 146 a hold key: interpolationType=\"hold\""
+    },
+    {
+      "severity": "warning",
+      "kind": "interpolated-step",
+      "file": "scene.rml",
+      "line": 67562,
+      "message": "\"Yes\": Shape \"EyeLine.R\" opacity goes from 0 to 1 between frames 197 and 198 (cubic). A host drawing between frames shows the value halfway; for a step, make the key at frame 197 a hold key: interpolationType=\"hold\""
+    },
+    {
+      "severity": "warning",
+      "kind": "interpolated-step",
+      "file": "scene.rml",
+      "line": 67568,
+      "message": "\"Yes\": Shape \"EyeLine.R\" opacity goes from 1 to 0 between frames 204 and 205 (cubic). A host drawing between frames shows the value halfway; for a step, make the key at frame 204 a hold key: interpolationType=\"hold\""
+    },
+    {
+      "severity": "warning",
+      "kind": "interpolated-step",
+      "file": "scene.rml",
+      "line": 68387,
+      "message": "\"Yes\": Shape \"EyeLine.L\" opacity goes from 0 to 1 between frames 138 and 139 (cubic). A host drawing between frames shows the value halfway; for a step, make the key at frame 138 a hold key: interpolationType=\"hold\""
+    },
+    {
+      "severity": "warning",
+      "kind": "interpolated-step",
+      "file": "scene.rml",
+      "line": 68393,
+      "message": "\"Yes\": Shape \"EyeLine.L\" opacity goes from 1 to 0 between frames 146 and 147 (cubic). A host drawing between frames shows the value halfway; for a step, make the key at frame 146 a hold key: interpolationType=\"hold\""
+    },
+    {
+      "severity": "warning",
+      "kind": "interpolated-step",
+      "file": "scene.rml",
+      "line": 68399,
+      "message": "\"Yes\": Shape \"EyeLine.L\" opacity goes from 0 to 1 between frames 197 and 198 (cubic). A host drawing between frames shows the value halfway; for a step, make the key at frame 197 a hold key: interpolationType=\"hold\""
+    },
+    {
+      "severity": "warning",
+      "kind": "interpolated-step",
+      "file": "scene.rml",
+      "line": 68405,
+      "message": "\"Yes\": Shape \"EyeLine.L\" opacity goes from 1 to 0 between frames 204 and 205 (cubic). A host drawing between frames shows the value halfway; for a step, make the key at frame 204 a hold key: interpolationType=\"hold\""
+    },
+    {
+      "severity": "warning",
+      "kind": "interpolated-step",
+      "file": "scene.rml",
+      "line": 71806,
+      "message": "\"Blink\": Shape \"EyeLine.R\" opacity goes from 0 to 1 between frames 3 and 4 (cubic). A host drawing between frames shows the value halfway; for a step, make the key at frame 3 a hold key: interpolationType=\"hold\""
+    },
+    {
+      "severity": "warning",
+      "kind": "interpolated-step",
+      "file": "scene.rml",
+      "line": 71812,
+      "message": "\"Blink\": Shape \"EyeLine.R\" opacity goes from 1 to 0 between frames 11 and 12 (cubic). A host drawing between frames shows the value halfway; for a step, make the key at frame 11 a hold key: interpolationType=\"hold\""
+    },
+    {
+      "severity": "warning",
+      "kind": "interpolated-step",
+      "file": "scene.rml",
+      "line": 72112,
+      "message": "\"Blink\": Shape \"EyeLine.L\" opacity goes from 0 to 1 between frames 3 and 4 (cubic). A host drawing between frames shows the value halfway; for a step, make the key at frame 3 a hold key: interpolationType=\"hold\""
+    },
+    {
+      "severity": "warning",
+      "kind": "interpolated-step",
+      "file": "scene.rml",
+      "line": 72118,
+      "message": "\"Blink\": Shape \"EyeLine.L\" opacity goes from 1 to 0 between frames 11 and 12 (cubic). A host drawing between frames shows the value halfway; for a step, make the key at frame 11 a hold key: interpolationType=\"hold\""
+    }
+  ],
+  "source": "saved Rive editor copy",
+  "originalMarketplaceListing": null,
+  "originalCreator": null,
+  "attributionTerms": "Not recorded in the exported editor metadata",
+  "includesRiveSplash": true,
+  "productionAppIntegrated": false
+}

@@ -19,8 +19,9 @@ import { coralReef } from './levels/coralReef';
 import { potionTower } from './levels/potionTower';
 import { luckyCoop } from './levels/luckyCoop';
 import { numberGarden } from './levels/numberGarden';
+import { sobosMeadow } from './levels/sobosMeadow';
 
-const all: { id: string }[] = [...robotCity, ...loopingJungle, ...decisionJungle, ...functionFactory, ...treasureGrove, ...gameLab, ...littleRobotCity, ...compassCanyon, ...loopingJungleJr, ...bugWorkshop, ...bananaGrove, ...robotCityBlocks, ...loopingJungleBlocks, ...fixitShop, ...functionFactoryBlocks, ...coralReef, ...potionTower, ...luckyCoop, ...numberGarden];
+const all: { id: string }[] = [...robotCity, ...loopingJungle, ...decisionJungle, ...functionFactory, ...treasureGrove, ...gameLab, ...littleRobotCity, ...compassCanyon, ...loopingJungleJr, ...bugWorkshop, ...bananaGrove, ...robotCityBlocks, ...loopingJungleBlocks, ...fixitShop, ...functionFactoryBlocks, ...coralReef, ...potionTower, ...luckyCoop, ...numberGarden, ...sobosMeadow];
 
 describe('level guides', () => {
   it('every level has numbered steps, a second hint, and no guide is left over', () => {

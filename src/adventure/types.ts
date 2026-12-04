@@ -221,6 +221,26 @@ export type CoopEvent =
   | { type: 'carry'; line: number; eggs: number; ok: boolean };
 export type CoopResult = Omit<RunResult, 'events'> & { events: CoopEvent[] };
 
+/* ---------- Sobo's Meadow (Code Creators, maths operators) ----------
+ * The farmer asks a question about the meadow; SOBO answers with `say`. Each round has new
+ * numbers for the same names, so the answer must be worked out from the names. */
+export type MeadowLevel = Omit<Level, 'start' | 'things' | 'water' | 'bridges' | 'boltsNeeded'> & {
+  view: 'meadow';
+  /** The farmer's numbers the code can read, like ['white', 'black']. */
+  facts: string[];
+  /** Each round: a value for every fact. */
+  rounds: Record<string, number>[];
+  /** The right answer for a round. */
+  answer: (round: Record<string, number>) => number | string;
+  /** The farmer's question, shown on the sign. */
+  question: string;
+  requires?: Command[];
+};
+export type MeadowEvent =
+  | { type: 'round'; r: number }
+  | { type: 'say'; line: number; value: string; ok: boolean };
+export type MeadowResult = Omit<RunResult, 'events'> & { events: MeadowEvent[] };
+
 /* ---------- Arcade worlds (Game Lab) ----------
  * Pip the Parrot's arcade. In game levels the learner writes on_key(key) and on_tick();
  * the arcade plays fixed key presses and compares every frame with the reference game.

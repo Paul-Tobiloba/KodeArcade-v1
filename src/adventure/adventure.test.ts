@@ -414,3 +414,32 @@ describe('Code Explorers: Lucky Coop (repeat until, blocks)', () => {
     expect(toText(state).code).toBe('while not eggs > 5:\n    lay\n');
   });
 });
+
+import { sobosMeadow } from './levels/sobosMeadow';
+import { runMeadow } from './meadowRunner';
+describe("Code Creators: Sobo's Meadow (maths operators)", () => {
+  it('has 8 stops ending in a challenge, adding commands and never taking one away', () => {
+    expect(sobosMeadow.map(l => l.stop)).toEqual([1, 2, 3, 4, 5, 6, 7, 8]);
+    expect(sobosMeadow[7].kind).toBe('skill');
+    for (let i = 1; i < sobosMeadow.length; i++) for (const c of sobosMeadow[i - 1].commands) expect(sobosMeadow[i].commands).toContain(c);
+  });
+  for (const l of sobosMeadow) {
+    it(`${l.id} ${l.title}: the solution wins with 5 stars; typing the first answer as a number does not`, () => {
+      const r = runMeadow(l, l.solution);
+      expect(r.status).toBe('win');
+      expect(r.stars).toBe(5);
+      expect(r.statements).toBe(l.target);
+      const first = l.answer(l.rounds[0]);
+      const literal = runMeadow({ ...l, requires: [] }, `say ${typeof first === 'string' ? `"${first}"` : first}`);
+      expect(literal.status).not.toBe('win');
+      expect(l.rounds.length).toBeGreaterThan(1);
+    });
+  }
+  it('explains a wrong answer with that round\'s numbers, and spots a typed-in answer', () => {
+    const l = sobosMeadow[0];
+    expect(runMeadow(l, 'say white - black').message).toBe('Round 1: white is 5 and black is 2. SOBO said 3, but the answer is 7.');
+    expect(runMeadow(l, 'say 7').message).toBe('Round 2: white is 7 and black is 3. SOBO said 7, but the answer is 10. Your code only worked for the first numbers. Work the answer out with the names, not the numbers.');
+    expect(runMeadow(l, 'say white + black\nsay black').message).toBe('Line 2: SOBO already answered. Use say once.');
+    expect(runMeadow(sobosMeadow[5], 'white = 3\nsay white').message).toBe('Line 1: white is given to you, so it can\'t be changed. Make your own variable with a new name.');
+  });
+});
